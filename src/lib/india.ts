@@ -3,7 +3,7 @@
 // Defaults: Implementing Reg. (EU) 2026/1740. Benchmarks: Implementing Reg. (EU) 2025/2620, Column B, India's route, [2026–27, 2028–30].
 // Quota: Implementing Reg. (EU) 2026/2819, India's own quota [MFN part, FTA part], kt a year.
 // Each line is the 2025-volume-weighted average of its 8-digit codes, so the bill equals the code-by-code sum.
-import { YEARS, cbamCostPerTonne, priceIn } from "./cbam";
+import { YEARS, cbamCostPerTonne, cbamFactor, defaultMarkup, priceIn } from "./cbam";
 import { DEFAULT_SCENARIO as S } from "./model";
 
 export const GROUPS = ["Coated", "Hot-rolled and plate", "Stainless", "Cold-rolled", "Tubes, long and articles", "Semis, ingots and pig iron"] as const;
@@ -73,6 +73,16 @@ export function billByYear(o: BillOpts = {}) {
   });
 }
 export const indiaBill = (o: BillOpts = {}) => billByYear(o).reduce((a, r) => a + r.total, 0);
+
+// Data file: one row per product and year, served at /data/india-cbam.csv. Every input sits beside the result it produces.
+export function indiaCsv(): string {
+  const head = "year,product,hs_headings,group,default_tco2_per_t,markup,benchmark_tco2_per_t,cbam_factor,certificate_price_eur,cbam_eur_per_t,tonnes,bill_eur";
+  const rows = YEARS.flatMap((y) => LINES.map((l) => {
+    const p = defaultPrice(y), cost = lineCost(l, y, p), t = lineKt(l, y) * 1e3;
+    return [y, `"${l.name}"`, `"${l.hs.replace(/–/g, "-")}"`, `"${l.group}"`, l.defaultValue, defaultMarkup(y), l.bench[y < 2028 ? 0 : 1], cbamFactor(y), p.toFixed(2), cost.toFixed(2), Math.round(t), Math.round(t * cost)].join(",");
+  }));
+  return [head, ...rows].join("\n") + "\n";
+}
 
 // Tonnes before and after the quota, kt a year from 2027.
 export const quotaFill = () => ({ before: LINES.reduce((a, l) => a + l.kt[2], 0), after: LINES.reduce((a, l) => a + lineKt(l, 2027), 0) });
