@@ -69,6 +69,24 @@ describe("model", () => {
     for (const p of PRODUCERS.filter((x) => x.sector === "steel")) expect(producerCost(p, DEFAULT_SCENARIO, "default", { year: 2026, price: 82.32 }).net, p.name).toBeCloseTo(277.6, 1);
   });
 
+  it("no steelmaker sends the EU more than it exports in total (company reports, FY26)", () => {
+    const totalExports: Record<string, number> = { jsw: 2.8, tata: 2.04, jspl: 0.59, sail: 0.29 };
+    for (const [id, cap] of Object.entries(totalExports)) expect(PRODUCERS.find((p) => p.id === id)!.euVolume.value, id).toBeLessThanOrEqual(cap);
+    expect(PRODUCERS.some((p) => p.id === "nalco")).toBe(false); // sold about 0.013 Mt abroad in FY26, so it has no EU exposure to model
+  });
+  it("plant intensities are the draft CCTS baselines × 0.85, and Hazira is one site with one average", () => {
+    const baseline: Record<string, number> = { Vijayanagar: 2.6178, Dolvi: 2.7222, "BPSL Sambalpur": 3.6421, Jamshedpur: 2.363, Kalinganagar: 2.4891, Meramandali: 2.8399, Angul: 3.1376, Raigarh: 3.2231, Bhilai: 3.1487, Bokaro: 3.2056, Rourkela: 2.9509 };
+    const plants = PRODUCERS.flatMap((p) => p.plants ?? []);
+    for (const [n, b] of Object.entries(baseline)) expect(plants.find((x) => x.name === n)!.intensity, n).toBeCloseTo(b * 0.85, 2);
+    expect(plants.filter((x) => x.name.startsWith("Hazira"))).toHaveLength(1);
+  });
+  it("2034 verified cost at a flat €80 is about €180/t, near Sandbag's €184 (checks average intensity only)", () => {
+    const steel = PRODUCERS.filter((p) => p.sector === "steel"), vol = steel.reduce((a, p) => a + p.euVolume.value, 0);
+    const avg = steel.reduce((a, p) => a + producerCost(p, DEFAULT_SCENARIO, "actual", { year: 2034, price: 80 }).net * p.euVolume.value, 0) / vol;
+    expect(avg).toBeGreaterThan(175);
+    expect(avg).toBeLessThan(188);
+  });
+
   it("verified data always costs no more than defaults for every producer", () => {
     for (const p of PRODUCERS) {
       const s = producerSummary(p, DEFAULT_SCENARIO);
