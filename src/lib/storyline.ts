@@ -29,8 +29,8 @@ export function facts() {
   const h2first = h2.thresholds.find((t) => t.price !== null);
   const opt = optimiseAllocation(jsw.p, { ...S, year: 2030 }, { euCap: jsw.p.euVolume.value, euPremium: 100 });
   const vas = valueAtStake();
-  const dsIn = DOWNSTREAM.filter((d) => d.status === "inScope").reduce((a, d) => a + d.usdM, 0) / 1000;
-  const dsProp = DOWNSTREAM.filter((d) => d.status === "proposed").reduce((a, d) => a + d.usdM, 0) / 1000;
+  const dsIn = DOWNSTREAM.filter((d) => d.status === "inScope").reduce((a, d) => a + d.eurM, 0) / 1000;
+  const dsAgreed = DOWNSTREAM.filter((d) => d.status === "agreed").reduce((a, d) => a + d.eurM, 0) / 1000;
   const vedanta = PRODUCERS.find((p) => p.id === "vedanta")!;
   return {
     sums, verification, tata, jsw,
@@ -38,7 +38,7 @@ export function facts() {
     x2034: [Math.min(...sums.map((x) => x.t[8].actual)), Math.max(...sums.map((x) => x.t[8].actual))] as const,
     xEUdefault: crossoverPrice(idf, eu, 2026, "law"), xEUverified: crossoverPrice(iv, eu, 2026, "law"),
     risk, topDriver: tor.rows[0].driver.replace(" ±20%", ""), polExplicit: pol("explicit"), polCcts: pol("ccts"), allOutput,
-    h2, h2first, optUplift: opt.valueOptimised - opt.valueProrata, vas, dsIn, dsProp,
+    h2, h2first, optUplift: opt.valueOptimised - opt.valueProrata, vas, dsIn, dsAgreed,
     alVerified: producerSummary(vedanta, full).act.net, alIndirect: producerSummary(vedanta, { ...full, includeIndirect: true }).act.net,
     fmt: { eur, m, bn },
   };
@@ -57,7 +57,7 @@ export function issueTree(): INode {
       { id: "b", q: "B. Who is most exposed, and why?", status: "answered", children: [
         { id: "b1", q: "Which producers carry the most € and €/t?", status: "answered", finding: "JSW leads in € (largest EU volume); JSPL and AM/NS lead per tonne (DRI routes get a 0.481 benchmark).", href: "/industry" },
         { id: "b2", q: "Where does India stand against competing origins?", status: "answered", finding: `On defaults India loses to EU mills above ${eur(f.xEUdefault ?? 0)}/tCO₂; verified, it holds until ${eur(f.xEUverified ?? 0)}.`, href: "/model" },
-        { id: "b3", q: "Who else is exposed beyond the big mills?", status: "answered", finding: `MSME goods worth US$${f.dsIn.toFixed(1)}bn are already in scope; the 2028 proposal adds US$${f.dsProp.toFixed(1)}bn.`, href: "/policy" },
+        { id: "b3", q: "Who else is exposed beyond the big mills?", status: "answered", finding: `MSME goods worth €${f.dsIn.toFixed(1)}bn are already in scope; the agreed 2028 extension reaches headings worth up to €${f.dsAgreed.toFixed(1)}bn.`, href: "/policy" },
       ] },
       { id: "c", q: "C. Which levers restore margin, and in what order?", status: "answered", children: [
         { id: "c1", q: "What is verified data worth?", status: "answered", finding: `${m(f.verification)} a year across the five exporters; the highest-return lever in the sector.`, href: "/roadmap" },
@@ -85,7 +85,7 @@ export function hypotheses(): Hypothesis[] {
     { h: "Aluminium is the bigger risk than steel", verdict: "refined", figure: `${eur(f.alVerified)}/t`, figureLabel: "aluminium CBAM today, verified", evidence: `Today aluminium pays only ${eur(f.alVerified)}/t; if electricity entered scope it would pay ${eur(f.alIndirect)}/t. It is a tail risk, not a current one.` },
     { h: "Green hydrogen DRI pays back on CBAM savings alone", verdict: "rejected", figure: `${eur(f.h2.npvNow)}/t`, figureLabel: "NPV if built in 2026", evidence: `NPV ${eur(f.h2.npvNow)}/t if built in 2026; it only works as a staged option, or with a green premium.` },
     { h: "CCTS will let India keep the money", verdict: "rejected", figure: m(f.polCcts), figureLabel: "kept in India under CCTS as designed", evidence: `An intensity scheme pays only on above-target tonnes: ${m(f.polCcts)} kept vs ${bn(f.polExplicit)} with an explicit price.` },
-    { h: "Only large integrated mills are affected", verdict: "rejected", figure: `US$${f.dsIn.toFixed(1)}bn`, figureLabel: "MSME-type goods already in scope", evidence: `Fasteners, tubes and structures (US$${f.dsIn.toFixed(1)}bn) are already in scope, much of it from MSME clusters.` },
+    { h: "Only large integrated mills are affected", verdict: "rejected", figure: `€${f.dsIn.toFixed(1)}bn`, figureLabel: "MSME-type goods already in scope", evidence: `Fasteners, tubes and structures (€${f.dsIn.toFixed(1)}bn) are already in scope, much of it from MSME clusters.` },
   ];
 }
 

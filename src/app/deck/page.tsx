@@ -108,7 +108,7 @@ export default function Deck() {
           <li><strong className="text-ink">2026–29:</strong> run the efficiency, scrap and biochar stack before the 2030 cliff; share verified data with MSME buyers.</li>
           <li><strong className="text-ink">2030+:</strong> exercise the H₂-DRI option when the price and premium triggers are met.</li>
           <li><strong className="text-ink">Government:</strong> an explicit carbon price on exported embedded carbon; national verifier capacity; CCTS recognition and a phased downstream scope in the India–EU FTA.</li>
-          <li><strong className="text-ink">MSMEs:</strong> US${f.dsIn.toFixed(1)}bn of goods are already in scope; cluster MRV desks in Ludhiana, Rajkot and Moradabad.</li>
+          <li><strong className="text-ink">MSMEs:</strong> €{f.dsIn.toFixed(1)}bn of goods are already in scope; cluster MRV desks in Ludhiana, Rajkot and Moradabad.</li>
         </ol>
       </Slide>
       </Presenter>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PRODUCERS, LEVERS } from "./data";
+import { DOWNSTREAM, FX, PRODUCERS, LEVERS } from "./data";
 import { DEFAULT_SCENARIO as S, leverEconomics, optimiseAllocation, producerCost } from "./model";
 import { article9, carbonPriceDesign, clusterExposure, downstreamCostPerUnit, downstreamRows, paidPerTonne, policyOptions } from "./policy";
 import { DEFAULT_H2, h2Option, projectValue } from "./options";
@@ -101,16 +101,36 @@ describe("cement", () => {
   });
 });
 
+describe("exchange rates and downstream goods", () => {
+  it("rupee and dollar margins convert at the FY26 average rate", () => {
+    const eb = (id: string) => PRODUCERS.find((p) => p.id === id)!.ebitdaEUR.value;
+    expect(eb("jsw")).toBeCloseTo(10080 / FX.fy26.inr, 0);
+    expect(eb("hindalco")).toBeCloseTo(1583 / FX.fy26.usd, 0);
+    expect(eb("vedanta")).toBeCloseTo(1154 / FX.fy26.usd, 0);
+  });
+  it("CBAM as a share of import value uses euros on both sides", () => {
+    const pipe = downstreamRows(2028, true).find((r) => r.hs === "7306")!;
+    expect(pipe.pctValue).toBeCloseTo(pipe.df / (pipe.eurM * 1e6), 12);
+    expect(pipe.df).toBeCloseTo(pipe.kt * 1e3 * (pipe.defaultValue * 1.3 - 0.9 * pipe.bench) * 89.6, -3);
+  });
+  it("each heading uses its own official default, and the list follows the agreed annex", () => {
+    const hs = DOWNSTREAM.map((d) => d.hs);
+    for (const out of ["8481", "7315"]) expect(hs).not.toContain(out);
+    for (const inn of ["7323", "7325", "8503", "8504"]) expect(hs).toContain(inn);
+    expect(DOWNSTREAM.find((d) => d.hs === "7308")!.defaultValue).toBe(5.93);
+  });
+});
+
 describe("policy page helpers", () => {
   it("cluster exposure conserves the total defaults cost", () => {
     const rows = downstreamRows(2028, true);
     const total = rows.reduce((a, r) => a + r.df, 0);
     const cl = clusterExposure(rows);
-    expect(cl.reduce((a, c) => a + c.inScope + c.proposed, 0)).toBeCloseTo(total, 3);
-    cl.slice(1).forEach((c, i) => expect(c.inScope + c.proposed).toBeLessThanOrEqual(cl[i].inScope + cl[i].proposed));
+    expect(cl.reduce((a, c) => a + c.inScope + c.agreed, 0)).toBeCloseTo(total, 3);
+    cl.slice(1).forEach((c, i) => expect(c.inScope + c.agreed).toBeLessThanOrEqual(cl[i].inScope + cl[i].agreed));
   });
-  it("proposed headings cost nothing unless the extension is adopted", () => {
-    expect(downstreamRows(2030, false).filter((r) => r.status === "proposed").every((r) => r.df === 0)).toBe(true);
+  it("agreed headings cost nothing unless the extension is adopted", () => {
+    expect(downstreamRows(2030, false).filter((r) => r.status === "agreed").every((r) => r.df === 0)).toBe(true);
   });
   it("policy options: same total bill, explicit keeps the most, no price keeps nothing", () => {
     const [none, ccts, expl] = policyOptions();

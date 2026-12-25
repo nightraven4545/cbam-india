@@ -14,7 +14,7 @@ import { Takeaway } from "./consulting/ApproachParts";
 import { Flag, LawBadge } from "./visual/indicators";
 
 const S = DEFAULT_SCENARIO;
-const usd = (n: number) => `$${Math.round(n).toLocaleString("en-IN")}m`;
+const eurM = (n: number) => `€${Math.round(n).toLocaleString("en-IN")}m`;
 
 function Tile({ I, label, value, tone, children }: { I: LucideIcon | React.FC; label: string; value: string; tone: string; children?: React.ReactNode }) {
   return (
@@ -100,35 +100,35 @@ export function Radar() {
   const clusters = useMemo(() => clusterExposure(rows).slice(0, 10), [rows]);
   const tot = (k: "v" | "df", st?: string) => rows.filter((r) => !st || r.status === st).reduce((a, r) => a + r[k], 0);
   const maxPct = Math.max(...rows.map((r) => r.pctValue), 0.01);
-  const maxCl = Math.max(...clusters.map((c) => c.inScope + c.proposed), 1);
+  const maxCl = Math.max(...clusters.map((c) => c.inScope + c.agreed), 1);
   const controls = (
     <div className="flex flex-wrap gap-6 items-end text-sm">
       <div className="w-56"><Slider label="Year" value={year} min={2026} max={2034} step={1} fmt={String} onChange={setYear} /></div>
-      <label className="flex items-center gap-2"><input type="checkbox" checked={adopted} onChange={(e) => setAdopted(e.target.checked)} /> Assume the downstream extension is adopted from 2028 <LawBadge status="proposal" /></label>
+      <label className="flex items-center gap-2"><input type="checkbox" checked={adopted} onChange={(e) => setAdopted(e.target.checked)} /> Assume the downstream extension is adopted from 2028 <LawBadge status="agreed" /></label>
     </div>
   );
   return (
     <>
-      <Exhibit n={3} title={`In ${year}, engineering goods already in CBAM cost ${m(tot("df", "inScope"))} a year on defaults (${m(tot("v", "inScope"))} verified)${adopted && year >= 2028 ? `; the 2028 proposal would add ${m(tot("df", "proposed"))}` : ""}`}
-        subtitle="Downstream radar: EU imports from India in 2024 by heading (UN Comtrade, EU-27 reporter), with annual CBAM cost on metal content, before pass-through"
-        source="UN Comtrade 2024 (grade C). Metal shares and verified intensities (steel 2.2, Al 1.8) are grade-D assumptions. The proposal covers only some 8-digit lines within 8708, 8483, 8481 and 8431, so these headings overstate coverage. USD→EUR at 1.08."
-        table={{ columns: ["HS", "Product", "EU imports $m", "Status", "Cluster", "CBAM/yr verified €", "CBAM/yr defaults €", "% of value"], rows: rows.map((r) => [r.hs, r.product, Math.round(r.usdM), r.status === "inScope" ? "In scope (law)" : "Proposed 2028", r.cluster, Math.round(r.v), Math.round(r.df), `${(r.pctValue * 100).toFixed(1)}%`]) }}
+      <Exhibit n={3} title={`In ${year}, engineering goods already in CBAM cost ${m(tot("df", "inScope"))} a year on defaults (${m(tot("v", "inScope"))} verified)${adopted && year >= 2028 ? `; the agreed 2028 extension would add up to ${m(tot("df", "agreed"))}` : ""}`}
+        subtitle="Downstream radar: EU imports from India in 2025 by heading, with the yearly CBAM cost before pass-through. The agreed extension is not adopted, so its figures are an upper bound"
+        source="Eurostat Comext DS-045409, 2025; official defaults and benchmarks per heading (Implementing Regs. (EU) 2026/1740 and 2025/2620). Verified intensities (steel 2.2, aluminium 1.8) and metal shares are grade D. The extension covers 417 tariff lines (Council doc. 16912/26), often only part of a heading, and has no default values yet, so whole headings are priced at hot-rolled steel's values."
+        table={{ columns: ["HS", "Product", "EU imports € m", "Status", "Cluster", "CBAM/yr verified €", "CBAM/yr defaults €", "% of value"], rows: rows.map((r) => [r.hs, r.product, Math.round(r.eurM), r.status === "inScope" ? "In scope (law)" : "Agreed for 2028", r.cluster, Math.round(r.v), Math.round(r.df), `${(r.pctValue * 100).toFixed(1)}%`]) }}
         controls={controls}>
         <ul className="flex flex-wrap gap-4 text-xs text-ink-2 mb-2" aria-label="Legend">
           <li className="inline-flex items-center gap-1.5"><Lock aria-hidden size={13} className="text-s1i" /><span aria-hidden className="inline-block h-2.5 w-3.5 rounded-sm bg-s1" />Already in CBAM (law)</li>
-          <li className="inline-flex items-center gap-1.5"><Clock aria-hidden size={13} className="text-s2i" /><span aria-hidden className="inline-block h-2.5 w-3.5 rounded-sm bg-s2" />Proposed for 2028</li>
-          <li>Box size = EU imports from India, 2024, US$</li>
+          <li className="inline-flex items-center gap-1.5"><Clock aria-hidden size={13} className="text-s2i" /><span aria-hidden className="inline-block h-2.5 w-3.5 rounded-sm bg-s2" />Agreed for 2028, not adopted</li>
+          <li>Box size = EU imports from India, 2025, €</li>
         </ul>
-        <TreemapChart height={320} fmt={(v) => `$${Math.round(v).toLocaleString("en-IN")}m`}
-          items={rows.map((d) => ({ name: `${d.hs} ${d.product.split(" (")[0].split(",")[0]}`, size: d.usdM, color: d.status === "inScope" ? "#2a78d6" : "#e8590c", sub: d.status === "inScope" ? "in scope" : "2028" }))} />
+        <TreemapChart height={320} fmt={eurM}
+          items={rows.map((d) => ({ name: `${d.hs} ${d.product.split(" (")[0].split(",")[0]}`, size: d.eurM, color: d.status === "inScope" ? "#2a78d6" : "#e8590c", sub: d.status === "inScope" ? "in scope" : "2028" }))} />
         <div tabIndex={0} role="region" aria-label="Downstream headings" className="relative overflow-x-auto mt-5">
           <table className="w-full text-sm min-w-[860px]">
-            <thead className="text-left text-xs text-ink-3"><tr>{["HS", "Product", "EU imports 2024", "Status", "MSME cluster", "CBAM/yr verified", "on defaults", "Share of export value (defaults)"].map((h) => <th key={h} className="py-2 pr-3 font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
+            <thead className="text-left text-xs text-ink-3"><tr>{["HS", "Product", "EU imports 2025", "Status", "MSME cluster", "CBAM/yr verified", "on defaults", "Share of import value (defaults)"].map((h) => <th key={h} className="py-2 pr-3 font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.hs} className="border-t border-line">
-                  <td className="py-2 pr-3 tabular-nums">{r.hs}</td><td className="pr-3">{r.product}</td><td className="pr-3 tabular-nums">{usd(r.usdM)}</td>
-                  <td className="pr-3 whitespace-nowrap">{r.status === "inScope" ? <span className="inline-flex items-center gap-1 text-xs text-s1i"><Lock aria-hidden size={12} />In scope</span> : <span className="inline-flex items-center gap-1 text-xs text-s2i"><Clock aria-hidden size={12} />2028 proposal</span>}</td>
+                  <td className="py-2 pr-3 tabular-nums">{r.hs}</td><td className="pr-3">{r.product}</td><td className="pr-3 tabular-nums">{eurM(r.eurM)}</td>
+                  <td className="pr-3 whitespace-nowrap">{r.status === "inScope" ? <span className="inline-flex items-center gap-1 text-xs text-s1i"><Lock aria-hidden size={12} />In scope</span> : <span className="inline-flex items-center gap-1 text-xs text-s2i"><Clock aria-hidden size={12} />2028, agreed</span>}</td>
                   <td className="pr-3 text-ink-2">{r.cluster}</td>
                   <td className="pr-3 tabular-nums">{r.live ? m(r.v) : "–"}</td><td className="pr-3 tabular-nums">{r.live ? m(r.df) : "–"}</td>
                   <td className="pr-3">{r.live ? <span className="flex items-center gap-2"><span className="h-2 rounded-sm bg-s2" style={{ width: `${(r.pctValue / maxPct) * 80}px` }} aria-hidden /><span className="tabular-nums">{pct(r.pctValue)}</span></span> : "–"}</td>
@@ -143,16 +143,16 @@ export function Radar() {
       <Exhibit n={4} title={`${clusters.slice(0, 3).map((c) => c.cluster).join(", ")} are the most exposed engineering hubs in ${year}`}
         subtitle="Annual CBAM on India's default values by engineering hub (MSME clusters and states as listed in the trade data), € million; each heading's cost is split equally across the hubs it lists"
         source="Downstream radar above; cluster attribution is an analyst mapping of HS headings to known MSME clusters (grade D)."
-        table={{ columns: ["Cluster", "In scope € m", "Proposed € m", "Headings"], rows: clusters.map((c) => [c.cluster, +(c.inScope / 1e6).toFixed(1), +(c.proposed / 1e6).toFixed(1), c.headings.join(", ")]) }}>
+        table={{ columns: ["Cluster", "In scope € m", "Agreed € m", "Headings"], rows: clusters.map((c) => [c.cluster, +(c.inScope / 1e6).toFixed(1), +(c.agreed / 1e6).toFixed(1), c.headings.join(", ")]) }}>
         <ul className="space-y-2">
           {clusters.map((c) => (
             <li key={c.cluster} className="grid grid-cols-[150px_1fr_80px] sm:grid-cols-[180px_1fr_90px] items-center gap-3 text-sm">
               <span className="inline-flex items-center gap-1.5"><Users aria-hidden size={14} className="text-s3i shrink-0" />{c.cluster}</span>
-              <span className="flex h-5 rounded overflow-hidden bg-sunken" role="img" aria-label={`${c.cluster}: ${m(c.inScope)} in scope, ${m(c.proposed)} proposed`}>
+              <span className="flex h-5 rounded overflow-hidden bg-sunken" role="img" aria-label={`${c.cluster}: ${m(c.inScope)} in scope, ${m(c.agreed)} from 2028`}>
                 <span className="bg-s1" style={{ width: `${(c.inScope / maxCl) * 100}%` }} />
-                <span className="bg-s2" style={{ width: `${(c.proposed / maxCl) * 100}%` }} />
+                <span className="bg-s2" style={{ width: `${(c.agreed / maxCl) * 100}%` }} />
               </span>
-              <span className="tabular-nums text-right">{m(c.inScope + c.proposed)}<span className="block text-[11px] text-ink-3">{c.headings.length} heading{c.headings.length > 1 ? "s" : ""}</span></span>
+              <span className="tabular-nums text-right">{m(c.inScope + c.agreed)}<span className="block text-[11px] text-ink-3">{c.headings.length} heading{c.headings.length > 1 ? "s" : ""}</span></span>
             </li>
           ))}
         </ul>
