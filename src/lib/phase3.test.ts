@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PRODUCERS, LEVERS } from "./data";
 import { DEFAULT_SCENARIO as S, leverEconomics, optimiseAllocation, producerCost } from "./model";
-import { article9, clusterExposure, downstreamCostPerUnit, downstreamRows, paidPerTonne, policyOptions } from "./policy";
+import { article9, carbonPriceDesign, clusterExposure, downstreamCostPerUnit, downstreamRows, paidPerTonne, policyOptions } from "./policy";
 import { DEFAULT_H2, h2Option, projectValue } from "./options";
 
 const tata = PRODUCERS.find((p) => p.id === "tata")!;
@@ -26,6 +26,25 @@ describe("Article 9 policy", () => {
   });
   it("downstream cost scales linearly with metal content", () => {
     expect(downstreamCostPerUnit(10, 0.8, 1, 80)).toBeCloseTo(2 * downstreamCostPerUnit(10, 0.4, 1, 80), 9);
+  });
+});
+
+describe("India's three carbon-price designs", () => {
+  const sum = (d: "exportLevy" | "ccts" | "allOutput", price: number) => carbonPriceDesign(d, price).reduce((a, r) => ({ paid: a.paid + r.paid, credited: a.credited + r.credited }), { paid: 0, credited: 0 });
+  it("an export-only levy costs exporters money and earns no credit (recital 13)", () => {
+    const r = sum("exportLevy", 20);
+    expect(r.paid).toBeGreaterThan(0);
+    expect(r.credited).toBe(0);
+  });
+  it("CCTS credits nothing for steel in 2026: its targets are still a draft", () => {
+    const rows = carbonPriceDesign("ccts", 10);
+    expect(rows[0]).toMatchObject({ year: 2026, paid: 0, credited: 0 });
+    expect(rows[1].credited).toBeGreaterThan(0);
+  });
+  it("€20/t on all output costs about €7.2bn a year and credits a small fraction of it", () => {
+    const y = carbonPriceDesign("allOutput", 20)[1];
+    expect(y.paid / 1e9).toBeCloseTo(7.17, 2);
+    expect(y.credited / y.paid).toBeLessThan(0.04);
   });
 });
 

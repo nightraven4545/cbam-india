@@ -14,6 +14,9 @@ describe("value at stake", () => {
     const expected = PRODUCERS.filter((p) => p.sector === "steel").reduce((a, p) => a + cumulativeExposure(p, full, "default"), 0);
     expect(v.doNothing).toBeCloseTo(expected, 0);
   });
+  it("counts no Article 9 credit: no creditable Indian steel price exists", () => {
+    expect(v.steps.map((s) => s.label).join()).not.toContain("Art. 9");
+  });
   it("every move reduces (or keeps) the bill", () => {
     expect(v.steps.filter((s) => !s.total).every((s) => s.value <= 1e-6)).toBe(true);
   });

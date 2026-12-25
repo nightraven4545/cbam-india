@@ -3,10 +3,9 @@
 import { YEARS, cbamCostPerTonne, priceIn } from "./cbam";
 import { PRODUCERS, PRODUCTS, type Producer } from "./data";
 import { producerCost, type Scenario, DEFAULT_SCENARIO } from "./model";
-import { paidPerTonne } from "./policy";
 
-export interface Moves { efficiency: number; scrapBio: number; art9Price: number; art9Qualifying: number }
-export const DEFAULT_MOVES: Moves = { efficiency: 0.2, scrapBio: 0.25, art9Price: 20, art9Qualifying: 0.6 };
+export interface Moves { efficiency: number; scrapBio: number }
+export const DEFAULT_MOVES: Moves = { efficiency: 0.2, scrapBio: 0.25 };
 
 const steel = () => PRODUCERS.filter((p) => p.sector === "steel");
 
@@ -28,7 +27,7 @@ function routedIntensity(p: Producer, s: Scenario, year: number) {
 }
 
 export function valueAtStake(s: Scenario = { ...DEFAULT_SCENARIO, passThrough: 1 }, m: Moves = DEFAULT_MOVES) {
-  let doNothing = 0, verified = 0, eff = 0, scrap = 0, routed = 0, art9 = 0;
+  let doNothing = 0, verified = 0, eff = 0, scrap = 0, routed = 0;
   for (const p of steel()) {
     const vol = p.euVolume.value * 1e6;
     for (const year of YEARS) {
@@ -38,9 +37,7 @@ export function valueAtStake(s: Scenario = { ...DEFAULT_SCENARIO, passThrough: 1
       const cEff = year >= 2027 ? cost(Math.max(0, a - m.efficiency)) : cVerified;
       const cScrap = year >= 2028 ? cost(Math.max(0, a - m.efficiency - m.scrapBio)) : cEff;
       const cRouted = cScrap * (p.plants?.length ? routedIntensity(p, s, year) : 1);
-      const eAfter = Math.max(0, a - (year >= 2027 ? m.efficiency : 0) - (year >= 2028 ? m.scrapBio : 0));
-      const credit = Math.min(cRouted, paidPerTonne(eAfter, { price: m.art9Price, mechanism: "explicit", targetCut: 0, qualifying: 1 })) * m.art9Qualifying;
-      doNothing += cDefault * vol; verified += cVerified * vol; eff += cEff * vol; scrap += cScrap * vol; routed += cRouted * vol; art9 += (cRouted - credit) * vol;
+      doNothing += cDefault * vol; verified += cVerified * vol; eff += cEff * vol; scrap += cScrap * vol; routed += cRouted * vol;
     }
   }
   const steps = [
@@ -49,10 +46,9 @@ export function valueAtStake(s: Scenario = { ...DEFAULT_SCENARIO, passThrough: 1
     { label: "Efficiency stack", value: eff - verified },
     { label: "Scrap + biochar", value: scrap - eff },
     { label: "Route low-carbon plants to EU", value: routed - scrap },
-    { label: "Art. 9: pay in India", value: art9 - routed },
-    { label: "Residual paid to EU", value: art9, total: true },
+    { label: "Residual paid to EU", value: routed, total: true },
   ];
-  return { steps, doNothing, residual: art9 };
+  return { steps, doNothing, residual: routed };
 }
 
 export const ETS_PRICES = [

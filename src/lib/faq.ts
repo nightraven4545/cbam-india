@@ -13,7 +13,7 @@ export function faq(): QA[] {
   const disclosed = ESG.filter((p) => p.intensity !== null);
   return [
     { q: "How much will EU CBAM cost Indian steel exporters?",
-      a: `The five largest Indian steel exporters (JSW Steel, Tata Steel, AM/NS India, Jindal Steel and SAIL) face about ${bn(f.vas.doNothing)} of CBAM cost on EU sales over 2026–2034 if they stay on EU default values, and about ${bn(f.vas.residual)} after verification, efficiency, scrap, plant routing and an Indian carbon price. The cost steepens from 2030, when free allocation falls from 77.5% to 51.5%.` },
+      a: `The five largest Indian steel exporters (JSW Steel, Tata Steel, AM/NS India, Jindal Steel and SAIL) face about ${bn(f.vas.doNothing)} of CBAM cost on EU sales over 2026–2034 if they stay on EU default values, and about ${bn(f.vas.residual)} after verification, efficiency, scrap and plant routing. The cost steepens from 2030, when free allocation falls from 77.5% to 51.5%.` },
     { q: "What is India's CBAM default value for hot-rolled steel?",
       a: `${PRODUCTS.steel.defaultValue.value} tCO₂ per tonne for CN 7208 (and 7209/7210), set by Implementing Regulation (EU) 2026/1740, plus a mark-up of 10% in 2026, 20% in 2027 and 30% from 2028. Verified BF-BOF steel runs at roughly 2.0–2.6 t, so defaults overcharge most Indian mills.` },
     { q: "Is verified emissions data worth it for Indian exporters?",
@@ -23,7 +23,7 @@ export function faq(): QA[] {
     { q: "Do renewables reduce CBAM on Indian steel and aluminium?",
       a: "Not today. Iron, steel and aluminium are charged on direct emissions only (Annex II of Regulation (EU) 2023/956), so a renewable power contract cuts the real footprint but not the CBAM bill. Cement is different: its indirect emissions are charged, so renewables and waste-heat recovery reduce cement CBAM." },
     { q: "Can India keep CBAM revenue at home through its carbon market?",
-      a: `Article 9 lets EU importers deduct a carbon price effectively paid in India. An explicit price of €20/t on every exported tonne would keep about ${bn(f.polExplicit)} in India over 2026–34; the Carbon Credit Trading Scheme as designed (an intensity scheme) would keep only about ${m(f.polCcts)}. The EU has not yet recognised any third-country price.` },
+      a: `Not yet for steel. Since 16 November 2026 the EU lists India's Carbon Credit Trading Scheme (CCTS) as a scheme it can credit, but the steel targets are still a draft and no credit has traded, so the deduction is zero today. A levy charged only on exports earns no credit at all (Implementing Regulation (EU) 2026/2498, recital 13). A €20/t price on all covered steel output would cost Indian industry about ${bn(f.allOutput.paid)} a year, against about ${bn(f.allOutput.credited)} the EU would credit.` },
     { q: "Which Indian MSME exports are already covered by CBAM?",
       a: `Screws, bolts and nuts, tubes and pipes, structures and other articles of iron, steel and aluminium are already in scope: about $${f.dsIn.toFixed(1)}bn of 2024 EU imports from India. The 2028 downstream proposal would add about $${f.dsProp.toFixed(1)}bn more, mainly vehicle parts, transmission shafts, valves and machinery parts.` },
     { q: "Does any Indian steelmaker qualify as green steel?",

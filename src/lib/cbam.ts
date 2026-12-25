@@ -38,7 +38,7 @@ export interface CostInput {
   actual: number; // tCO2e/t, verified installation-level embedded emissions (CBAM boundary)
   benchmark: number; // tCO2e/t, CBAM benchmark for the product (route-weighted)
   price: number; // €/tCO2e certificate price
-  originCarbonPrice?: number; // €/tCO2e effectively paid in India (Art. 9 deduction)
+  originCarbonPrice?: number; // €/tCO2e effectively paid in India on all output (Art. 9 deduction)
   regime?: Regime;
   indirect?: number; // tCO2e/t added on top (stress test: indirect emissions brought into scope)
 }
@@ -57,8 +57,10 @@ export function cbamCostPerTonne(i: CostInput): CostResult {
   const freeAllocation = cbamFactor(i.year, i.regime) * i.benchmark; // CSCF = 1 for 2026
   const certificates = Math.max(0, applied - freeAllocation);
   const gross = certificates * i.price;
-  // shortcut: Art. 9 credit modelled as price × chargeable tonnes, capped at gross; refine once the CCTS–CBAM deduction rules are set.
-  const originCredit = Math.min(gross, (i.originCarbonPrice ?? 0) * certificates);
+  // Reg. (EU) 2026/2498 Art. 7: credit = price paid × embedded emissions, valued at the year's average certificate price.
+  // Goods on default values may use only a Commission default carbon price; none exists for India yet, so they get zero.
+  // The cap at gross cost is our modelling choice, not a rule in the act.
+  const originCredit = i.mode === "default" ? 0 : Math.min(gross, (i.originCarbonPrice ?? 0) * applied);
   return { applied, freeAllocation, certificates, gross, originCredit, net: gross - originCredit };
 }
 

@@ -36,6 +36,28 @@ export function article9(s: Scenario, sector: Sector, o: PolicyOpts) {
   });
 }
 
+// Three ways India could price steel's carbon, and what the EU would credit (Reg. (EU) 2026/2498).
+export type Design = "exportLevy" | "ccts" | "allOutput";
+// Draft CCTS steel notification G.S.R. 517(E), 26 Jun 2026: 255 units, FY2023-24 baseline emissions and output-weighted average cut.
+export const CCTS_DRAFT = { mtCO2: 358.6, cut: 0.0559 };
+export function carbonPriceDesign(design: Design, price: number, s: Scenario = DEFAULT_SCENARIO) {
+  const ps = PRODUCERS.filter((p) => p.sector === "steel");
+  const vol = ps.reduce((a, p) => a + p.euVolume.value, 0);
+  const share = design === "ccts" ? CCTS_DRAFT.cut : 1; // share of emissions that carries the price
+  return YEARS.map((year) => {
+    if (year < 2027) return { year, paid: 0, credited: 0 }; // no scheme can bind steel before 2027
+    let exportsT = 0, credited = 0;
+    for (const p of ps) {
+      const t = (p.euVolume.value / vol) * SECTOR_EU_MT.steel * 1e6, e = p.actualDirect.value;
+      const gross = producerCost(p, { ...s, originCarbonPrice: 0 }, "actual", { year }).net;
+      exportsT += t * e;
+      // recital 13: a price charged only on exported goods is not eligible. Upper bound: every credit is bought, and all of it counts as direct emissions.
+      if (design !== "exportLevy") credited += t * Math.min(gross, price * e * share);
+    }
+    return { year, paid: price * share * (design === "exportLevy" ? exportsT : CCTS_DRAFT.mtCO2 * 1e6), credited };
+  });
+}
+
 // Downstream / MSME: CBAM € per unit of a metal-containing product.
 export function downstreamCostPerUnit(weightKg: number, metalShare: number, certsPerTonneMetal: number, price: number) {
   return (weightKg / 1000) * metalShare * certsPerTonneMetal * price;

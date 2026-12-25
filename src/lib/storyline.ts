@@ -2,7 +2,7 @@
 // Numbers quoted in the narrative are computed here from the engine, never typed by hand.
 import { COMPETITORS, DOWNSTREAM, PRODUCERS } from "./data";
 import { DEFAULT_SCENARIO as S, crossoverPrice, cumulativeExposure, optimiseAllocation, producerSummary, tornado, trajectory } from "./model";
-import { article9 } from "./policy";
+import { article9, carbonPriceDesign } from "./policy";
 import { DEFAULT_H2, h2Option } from "./options";
 import { DEFAULT_RISK, exposureStats, pricePaths } from "./risk";
 import { valueAtStake } from "./roadmap";
@@ -24,6 +24,7 @@ export function facts() {
   const risk = exposureStats(jsw.p, S, "actual", paths);
   const tor = tornado(jsw.p, S);
   const pol = (mech: "explicit" | "ccts") => article9(S, "steel", { price: 20, mechanism: mech, targetCut: 0.05, qualifying: 0.6 }).reduce((a, r) => a + r.retained, 0);
+  const allOutput = carbonPriceDesign("allOutput", 20)[1]; // 2027
   const h2 = h2Option(S, DEFAULT_H2);
   const h2first = h2.thresholds.find((t) => t.price !== null);
   const opt = optimiseAllocation(jsw.p, { ...S, year: 2030 }, { euCap: jsw.p.euVolume.value, euPremium: 100 });
@@ -36,7 +37,7 @@ export function facts() {
     defaultPerT: tata.r.def.net, verifiedPerT: tata.r.act.net,
     x2034: [Math.min(...sums.map((x) => x.t[8].actual)), Math.max(...sums.map((x) => x.t[8].actual))] as const,
     xEUdefault: crossoverPrice(idf, eu, 2026, "law"), xEUverified: crossoverPrice(iv, eu, 2026, "law"),
-    risk, topDriver: tor.rows[0].driver.replace(" ±20%", ""), polExplicit: pol("explicit"), polCcts: pol("ccts"),
+    risk, topDriver: tor.rows[0].driver.replace(" ±20%", ""), polExplicit: pol("explicit"), polCcts: pol("ccts"), allOutput,
     h2, h2first, optUplift: opt.valueOptimised - opt.valueProrata, vas, dsIn, dsProp,
     alVerified: producerSummary(vedanta, full).act.net, alIndirect: producerSummary(vedanta, { ...full, includeIndirect: true }).act.net,
     fmt: { eur, m, bn },
