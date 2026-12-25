@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { faq } from "./faq";
 import { facts } from "./storyline";
 import { bridge } from "./vintage";
+import { atRisk, deskPrice, holding, owed, valueAtRisk } from "./desk";
 
 // The README quotes engine outputs; this keeps it honest when data or rules change.
 describe("README", () => {
@@ -23,5 +24,13 @@ describe("README", () => {
       const v = Math.abs(s.value / 1e9).toFixed(2);
       expect(readme, s.label).toContain(`| ${s.label} | ${s.total ? v : (s.value < 0 ? "−" : "+") + v} |`);
     }
+  });
+  it("quotes the Carbon Desk numbers", () => {
+    const n0 = (n: number) => Math.round(n).toLocaleString("en-GB"), em = (n: number) => `€${(n / 1e6).toFixed(1)}m`;
+    const gap = holding("force") - holding("agreed");
+    for (const s of [`${n0(owed(2027))} certificates`, em(atRisk(0)), em(valueAtRisk(atRisk(0))), n0(gap), em(gap * deskPrice(2027))]) expect(readme, s).toContain(s);
+  });
+  it("links only to files that exist in the repository", () => {
+    for (const [, f] of readme.matchAll(/(?:\]\(|src=")(docs\/[^)"#]+|CITATION\.cff)/g)) expect(existsSync(join(__dirname, "../..", f)), f).toBe(true);
   });
 });

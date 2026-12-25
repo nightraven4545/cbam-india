@@ -9,7 +9,7 @@ An engagement-style analysis and interactive model of the **EU Carbon Border Adj
 [![Live site](https://img.shields.io/badge/Live_site-cbam--india.vercel.app-0b1f36?style=for-the-badge&logo=vercel&logoColor=white)](https://cbam-india.vercel.app)
 [![Excel model](https://img.shields.io/badge/Excel_model-download-1d62b5?style=for-the-badge&logo=microsoftexcel&logoColor=white)](https://cbam-india.vercel.app/cbam-india-model.xlsx)
 [![One-page PDF](https://img.shields.io/badge/One--page_PDF-download-1d62b5?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://cbam-india.vercel.app/CBAM-India-one-pager.pdf)
-[![Slide deck PDF](https://img.shields.io/badge/Slide_deck_PDF-download-1d62b5?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://github.com/nightraven4545/cbam-india/blob/main/docs/CBAM-India-deck.pdf)
+[![Data CSV](https://img.shields.io/badge/Data-CSV-1d62b5?style=for-the-badge&logo=googlesheets&logoColor=white)](https://cbam-india.vercel.app/data/india-cbam.csv)
 
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white) [![CI](https://github.com/nightraven4545/cbam-india/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nightraven4545/cbam-india/actions/workflows/ci.yml) ![Data](https://img.shields.io/badge/sources-graded_A–E-8a96a3)
 
@@ -17,9 +17,11 @@ An engagement-style analysis and interactive model of the **EU Carbon Border Adj
 
 > **The answer in one line:** Europe's carbon border could cost about €13bn on Indian steel over 2026–2034 if every tonne stays on EU default values. Our tests run from €12bn to €17bn. EU importers owe it; if half comes back through lower prices, Indian exporters carry about €6.5bn. Verified emissions data removes 65% of the cost per tonne.
 
+<a href="https://cbam-india.vercel.app"><img src="docs/screenshots/home.png" alt="CBAM India summary page: the headline bill on Indian steel, who pays, why it is high and what limits it" width="100%"></a>
+
 ## What changed since October 2026
 
-The first edition (31 October 2026) said €14.7bn. The [What changed](https://cbam-india.vercel.app/changes) page explains every step and tracks each CBAM rule by status.
+The first edition (31 October 2026) said €14.7bn. The [What changed](https://cbam-india.vercel.app/changes) page explains every step and tracks each CBAM rule by status. It is also a [two-page PDF](https://cbam-india.vercel.app/CBAM-India-what-changed.pdf).
 
 | Step | € bn | Why |
 |---|---|---|
@@ -88,7 +90,21 @@ From 1 July 2026 India's EU steel quota fell from 2.79 Mt to 1.94 Mt a year, wit
 - **[One tonne of coil](https://cbam-india.vercel.app/roadmap#exhibit-1).** Verified data, efficiency, scrap and biochar cut the 2026–34 average from €451 to €120.
 - **[Five mills compared](https://cbam-india.vercel.app/industry#exhibit-5).** Only Tata Steel keeps more than a quarter of its margin in 2030, even with verified data.
 - **[Three carbon-price designs](https://cbam-india.vercel.app/policy#exhibit-1).** What India would pay at home against what the EU would credit.
+- **[Carbon Desk](https://cbam-india.vercel.app/desk).** An example mill sells 100,000 t of coil a year to the EU. It leaves 89,850 certificates to buy for 2027. With no hedge, €27.0m is open to the carbon price over 2027 to 2029, with a 10-day value at risk of €2.7m. An agreed rule change would cut what the importer must hold at the end of 2027 by 104,000 certificates, about €9.0m of cash.
 - **[Six risks to the plan](https://cbam-india.vercel.app/roadmap#risks).** The first: the EU can restrict verified data for a product and origin.
+
+<table>
+<tr>
+<td width="50%"><a href="https://cbam-india.vercel.app/roadmap#exhibit-1"><img src="docs/screenshots/one-tonne.png" alt="Waterfall: CBAM on one tonne of coil falls with verified data, then efficiency, then scrap and biochar"></a></td>
+<td width="50%"><a href="https://cbam-india.vercel.app/desk#exhibit-1"><img src="docs/screenshots/desk-hedge.png" alt="Carbon Desk: certificates owed by year, split into price fixed, hedged and open, with a hedge-cover slider"></a></td>
+</tr>
+<tr>
+<td align="center"><sub>One tonne of coil, 2026–34 average</sub></td>
+<td align="center"><sub>Carbon Desk: the open position and a hedge slider</sub></td>
+</tr>
+</table>
+
+<a href="https://cbam-india.vercel.app/desk#exhibit-3"><img src="docs/screenshots/desk-holding.png" alt="Carbon Desk: certificates an importer must hold at each 2027 quarter-end, with a switch between the law in force and the agreed amendment" width="100%"></a>
 
 ## What's inside
 
@@ -100,6 +116,7 @@ From 1 July 2026 India's EU steel quota fell from 2.79 Mt to 1.94 Mt a year, wit
 | [**Industry**](https://cbam-india.vercel.app/industry) | What drives the bill, and which mills are exposed? Quota, products, default values for 12 origins, risk matrix |
 | [**Model**](https://cbam-india.vercel.app/model) | What if? Live calculator for 10 producers: driver tree, Monte Carlo risk, delivered cost against Türkiye, China and EU mills, abatement curve, hydrogen option |
 | [**Roadmap**](https://cbam-india.vercel.app/roadmap) | What do we do, when, and who owns it? Twelve moves, KPIs and six risks |
+| [**Carbon Desk**](https://cbam-india.vercel.app/desk) | How big is the price risk, and who can hedge it? Position by year, 10-day value at risk, the 2027 holding rule, instruments and a contract clause |
 | [**Policy & MSMEs**](https://cbam-india.vercel.app/policy) | What should government do? Carbon-price designs, downstream radar, MSME clusters, per-unit calculator |
 | [**ESG & carbon**](https://cbam-india.vercel.app/esg) | How does this look through an ESG lens? Carbon prices, frameworks, disclosures, net-zero paths, greenwashing tests |
 | [Deck](https://cbam-india.vercel.app/deck) · [Case study](https://cbam-india.vercel.app/case-study) · [Methodology](https://cbam-india.vercel.app/methodology) · [Sources](https://cbam-india.vercel.app/sources) | Presentation mode, a three-minute write-up, the method with a comparison to other estimates, and every graded source |
@@ -135,7 +152,29 @@ Screws, bolts and nuts, tubes and pipes, structures and other articles of iron, 
 ### Does any Indian steelmaker make certified green steel?
 Yes. AM/NS India reports that 37% of its FY2024-25 output was certified green, with four stars for hot-rolled and three for cold-rolled steel. India's Green Steel Taxonomy sets the line at 2.2 tCO₂e per tonne of finished steel. The company averages reported by JSW Steel (2.36), Tata Steel (India) (2.45), Jindal Steel (JSPL) (2.68), SAIL (3.00) are above that line, per tonne of crude steel.
 
+## Data and downloads
+
+| File | What is in it |
+|---|---|
+| [`india-cbam.csv`](https://cbam-india.vercel.app/data/india-cbam.csv) | All Indian steel sold to the EU, 27 products by year, 2026 to 2034: default value, benchmark, price, cost per tonne, tonnes and bill. The rows add up to the headline |
+| [Excel model](https://cbam-india.vercel.app/cbam-india-model.xlsx) | Live formulas: ten producers, the India bill by product and the Carbon Desk example. Change the yellow cells |
+| [One-page summary](https://cbam-india.vercel.app/CBAM-India-one-pager.pdf) and [What changed](https://cbam-india.vercel.app/CBAM-India-what-changed.pdf) | Print-ready A4 PDFs |
+
+The CSV and the Excel file are built from the model each time the site is built. The volumes come from Eurostat, the default values, benchmarks and quotas from the EU's Official Journal.
+
 ## How the model works
+
+```mermaid
+flowchart LR
+  A["EU law<br>defaults, benchmarks, quotas"] --> E
+  B["Eurostat trade<br>8-digit, 2023–25"] --> E
+  C["Carbon prices<br>2026 quarters, EEX futures"] --> E
+  D["Company filings<br>FY26, graded A–E"] --> E
+  E["Engine in src/lib<br>tested against the legal formula"] --> P["Website"]
+  E --> X["Excel model"]
+  E --> V["CSV data"]
+  E --> F["PDFs and quick answers"]
+```
 
 ```
 certificates per tonne = max(0, E − F_t × B)          E = verified or default (+ mark-up) emissions
@@ -149,7 +188,7 @@ exporter's hit         = CBAM € per tonne × pass-through × EU volume
 - **Scope:** steel and aluminium are charged on direct emissions only; cement includes electricity.
 - **Testing and traceability:**
   - headline numbers are computed by the model; scores, plan dates and some context figures are typed;
-  - unit tests cover the Commission's worked example, the legal €277.60 for every mill, the all-India bill against a separate 8-digit calculation, the October-to-now bridge, a full recalculation of the Excel formulas, and this README;
+  - unit tests cover the Commission's worked example, the legal €277.60 for every mill, the all-India bill against a separate 8-digit calculation, the October-to-now bridge, a full recalculation of the Excel formulas, the CSV against the headline, the Carbon Desk rules, and this README;
   - every input carries a source and a confidence grade (A–E), listed on [/sources](https://cbam-india.vercel.app/sources).
 
 ## Run it locally
@@ -174,7 +213,7 @@ npm run dev
 - Vitest.
 
 **Structure:**
-- `src/lib/`: the engine (`cbam.ts` rules and prices, `india.ts` the all-India bill, `model.ts` producers, `vintage.ts` the October edition, `risk.ts`, `policy.ts`, `options.ts`, `exhibits.ts`, `esg.ts`, `storyline.ts`, `faq.ts`), with tests.
+- `src/lib/`: the engine (`cbam.ts` rules and prices, `india.ts` the all-India bill, `model.ts` producers, `vintage.ts` the October edition, `desk.ts` the certificate position, `risk.ts`, `policy.ts`, `options.ts`, `exhibits.ts`, `esg.ts`, `storyline.ts`, `faq.ts`), with tests.
 - `src/components/`: exhibits, charts, indicators and the interactive model.
 - `src/app/`: one folder per page, plus `sitemap.xml`, `robots.txt` and `llms.txt`.
 

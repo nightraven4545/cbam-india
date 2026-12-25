@@ -7,7 +7,8 @@ authors:
   - name: "DogInfantry"
     email: "ankleshrawat5@gmail.com"
     website: "https://github.com/DogInfantry"
-date-released: 2026-10-31
+version: "2027.1"
+date-released: 2027-01-04
 url: "https://cbam-india.vercel.app"
 repository-code: "https://github.com/nightraven4545/cbam-india"
 keywords:
@@ -21,4 +22,6 @@ keywords:
   - EU ETS
   - CCTS
   - green steel
+  - steel quota
+  - carbon price risk
 type: software
