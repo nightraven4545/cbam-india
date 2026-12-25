@@ -1,15 +1,14 @@
 // Official favicons, collected from each company's website (Firecrawl branding, 31 Oct 2026).
 // scripts/fetch-logos.mjs downloads them at build time into public/logos/<id>.png; nothing is hot-linked at runtime.
 // Logos are trademarks of their owners, used here for identification only.
+// SAIL and NALCO use the monogram: their sites send an incomplete TLS certificate chain, so the build cannot download the files.
 export const LOGO_SOURCES: Record<string, string> = {
   tata: "https://www.tatasteel.com/images/favicon.ico",
   jsw: "https://www.jswsteel.in/wp-content/uploads/2025/11/jsw-favicon.png",
-  sail: "https://www.sail.co.in/sites/default/files/sail_favicon_0.ico",
   jspl: "https://www.jindalsteel.in/favicon.ico",
   amns: "https://www.amns.in/assets/images/favicon.ico",
   vedanta: "https://d1rbiogke1jwo5.cloudfront.net/wp-content/uploads/2021/06/cropped-favicon-32x32.png",
   hindalco: "https://www.hindalco.com/assets/images/favicon/favicon-16x16.png",
-  nalco: "https://nalcoindia.com/wp-content/uploads/2022/12/cropped-favicon-32x32.png",
   dalmia: "https://www.dalmiabharat.com/wp-content/uploads/2019/11/dbg-logo.png",
 };
 

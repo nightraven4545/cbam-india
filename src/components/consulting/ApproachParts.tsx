@@ -42,7 +42,7 @@ export function HypothesisScorecard({ items }: { items: Hypothesis[] }) {
 
 const FLOW = [
   { I: DataIcon, t: "Sources", d: "EUR-Lex, Commission prices, Eurostat, Comtrade, FY26 filings", href: "/sources" },
-  { I: EngineIcon, t: "Regulation engine", d: "CBAM formula as code, 33 unit tests", href: "/methodology" },
+  { I: EngineIcon, t: "Regulation engine", d: "CBAM formula as code, unit-tested", href: "/methodology" },
   { I: AnalysisIcon, t: "Seven analyses", d: "Exposure, risk, competitiveness, levers, trade, timing, policy", href: "/model" },
   { I: SynthesisIcon, t: "Synthesis", d: "Hypotheses tested, value at stake", href: "/" },
   { I: RoadmapIcon, t: "Roadmap", d: "12 initiatives, owners, KPIs", href: "/roadmap" },

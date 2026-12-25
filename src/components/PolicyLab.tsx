@@ -75,7 +75,7 @@ export function Article9() {
       <p className="text-sm font-medium mt-4 mb-1">By year, € million</p>
       <div className="h-60">
         <ResponsiveContainer>
-          <BarChart data={data} margin={{ left: 0, right: 12 }}>
+          <BarChart accessibilityLayer aria-label="CBAM bill split by year" data={data} margin={{ left: 0, right: 12 }}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis dataKey="year" tick={AXIS} tickLine={false} />
             <YAxis tick={AXIS} tickFormatter={(v) => `€${v}m`} tickLine={false} axisLine={false} />

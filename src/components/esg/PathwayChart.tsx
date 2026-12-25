@@ -21,7 +21,7 @@ export default function PathwayChart({ series, green }: { series: PathSeries[]; 
     <div>
       <div className="h-[340px]">
         <ResponsiveContainer>
-          <LineChart data={data} margin={{ top: 12, right: 16, bottom: 4, left: 0 }}>
+          <LineChart accessibilityLayer aria-label="Emissions intensity by year" data={data} margin={{ top: 12, right: 16, bottom: 4, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis dataKey="year" type="number" domain={["dataMin", "dataMax"]} tick={AXIS} tickLine={false} ticks={[2005, 2015, 2025, 2030, 2040, 2050]} />
             <YAxis tick={AXIS} tickLine={false} axisLine={false} domain={[0, 3.5]} ticks={[0, 1, 2, 3]} tickFormatter={(v) => `${v} t`} />

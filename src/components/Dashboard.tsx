@@ -114,11 +114,11 @@ export default function Dashboard() {
   const afterVerify = afterDefault + (r.def.net - r.act.net);
   const close = afterVerify + r.act.net * (1 - s.passThrough);
   const bridge = [
-    { name: "EBITDA before CBAM", range: [0, base], kind: "total" },
-    { name: "CBAM on defaults", range: [afterDefault, base], kind: "cost" },
-    { name: "Verified data", range: [afterDefault, afterVerify], kind: "gain" },
-    { name: "Importer absorbs", range: [afterVerify, close], kind: "gain" },
-    { name: "EBITDA after CBAM", range: [Math.min(0, close), Math.max(0, close)], kind: "total" },
+    { name: "EBITDA before CBAM", range: [0, base], value: base, kind: "total" },
+    { name: "CBAM on defaults", range: [afterDefault, base], value: -r.def.net, kind: "cost" },
+    { name: "Verified data", range: [afterDefault, afterVerify], value: afterVerify - afterDefault, kind: "gain" },
+    { name: "Importer absorbs", range: [afterVerify, close], value: close - afterVerify, kind: "gain" },
+    { name: "EBITDA after CBAM", range: [Math.min(0, close), Math.max(0, close)], value: close, kind: "total" },
   ];
   const fill = (k: string) => (k === "cost" ? "var(--s2)" : k === "gain" ? "var(--s1)" : "var(--neutral)");
 
@@ -218,12 +218,12 @@ export default function Dashboard() {
               <Card title={`${p.name}: EBITDA bridge per tonne sold to the EU (${s.year})`} sub={`${p.route}. Benchmark ${benchmarkFor(p).toFixed(3)} t (route-weighted, CN ${product.cn}); verified direct intensity ${p.actualDirect.value} t${s.includeIndirect ? ` + ${p.indirect.value} t indirect (stress test)` : ""}.`}>
                 <div className="h-72">
                   <ResponsiveContainer>
-                    <BarChart data={bridge} margin={{ left: 8, right: 8 }}>
+                    <BarChart accessibilityLayer aria-label="EBITDA bridge" data={bridge} margin={{ left: 8, right: 8 }}>
                       <CartesianGrid vertical={false} stroke="var(--line)" />
-                      <XAxis dataKey="name" tick={AXIS} interval={0} height={50} tickLine={false} />
+                      <XAxis dataKey="name" tick={{ ...AXIS, fontSize: 11, width: 50 }} interval={0} height={50} tickLine={false} />
                       <YAxis tick={AXIS} tickFormatter={(v) => `€${v}`} tickLine={false} axisLine={false} />
                       <ReferenceLine y={0} stroke="var(--ink-3)" />
-                      <Tooltip {...TIP} formatter={(v: number[]) => eur(v[1] - v[0])} />
+                      <Tooltip {...TIP} formatter={(_v, _n, { payload: b }) => (b.kind === "gain" && b.value > 0 ? "+" : "") + eur(b.value)} />
                       <Bar dataKey="range" radius={4} isAnimationActive={false}>
                         {bridge.map((b) => <Cell key={b.name} fill={fill(b.kind)} />)}
                       </Bar>
@@ -263,7 +263,7 @@ export default function Dashboard() {
                 <Card title="CBAM cost path, € per tonne" sub="The legal cost per tonne before pass-through. The free allocation falls from 97.5% to 0% by 2034.">
                   <div className="h-64">
                     <ResponsiveContainer>
-                      <LineChart data={traj} margin={{ left: 0, right: 12 }}>
+                      <LineChart accessibilityLayer aria-label="CBAM cost per tonne by year" data={traj} margin={{ left: 0, right: 12 }}>
                         <CartesianGrid vertical={false} stroke="var(--line)" />
                         <XAxis dataKey="year" tick={AXIS} tickLine={false} />
                         <YAxis tick={AXIS} tickFormatter={(v) => `€${v}`} tickLine={false} axisLine={false} />

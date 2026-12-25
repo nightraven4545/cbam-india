@@ -10,9 +10,6 @@ export function Flag({ code, size = 16 }: { code: FlagCode; size?: number }) {
   const F = FLAGS[code];
   return <F title={COUNTRY[code]} aria-label={COUNTRY[code]} role="img" className="inline-block shrink-0 rounded-[2px] ring-1 ring-line" style={{ width: size * 1.5, height: size }} />;
 }
-export function FlagLabel({ code, children }: { code: FlagCode; children?: React.ReactNode }) {
-  return <span className="inline-flex items-center gap-1.5"><Flag code={code} size={12} /><span>{children ?? COUNTRY[code]}</span></span>;
-}
 
 // ▲/▼ with sign and icon. `good` says which direction is favourable (default: down is good, e.g. cost).
 export function Delta({ value, fmt = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 1 }), good = "down" }: { value: number; fmt?: (n: number) => string; good?: "up" | "down" }) {
