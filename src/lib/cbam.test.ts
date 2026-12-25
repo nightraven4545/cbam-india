@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cbamCostPerTonne, cbamFactor, irr, npv, paybackYears } from "./cbam";
 import { PRODUCERS, LEVERS } from "./data";
-import { DEFAULT_SCENARIO, leverEconomics, producerSummary } from "./model";
+import { DEFAULT_SCENARIO, leverEconomics, producerCost, producerSummary } from "./model";
 
 describe("CBAM rules", () => {
   it("reproduces the Commission example: 1.2 embedded, benchmark 1.0, 2026 → 0.225 t", () => {
@@ -47,6 +47,10 @@ describe("finance helpers", () => {
 });
 
 describe("model", () => {
+  it("on defaults every steel mill pays the same: India's assigned route sets the benchmark, not the mill's own", () => {
+    for (const p of PRODUCERS.filter((x) => x.sector === "steel")) expect(producerCost(p, DEFAULT_SCENARIO, "default", { year: 2026, price: 82.32 }).net, p.name).toBeCloseTo(277.6, 1);
+  });
+
   it("verified data always costs no more than defaults for every producer", () => {
     for (const p of PRODUCERS) {
       const s = producerSummary(p, DEFAULT_SCENARIO);
