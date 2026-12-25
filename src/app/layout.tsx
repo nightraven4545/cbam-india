@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: { default: "CBAM India: what Europe's carbon border costs Indian industry", template: "%s · CBAM India" },
   description: DESC,
   alternates: { canonical: "./" }, // each page names itself; "/" would name the home page everywhere
-  openGraph: { type: "website", siteName: "CBAM India", url: "https://cbam-india.vercel.app", description: DESC },
+  openGraph: { type: "website", siteName: "CBAM India", url: "./", description: DESC },
   twitter: { card: "summary_large_image", description: DESC },
   authors: AUTHORS,
   keywords: ["CBAM", "CBAM India", "carbon border adjustment mechanism", "Indian steel", "CBAM default values", "CBAM cost", "EU ETS", "CCTS", "Article 9", "green steel", "aluminium", "cement"],
@@ -43,7 +43,7 @@ const LD = {
 const FOOT: [string, [string, string][]][] = [
   ["The analysis", [["Summary", "/"], ["What changed", "/changes"], ["Approach", "/approach"], ["Industry", "/industry"], ["Model", "/model"], ["Roadmap", "/roadmap"], ["Carbon Desk", "/desk"]]],
   ["Deep dives", [["Policy & MSMEs", "/policy"], ["ESG & carbon", "/esg"], ["Case study", "/case-study"], ["Methodology", "/methodology"], ["Sources", "/sources"]]],
-  ["Downloads", [["Excel model", "/cbam-india-model.xlsx"], ["One-page PDF", "/CBAM-India-one-pager.pdf"], ["Presentation deck", "/deck"]]],
+  ["Downloads", [["Excel model", "/cbam-india-model.xlsx"], ["One-page PDF", "/CBAM-India-one-pager.pdf"], ["What changed, two pages", "/CBAM-India-what-changed.pdf"], ["Data (CSV)", "/data/india-cbam.csv"], ["Presentation deck", "/deck"]]],
 ];
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -69,7 +69,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <div key={title}>
                 <p className="text-xs uppercase tracking-wide text-on-dark-2 mb-2">{title}</p>
                 <ul className="space-y-1.5">
-                  {links.map(([label, href]) => <li key={href}>{href.endsWith(".xlsx") || href.endsWith(".pdf") ? <a href={href} download className="text-on-dark hover:underline">{label}</a> : <Link href={href} className="text-on-dark hover:underline">{label}</Link>}</li>)}
+                  {links.map(([label, href]) => <li key={href}>{/\.(xlsx|pdf|csv)$/.test(href) ? <a href={href} download className="text-on-dark hover:underline">{label}</a> : <Link href={href} className="text-on-dark hover:underline">{label}</Link>}</li>)}
                 </ul>
               </div>
             ))}

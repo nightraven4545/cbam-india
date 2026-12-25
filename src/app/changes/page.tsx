@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Download } from "lucide-react";
 import { PageHeader } from "@/components/consulting/core";
 import { Exhibit } from "@/components/consulting/Exhibit";
 import MiniWaterfall from "@/components/pages/MiniWaterfall";
@@ -31,9 +32,11 @@ export default function Changes() {
   ];
   const order: Status[] = ["force", "adopted", "agreed", "proposed"];
   return (
-    <div>
+    <div className="update-sheet">
       <PageHeader title={`What changed: from €14.7bn in October to about ${bn0(f.india.base)} now`}
-        lede="The first edition came out on 31 October 2026. Since then the EU published new rules, India's quota began to bite, and we found errors of our own. This page shows each step." />
+        lede={<>The first edition came out on 31 October 2026. Since then the EU published new rules, India&apos;s quota began to bite, and we found errors of our own. This page shows each step.</>}>
+        <a href="/CBAM-India-what-changed.pdf" download className="btn btn-on-dark print:hidden"><Download aria-hidden size={15} />Two-page PDF (A4)</a>
+      </PageHeader>
       <div className="grid gap-6">
         <Exhibit n={1} title={`New data added €${bnV(b[2].value)}bn, the EU quota removed €${bnV(-quota.value)}bn, and fixing our own error took off €${bnV(-b[1].value)}bn`}
           subtitle="CBAM bill on default values, 2026–34, € billion. The two totals do not cover the same steel: October counted five mills, this edition counts every Indian tonne"
@@ -81,7 +84,7 @@ export default function Changes() {
           </ul>
         </Exhibit>
       </div>
-      <p className="mt-8 text-sm text-ink-2">The October board deck (9 November 2026) and its numbers are kept as a dated edition and are partly out of date. <Link href="/methodology" className="text-s1i underline underline-offset-2">How the model works</Link> · <Link href="/roadmap#risks" className="text-s1i underline underline-offset-2">Risks to the plan</Link></p>
+      <p className="mt-8 text-sm text-ink-2">The October board deck (9 November 2026) and its numbers are kept as a dated edition and are partly out of date. <span className="print:hidden"><Link href="/methodology" className="text-s1i underline underline-offset-2">How the model works</Link> · <Link href="/roadmap#risks" className="text-s1i underline underline-offset-2">Risks to the plan</Link></span><span className="hidden print:inline">Live version: cbam-india.vercel.app/changes. Prepared by Shreshtha and DogInfantry. Not investment advice.</span></p>
     </div>
   );
 }

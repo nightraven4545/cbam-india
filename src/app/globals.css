@@ -153,3 +153,21 @@ foreignObject > * { vertical-align: top; }
   body:has(.onepager) main { padding: 0 !important; max-width: none !important; }
   body:has(.onepager) .onepager { box-shadow: none !important; }
 }
+/* "What changed" as a two-page A4 handout: the same page, scaled down for print. Regenerate public/CBAM-India-what-changed.pdf after edits. */
+@page update { size: A4 portrait; margin: 9mm 10mm; }
+@media print {
+  .update-sheet { page: update; zoom: .6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body:has(.update-sheet) main { padding: 0 !important; max-width: none !important; }
+  .update-sheet figure { break-inside: auto; box-shadow: none; }
+  .update-sheet tr, .update-sheet li { break-inside: avoid; }
+  .update-sheet #exhibit-3 { break-before: page; }
+  .update-sheet .chip { display: none; }
+  /* The band is a full-screen strip on the web; on paper it is a box around the title. */
+  .update-sheet > header { margin: 0 0 1rem; padding: 1.25rem 1.5rem; background: var(--masthead-2); border-radius: 12px; }
+  .update-sheet > header > div[aria-hidden] { display: none; }
+  .update-sheet > header h1, .update-sheet > header > div, .update-sheet figcaption > div, .update-sheet figure p { max-width: none; }
+  .update-sheet > div.grid { gap: 1rem; }
+  .update-sheet td, .update-sheet tbody th { padding-top: .3rem; padding-bottom: .3rem; }
+  .update-sheet #exhibit-3 { zoom: 1.12; }
+  .update-sheet #exhibit-3 li.grid { grid-template-columns: 140px 250px 1fr; }
+}
