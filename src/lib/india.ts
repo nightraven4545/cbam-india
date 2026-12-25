@@ -77,6 +77,14 @@ export const indiaBill = (o: BillOpts = {}) => billByYear(o).reduce((a, r) => a 
 // Tonnes before and after the quota, kt a year from 2027.
 export const quotaFill = () => ({ before: LINES.reduce((a, l) => a + l.kt[2], 0), after: LINES.reduce((a, l) => a + lineKt(l, 2027), 0) });
 
+// Quota lines: 2025 tonnes against India's quota, and how much of the product's price CBAM takes on default values.
+// Quotas are fixed by product and cannot be swapped, so this ranks which ones are worth filling first.
+export const quotaRows = (year = 2027) => LINES.filter((l) => l.quota).map((l) => {
+  const priceT = (l.eurM * 1e3) / l.kt[2], cbam = lineCost(l, year, defaultPrice(year));
+  return { ...l, quota: l.quota!, priceT, cbam, share: cbam / priceT };
+}).sort((a, b) => a.share - b.share);
+
+const CARBON_FLAT = new Set(["hr", "plate", "cr", "metal", "organic", "tin", "semi", "ingot"]);
 const EU_QUOTA_MT = 18.346; // Union total today; a delegated act may set it between 14.4 and 22.2 Mt (Reg. (EU) 2026/1384 Art. 8)
 // The headline and the tests behind its range. Every test changes one thing.
 export function headline() {
@@ -93,6 +101,8 @@ export function headline() {
   return {
     base, tests, low: tests[0].value, high: tests[tests.length - 1].value,
     exporters: base * S.passThrough,
+    // share from stainless, alloy, tubes, long products and articles: nobody has published measured emissions for them
+    unmeasured: 1 - LINES.filter((l) => CARBON_FLAT.has(l.id)).reduce((a, l) => a + YEARS.reduce((b, y) => b + lineKt(l, y) * 1e3 * lineCost(l, y, defaultPrice(y)), 0), 0) / base,
     discounted: billByYear().reduce((a, r, t) => a + r.total / Math.pow(1.1, t), 0), // at 10%
   };
 }

@@ -1,68 +1,53 @@
-// Value at stake: the 2026–34 CBAM bill for the modelled steel producers, from "do nothing" (EU defaults)
-// down to the residual after each move. Every step is computed from the engine, sequentially (no double counting).
-import { YEARS, cbamCostPerTonne, priceIn } from "./cbam";
-import { PRODUCERS, PRODUCTS, type Producer } from "./data";
-import { producerCost, type Scenario, DEFAULT_SCENARIO } from "./model";
+// What one tonne of flat steel pays, from default values down to what is left after each move.
+// Averages of the five steel mills, weighted by their estimated EU volume. Per tonne only: no producer discloses its EU sales,
+// so a five-mill total would be a second, weaker headline. The total is in india.ts.
+import { PRICE_2026, YEARS } from "./cbam";
+import { PRODUCERS } from "./data";
+import { DEFAULT_SCENARIO, producerCost, type Scenario } from "./model";
 
 export interface Moves { efficiency: number; scrapBio: number }
 export const DEFAULT_MOVES: Moves = { efficiency: 0.2, scrapBio: 0.25 };
 
-const steel = () => PRODUCERS.filter((p) => p.sector === "steel");
+const STEEL = PRODUCERS.filter((p) => p.sector === "steel");
+const VOL = STEEL.reduce((a, p) => a + p.euVolume.value, 0);
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-// Lowest-carbon routing of a producer's EU tonnes across its plants: the average direct intensity and benchmark served to the EU.
-function routedIntensity(p: Producer, s: Scenario, year: number) {
-  const b = PRODUCTS.steel.benchmarks;
-  const plants = (p.plants ?? []).map((pl) => {
-    const bench = (1 - pl.driShare) * b[0].value + pl.driShare * b[1].value;
-    const cost = cbamCostPerTonne({ year, mode: "actual", defaultValue: 0, actual: pl.intensity, benchmark: bench, price: 1, regime: s.regime }).net;
-    return { ...pl, bench, cost };
-  }).sort((a, b) => a.cost - b.cost);
-  let left = p.euVolume.value, costSum = 0, base = 0;
-  const total = plants.reduce((a, x) => a + x.capacity, 0);
-  for (const pl of plants) {
-    const take = Math.min(left, pl.capacity); left -= take; costSum += take * pl.cost;
-    base += (p.euVolume.value * pl.capacity / total) * pl.cost;
-  }
-  return base > 0 ? costSum / base : 1; // ratio of routed to pro-rata certificate cost
+// € per tonne by year: on defaults, verified, and verified after each lever.
+export function flatPath(s: Scenario = DEFAULT_SCENARIO, m: Moves = DEFAULT_MOVES) {
+  return YEARS.map((year) => {
+    const avg = (cut: number | null) => STEEL.reduce((a, p) => a + producerCost(p, s, cut === null ? "default" : "actual", { year, direct: cut === null ? undefined : Math.max(0, p.actualDirect.value - cut) }).net * p.euVolume.value, 0) / VOL;
+    const eff = year >= 2027 ? m.efficiency : 0, scrap = year >= 2028 ? m.scrapBio : 0;
+    return { year, defaults: avg(null), verified: avg(0), efficient: avg(eff), after: avg(eff + scrap) };
+  });
 }
 
-export function valueAtStake(s: Scenario = { ...DEFAULT_SCENARIO, passThrough: 1 }, m: Moves = DEFAULT_MOVES) {
-  let doNothing = 0, verified = 0, eff = 0, scrap = 0, routed = 0;
-  for (const p of steel()) {
-    const vol = p.euVolume.value * 1e6;
-    for (const year of YEARS) {
-      const cost = (direct?: number) => producerCost(p, { ...s, originCarbonPrice: 0 }, direct === undefined ? "default" : "actual", { year, direct }).net;
-      const a = p.actualDirect.value;
-      const cDefault = cost(), cVerified = cost(a);
-      const cEff = year >= 2027 ? cost(Math.max(0, a - m.efficiency)) : cVerified;
-      const cScrap = year >= 2028 ? cost(Math.max(0, a - m.efficiency - m.scrapBio)) : cEff;
-      const cRouted = cScrap * (p.plants?.length ? routedIntensity(p, s, year) : 1);
-      doNothing += cDefault * vol; verified += cVerified * vol; eff += cEff * vol; scrap += cScrap * vol; routed += cRouted * vol;
-    }
-  }
-  const steps = [
-    { label: "Do nothing (EU defaults)", value: doNothing, total: true },
-    { label: "Verify emissions", value: verified - doNothing },
-    { label: "Efficiency stack", value: eff - verified },
-    { label: "Scrap + biochar", value: scrap - eff },
-    { label: "Route low-carbon plants to EU", value: routed - scrap },
-    { label: "Residual paid to EU", value: routed, total: true },
-  ];
-  return { steps, doNothing, residual: routed };
+// Simple 2026–34 average, € per tonne; moves applied in sequence, so nothing is counted twice.
+export function valueAtStake(s: Scenario = DEFAULT_SCENARIO, m: Moves = DEFAULT_MOVES) {
+  const y = flatPath(s, m);
+  const [d, v, e, a] = [mean(y.map((r) => r.defaults)), mean(y.map((r) => r.verified)), mean(y.map((r) => r.efficient)), mean(y.map((r) => r.after))];
+  return {
+    onDefaults: d, verified: v, residual: a,
+    steps: [
+      { label: "On EU default values", value: d, total: true },
+      { label: "Verify emissions", value: v - d },
+      { label: "Efficiency stack", value: e - v },
+      { label: "Scrap + biochar", value: a - e },
+      { label: "Left to pay", value: a, total: true },
+    ],
+  };
+}
+
+// The most that serving Europe from each company's cleanest separate site could save, € 2026–34. Conditional: the agreed CBAM
+// amendment treats this as "harmful resource shuffling" (Art. 6c), and within one site emissions are averaged by law.
+export function routingMax(s: Scenario = DEFAULT_SCENARIO) {
+  return STEEL.reduce((sum, p) => {
+    const best = Math.min(p.actualDirect.value, ...(p.plants ?? []).map((x) => x.intensity));
+    return sum + YEARS.reduce((a, year) => a + producerCost(p, s, "actual", { year }).net - producerCost(p, s, "actual", { year, direct: best }).net, 0) * p.euVolume.value * 1e6;
+  }, 0);
 }
 
 export const ETS_PRICES = [
   { year: 2018, price: 15.8 }, { year: 2019, price: 24.8 }, { year: 2020, price: 24.8 }, { year: 2021, price: 53.5 },
   { year: 2022, price: 80.9 }, { year: 2023, price: 83.5 }, { year: 2024, price: 65.0 }, { year: 2025, price: 74.4 },
-  { year: 2026, price: +((75.36 + 75.28 + 82.32) / 3).toFixed(1) },
+  { year: 2026, price: PRICE_2026 },
 ];
-
-// 2026–34 annual CBAM bill per producer (stacked area on the summary page).
-export function annualBill(mode: "default" | "actual", s: Scenario = { ...DEFAULT_SCENARIO, passThrough: 1 }) {
-  return YEARS.map((year) => {
-    const row: Record<string, number> = { year };
-    for (const p of steel()) row[p.name] = Math.round((producerCost(p, s, mode, { year }).net * p.euVolume.value * 1e6) / 1e6);
-    row.price = +priceIn(year, s.basePrice, s.growth).toFixed(1);
-    return row;
-  });
-}

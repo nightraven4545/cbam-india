@@ -5,14 +5,14 @@ import { FX, type Confidence } from "./data";
 
 export interface PricePoint { id: string; name: string; flag: "EU" | "CN" | "KR" | "IN"; eur: number | null; native: string; kind: "Compliance" | "Border" | "Baseline-and-credit"; source: string; grade: Confidence }
 export const PRICE_LADDER: PricePoint[] = [
-  { id: "eua", name: "EU ETS allowance (spot, 30 Oct 2026)", flag: "EU", eur: 89.19, native: "€89.19", kind: "Compliance", source: "Trading Economics EU Carbon Permits, 30 Oct 2026", grade: "C" },
-  { id: "cbam", name: "CBAM certificate (Q3 2026)", flag: "EU", eur: CERT_PRICES_2026.Q3, native: `€${CERT_PRICES_2026.Q3}`, kind: "Border", source: "European Commission, DG TAXUD", grade: "B" },
+  { id: "eua", name: "EU ETS allowance (23 Dec 2026)", flag: "EU", eur: 86.64, native: "€86.64", kind: "Compliance", source: "Purely Energy EU ETS page, settlement of 23 Dec 2026", grade: "C" },
+  { id: "cbam", name: "CBAM certificate (Q4 2026, provisional)", flag: "EU", eur: CERT_PRICES_2026.Q4, native: `€${CERT_PRICES_2026.Q4}`, kind: "Border", source: "EEX auction data; the Commission publishes the official Q4 price on 4 Jan 2027", grade: "B" },
   { id: "cn", name: "China national ETS", flag: "CN", eur: 9.85 / FX.y2026.usd, native: "¥70.78 ($9.85)", kind: "Compliance", source: "ICAP, China National ETS factsheet", grade: "C" },
   { id: "kr", name: "Korea ETS (auction average)", flag: "KR", eur: 6.99 / FX.y2026.usd, native: "₩9,956 ($6.99)", kind: "Compliance", source: "ICAP, Korea ETS factsheet", grade: "C" },
-  { id: "in", name: "India CCTS (credits not yet traded)", flag: "IN", eur: null, native: "No price discovered", kind: "Baseline-and-credit", source: "MoEFCC/BEE CCTS notifications; ICAP", grade: "C" },
+  { id: "in", name: "India CCTS (no credit traded yet)", flag: "IN", eur: null, native: "No price yet", kind: "Baseline-and-credit", source: "BEE; International Carbon Trade tracker, 24 Dec 2026", grade: "C" },
 ];
-// The border gap: what CBAM still collects per chargeable tonne after crediting the origin price (Article 9).
-export const borderGap = (p: PricePoint) => CERT_PRICES_2026.Q3 - Math.min(CERT_PRICES_2026.Q3, p.eur ?? 0);
+// The gap between the CBAM price and the scheme's own price. What the EU credits is smaller still: free allowances at home are netted out.
+export const borderGap = (p: PricePoint) => CERT_PRICES_2026.Q4 - Math.min(CERT_PRICES_2026.Q4, p.eur ?? 0);
 
 // Disclosure frameworks × what they require. ✓ = required, ◐ = partial / phased / optional, – = not covered. Analyst mapping (grade C).
 export type Mark = "yes" | "part" | "no";
@@ -34,54 +34,52 @@ export const reuse = (req: number) => FRAMEWORKS.filter((f) => f.marks[req] !== 
 export interface EsgProfile {
   id: string; name: string;
   intensity: number | null; intensityYear: string | null; intensityHistory?: { year: number; v: number }[];
-  target2030: number | null; targetNote: string;
+  target2030: number | null; targetNote: string; targetYear?: number; // 2030 unless stated
+  certified?: string; // Green Steel Taxonomy certificates held
   netZero: number | null; netZeroNote?: string;
   reShare: number | null;
   source: string; grade: Confidence;
 }
 export const ESG: EsgProfile[] = [
   {
-    id: "tata", name: "Tata Steel (India)",
-    intensity: 2.46, intensityYear: "FY25",
-    intensityHistory: [{ year: 2021, v: 2.32 }, { year: 2022, v: 2.43 }, { year: 2023, v: 2.38 }, { year: 2024, v: 2.43 }, { year: 2025, v: 2.46 }],
-    target2030: 1.8, targetNote: "< 1.8 tCO₂/tcs by 2030", netZero: 2045, reShare: null,
-    source: "Tata Steel IR 2024-25 ESG factsheet (Tata Steel standalone, Scope 1+2)", grade: "B",
+    id: "amns", name: "AM/NS India", intensity: 2.16, intensityYear: "FY26",
+    intensityHistory: [{ year: 2021, v: 2.23 }, { year: 2024, v: 2.17 }, { year: 2025, v: 2.18 }, { year: 2026, v: 2.16 }],
+    target2030: 1.8, targetNote: "1.8 t by 2030, −20% from 2021", netZero: 2050, reShare: null,
+    certified: "37% of FY2024-25 output certified: hot-rolled 4★, cold-rolled 3★",
+    source: "AM/NS India Sustainability Report 2025-26 (Scope 1, 2 and part of 3); net zero from its Climate Action Report 2024", grade: "B",
   },
   {
-    id: "jsw", name: "JSW Steel", intensity: 2.36, intensityYear: "FY23",
+    id: "jsw", name: "JSW Steel", intensity: 2.36, intensityYear: "FY26",
     // 2005 base derived from the stated target: 1.95 = 58% of base (−42%).
-    intensityHistory: [{ year: 2005, v: +(1.95 / 0.58).toFixed(2) }, { year: 2023, v: 2.36 }],
-    target2030: 1.95, targetNote: "< 1.95 tCO₂/tcs by 2030 (three integrated plants, −42% vs FY2005)", netZero: 2050, reShare: null,
-    source: "JSW Climate Action Report 2024", grade: "C",
+    intensityHistory: [{ year: 2005, v: +(1.95 / 0.58).toFixed(2) }, { year: 2023, v: 2.36 }, { year: 2026, v: 2.36 }],
+    target2030: 1.95, targetNote: "1.95 t by 2030 (integrated plants, −42% from 2005)", netZero: 2050, reShare: null,
+    source: "JSW Steel Annual Report 2025-26; 2023 from its Climate Action Report 2024", grade: "B",
   },
   {
-    id: "jspl", name: "Jindal Steel (JSPL)", intensity: 2.79, intensityYear: "FY25",
-    intensityHistory: [{ year: 2005, v: 3.0 }, { year: 2025, v: 2.79 }],
-    target2030: 2.1, targetNote: "−30% vs the 2005 base of 3.0 tCO₂/tcs by 2030", netZero: 2047, netZeroNote: "aspiration 2035", reShare: 0.000097,
-    source: "Jindal Steel ESG profile and FY2024-25 GRI Sustainability Report", grade: "B",
+    id: "tata", name: "Tata Steel (India)", intensity: 2.45, intensityYear: "FY26",
+    intensityHistory: [{ year: 2021, v: 2.32 }, { year: 2022, v: 2.43 }, { year: 2023, v: 2.38 }, { year: 2024, v: 2.43 }, { year: 2025, v: 2.46 }, { year: 2026, v: 2.45 }],
+    target2030: 2.21, targetYear: 2031, targetNote: "10–15% cut by FY31 from FY25 (2.09–2.21 t; the easier end is used here)", netZero: 2045, reShare: null,
+    source: "Tata Steel Integrated Report 2025-26, ESG factsheet and goals (standalone, Scope 1+2)", grade: "B",
   },
   {
-    id: "amns", name: "AM/NS India", intensity: null, intensityYear: null,
-    target2030: null, targetNote: "−25% intensity by 2030 (base not stated in our source)", netZero: 2050, reShare: null,
-    source: "IEEFA, Steel Decarbonisation in India; AM/NS Climate Action Report 2024", grade: "C",
+    id: "jspl", name: "Jindal Steel (JSPL)", intensity: 2.68, intensityYear: "FY26",
+    intensityHistory: [{ year: 2005, v: 3.0 }, { year: 2026, v: 2.68 }],
+    target2030: 2.1, targetNote: "−30% by 2030 from 3.0 t in 2005", netZero: 2047, netZeroNote: "aspiration 2035", reShare: 0.000097,
+    source: "Jindal Steel BRSR 2025-26 (the filing's own totals divided by output imply about 3.9 t); targets from its ESG profile", grade: "C",
   },
   {
-    id: "sail", name: "SAIL", intensity: null, intensityYear: null,
-    target2030: 1.8, targetNote: "1.8 tCO₂/tcs by 2030 (−20%)", netZero: 2070, reShare: null,
-    source: "Indian Steel Association roadmap (worldsteel); IEEFA", grade: "C",
+    id: "sail", name: "SAIL", intensity: 3.0, intensityYear: "FY26",
+    intensityHistory: [{ year: 2025, v: 3.01 }, { year: 2026, v: 3.0 }],
+    target2030: null, targetNote: "1.8 t by 2030 in the industry roadmap, on a narrower boundary than this figure", netZero: 2070, reShare: null,
+    source: "SAIL BRSR 2025-26 (includes special steel plants, mines and townships); Indian Steel Association roadmap", grade: "B",
   },
 ];
 
-// India Green Steel Taxonomy (Ministry of Steel, Dec 2024): tCO₂e per tonne of finished steel.
-export const TAXONOMY = { green: 2.2, bands: [{ stars: 5, below: 1.6 }, { stars: 4, below: 2.0 }, { stars: 3, below: 2.2 }] };
-// shortcut: corporate Scope 1+2 per tonne of crude steel is used as a proxy for the taxonomy's finished-steel boundary.
-export function taxonomyStars(intensity: number | null): number | null {
-  if (intensity === null) return null;
-  return TAXONOMY.bands.find((b) => intensity < b.below)?.stars ?? 0;
-}
-
+// India Green Steel Taxonomy (Ministry of Steel, Dec 2024): tCO₂e per tonne of finished steel. Company averages are per tonne of
+// crude steel, so they do not show who passes; certificates do.
+export const TAXONOMY = { green: 2.2 };
 // Annual rate of change needed to move from the latest intensity to the 2030 target (negative = cut).
-export function requiredRate(p: EsgProfile, toYear = 2030): number | null {
+export function requiredRate(p: EsgProfile, toYear = p.targetYear ?? 2030): number | null {
   if (p.intensity === null || p.target2030 === null || !p.intensityYear) return null;
   const from = 2000 + Number(p.intensityYear.slice(2));
   return Math.pow(p.target2030 / p.intensity, 1 / (toYear - from)) - 1;
@@ -99,7 +97,7 @@ export function pathway(p: EsgProfile) {
   if (p.intensity === null || !p.intensityYear) return [];
   const start = 2000 + Number(p.intensityYear.slice(2));
   const pts: { year: number; reported?: number; target?: number }[] = (p.intensityHistory ?? [{ year: start, v: p.intensity }]).map((h) => ({ year: h.year, reported: h.v }));
-  const anchors = [{ year: start, v: p.intensity }, ...(p.target2030 !== null ? [{ year: 2030, v: p.target2030 }] : []), ...(p.netZero ? [{ year: p.netZero, v: 0 }] : [])];
+  const anchors = [{ year: start, v: p.intensity }, ...(p.target2030 !== null ? [{ year: p.targetYear ?? 2030, v: p.target2030 }] : []), ...(p.netZero ? [{ year: p.netZero, v: 0 }] : [])];
   for (let i = 0; i < anchors.length - 1; i++) {
     const a = anchors[i], b = anchors[i + 1];
     for (let y = a.year; y <= b.year; y++) {
@@ -142,7 +140,7 @@ export const CASES = [
 // India's carbon-pricing stack, bottom (oldest) to top (the CBAM link).
 export const STACK = [
   { id: "pat", name: "PAT and ESCerts", years: "2012 onwards", what: "Energy-intensity targets for designated consumers; over-achievers earn tradable Energy Saving Certificates.", status: "Being folded into CCTS" },
-  { id: "ccts", name: "CCTS compliance market", years: "Notified 2023; targets for FY2025-26 and FY2026-27", what: "GHG-intensity targets for nine sectors including steel, aluminium and cement; surplus earns Carbon Credit Certificates.", status: "Targets notified; trading not yet started" },
+  { id: "ccts", name: "CCTS compliance market", years: "Set up 2023; first targets FY2025-26 and FY2026-27", what: "GHG-intensity targets per plant. Plants that beat theirs earn Carbon Credit Certificates; plants that miss must buy them.", status: "Aluminium and cement targets final; steel still a draft (26 Jun 2026)" },
   { id: "offset", name: "CCTS offset mechanism", years: "From 2024", what: "Voluntary projects outside the compliance sectors can issue credits under approved methodologies.", status: "Methodologies being approved" },
-  { id: "art9", name: "Article 9 link to CBAM", years: "Open question", what: "A carbon price effectively paid in India can be deducted from CBAM. An intensity scheme only creates a price on tonnes above target.", status: "Not recognised by the EU yet" },
+  { id: "art9", name: "Article 9 link to CBAM", years: "Since 16 Nov 2026", what: "The EU lists CCTS as a scheme it can credit. Only credits a plant buys for emissions above its baseline count; a price charged only on exports never does.", status: "Scheme listed; no steel price to credit yet" },
 ];
