@@ -239,8 +239,11 @@ export function Scorecard({ rows }: { rows: { p: { id: string; name: string }; c
 // Risk matrix: 2030 cost per tonne vs EBITDA per tonne, logos as bubbles, an arrow from each producer's 2026 position.
 // Greedy label placement: right of the bubble, else left, else nudged down until it clears placed labels and bubbles.
 const LW = 165, LH = 32;
-function placeLabels<T extends { cx: number; cy: number; rr: number }>(items: T[], maxX: number) {
-  const boxes: { x0: number; x1: number; y0: number; y1: number }[] = items.map((i) => ({ x0: i.cx - i.rr, x1: i.cx + i.rr, y0: i.cy - i.rr, y1: i.cy + i.rr }));
+function placeLabels<T extends { cx: number; cy: number; rr: number; from: number }>(items: T[], maxX: number) {
+  const boxes: { x0: number; x1: number; y0: number; y1: number }[] = [
+    ...items.map((i) => ({ x0: i.cx - i.rr, x1: i.cx + i.rr, y0: i.cy - i.rr, y1: i.cy + i.rr })),
+    ...items.map((i) => ({ x0: i.from, x1: i.cx - i.rr, y0: i.cy - 3, y1: i.cy + 3 })), // the 2026–30 arrows
+  ];
   const hit = (b: { x0: number; x1: number; y0: number; y1: number }, skip: number) => boxes.some((o, k) => k !== skip && b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
   const out: (T & { right: boolean; ly: number })[] = [];
   [...items].sort((a, b) => a.cy - b.cy).forEach((i) => {
@@ -290,7 +293,7 @@ export function RiskMatrix({ points, slope }: { points: RiskPoint[]; slope: numb
           </line>
         ))}
         {points.map((p) => <circle key={`o${p.id}`} cx={x(p.x2026)} cy={y(p.y)} r={4} fill="var(--surface)" stroke="var(--ink-3)" strokeWidth={1.5} />)}
-        {placeLabels(points.map((p) => ({ p, cx: x(p.x2030), cy: y(p.y), rr: r(p.z) })), W - 2).map(({ p, cx, cy, rr, right, ly }) => {
+        {placeLabels(points.map((p) => ({ p, cx: x(p.x2030), cy: y(p.y), rr: r(p.z), from: x(p.x2026) })), W - 2).map(({ p, cx, cy, rr, right, ly }) => {
           const risk = p.y < p.x2030 * slope;
           return (
             <g key={p.id}>

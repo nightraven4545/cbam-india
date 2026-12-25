@@ -49,10 +49,10 @@ export function Waterfall({ steps, height = 320, fmt = fmtM, icons }: { steps: W
 
 // 2×2 matrix: bubble scatter with labelled quadrants and direct point labels.
 export interface MPoint { name: string; x: number; y: number; z: number; tone?: "s1" | "s2" | "s3" | "neutral"; label?: string }
-export function Matrix2x2({ points, xLabel, yLabel, xMid, yMid, quadrants, xFmt = String, yFmt = String, height = 380, zRange = [80, 900], labelKey = "name" }: {
+export function Matrix2x2({ points, xLabel, yLabel, xMid, yMid, quadrants, xFmt = String, yFmt = String, height = 380, zRange = [80, 900], labelKey = "name", ticks }: {
   points: MPoint[]; xLabel: string; yLabel: string; xMid: number; yMid: number;
   quadrants: [string, string, string, string]; // top-left, top-right, bottom-left, bottom-right
-  xFmt?: (n: number) => string; yFmt?: (n: number) => string; height?: number; zRange?: [number, number]; labelKey?: "name" | "label";
+  xFmt?: (n: number) => string; yFmt?: (n: number) => string; height?: number; zRange?: [number, number]; labelKey?: "name" | "label"; ticks?: number[];
 }) {
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
   const pad = (a: number[], f = 0.15) => { const lo = Math.min(...a), hi = Math.max(...a); const d = (hi - lo || 1) * f; return [lo - d, hi + d] as [number, number]; };
@@ -67,9 +67,9 @@ export function Matrix2x2({ points, xLabel, yLabel, xMid, yMid, quadrants, xFmt 
           <ReferenceArea x1={xMid} x2={x1} y1={yMid} y2={y1} fill="transparent" label={{ value: quadrants[1], position: "insideTopRight", ...q }} />
           <ReferenceArea x1={x0} x2={xMid} y1={y0} y2={yMid} fill="transparent" label={{ value: quadrants[2], position: "insideBottomLeft", ...q }} />
           <ReferenceArea x1={xMid} x2={x1} y1={y0} y2={yMid} fill="var(--sunken)" fillOpacity={0.5} label={{ value: quadrants[3], position: "insideBottomRight", ...q }} />
-          <XAxis type="number" dataKey="x" domain={[x0, x1]} tick={AXIS} tickFormatter={xFmt} tickLine={false}
+          <XAxis type="number" dataKey="x" ticks={ticks} domain={[x0, x1]} tick={AXIS} tickFormatter={xFmt} tickLine={false}
             label={{ value: xLabel, position: "bottom", offset: 8, fill: "var(--ink-2)", fontSize: 12 }} />
-          <YAxis type="number" dataKey="y" domain={[y0, y1]} tick={AXIS} tickFormatter={yFmt} tickLine={false} axisLine={false}
+          <YAxis type="number" dataKey="y" ticks={ticks} domain={[y0, y1]} tick={AXIS} tickFormatter={yFmt} tickLine={false} axisLine={false}
             label={{ value: yLabel, angle: -90, position: "insideLeft", fill: "var(--ink-2)", fontSize: 12, dy: 60 }} />
           <ZAxis type="number" dataKey="z" range={zRange} />
           <ReferenceLine x={xMid} stroke="var(--ink-3)" strokeDasharray="4 4" />

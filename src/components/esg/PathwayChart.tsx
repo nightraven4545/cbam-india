@@ -23,7 +23,7 @@ export default function PathwayChart({ series, green }: { series: PathSeries[]; 
         <ResponsiveContainer>
           <LineChart accessibilityLayer aria-label="Emissions intensity by year" data={data} margin={{ top: 12, right: 16, bottom: 4, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
-            <XAxis dataKey="year" type="number" domain={["dataMin", "dataMax"]} tick={AXIS} tickLine={false} ticks={[2005, 2015, 2025, 2030, 2040, 2050]} />
+            <XAxis dataKey="year" type="number" domain={["dataMin", "dataMax"]} tick={AXIS} tickLine={false} ticks={[2005, 2015, 2025, 2030, 2040, 2050, 2060, 2070]} />
             <YAxis tick={AXIS} tickLine={false} axisLine={false} domain={[0, 3.5]} ticks={[0, 1, 2, 3]} tickFormatter={(v) => `${v} t`} />
             <ReferenceArea y1={0} y2={green} fill="var(--s3)" fillOpacity={0.07} />
             <ReferenceLine y={green} stroke="var(--s3)" strokeDasharray="4 4" label={{ value: `Green steel < ${green} t (India taxonomy)`, position: "insideTopRight", fill: "var(--ink-2)", fontSize: 11 }} />
