@@ -12,7 +12,7 @@ import { PRODUCTS } from "@/lib/data";
 import { DEFAULT_SCENARIO as S } from "@/lib/model";
 import { cbamFactor, defaultMarkup, priceIn } from "@/lib/cbam";
 
-export const metadata: Metadata = { title: "Policy & MSMEs · CBAM India", description: "Article 9 simulator for India's carbon market, policy options, the downstream CBAM radar, MSME cluster exposure and a per-unit calculator." };
+export const metadata: Metadata = { title: "Policy & MSMEs", description: "Article 9 simulator for India's carbon market, policy options, the downstream CBAM radar, MSME cluster exposure and a per-unit calculator." };
 
 const TOC = [
   { id: "art9", label: "Article 9 simulator" }, { id: "options", label: "Policy options" },
