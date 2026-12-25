@@ -33,7 +33,7 @@ export function producerCost(p: Producer, s: Scenario, mode: Mode, o: CostOpts =
     defaultValue: PRODUCTS[p.sector].defaultValue.value,
     actual: o.direct ?? p.actualDirect.value,
     indirect: indirectFor(p, s, mode, o.indirect),
-    benchmark: benchmarkFor(p),
+    benchmark: mode === "default" ? PRODUCTS[p.sector].benchmarks[0].value : benchmarkFor(p), // Reg. (EU) 2025/2620: on defaults the country's assigned route applies
     price: o.price ?? priceIn(year, s.basePrice, s.growth),
     originCarbonPrice: s.originCarbonPrice,
     regime: s.regime,
