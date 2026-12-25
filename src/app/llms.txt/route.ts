@@ -6,21 +6,22 @@ const BASE = "https://cbam-india.vercel.app";
 
 export function GET() {
   const pages: [string, string, string][] = [
-    ["/", "Summary", "the answer, the 2030 cash cliff, executive scorecard, value at stake and five recommendations"],
+    ["/", "Summary", "the answer: the bill to 2034, its range, a scorecard of five mills and five recommendations"],
+    ["/changes", "What changed", "how the headline moved from €14.7bn (October 2026) to this edition, withdrawn claims, and a tracker of CBAM rules by status"],
     ["/approach", "Approach", "issue tree, hypotheses tested, workplan and data confidence"],
-    ["/industry", "Industry", "who is exposed: flows, EU import Mekko by origin, risk matrix, route mix, heatmap, scenario ranges"],
-    ["/model", "Model", "interactive CBAM calculator for 11 producers: exposure, Monte Carlo risk, crossover, levers (MACC), trade allocation"],
-    ["/roadmap", "Roadmap", "value-at-stake waterfall, prioritisation, lever assessment, 2026–34 Gantt and KPIs"],
-    ["/policy", "Policy & MSMEs", "Article 9 simulator, policy design options, downstream radar, MSME per-unit calculator"],
+    ["/industry", "Industry", "India's EU quota by product, cost by product, default values for 12 origins, risk matrix of five mills"],
+    ["/model", "Model", "interactive CBAM calculator for 10 producers: exposure, Monte Carlo risk, delivered-cost crossover, levers, plant allocation"],
+    ["/roadmap", "Roadmap", "cost of one tonne after each move, twelve moves with owners and dates, KPIs and six risks"],
+    ["/policy", "Policy & MSMEs", "three Indian carbon-price designs and what the EU would credit, downstream radar, MSME per-unit calculator"],
     ["/esg", "ESG & carbon markets", "carbon-price ladder, disclosure frameworks, producer ESG scorecard, net-zero paths, greenwashing tests"],
     ["/methodology", "Methodology", "the CBAM formula, legal sources and confidence grades"],
-    ["/sources", "Sources", "every source with its grade and law/proposal status"],
+    ["/sources", "Sources", "every source with its grade"],
     ["/cbam-india-model.xlsx", "Excel model", "the same calculation with live formulas"],
   ];
   const body = [
     "# CBAM India",
     "",
-    "> An engagement-style analysis of the EU Carbon Border Adjustment Mechanism (CBAM) for Indian steel, aluminium and cement exporters: what it costs, who is exposed, what to do, and what India's government can do. Prepared by Shreshtha, 31 October 2026. Every number is computed from a unit-tested model of the regulation (Regulation (EU) 2023/956 and its implementing acts).",
+    "> An engagement-style analysis of the EU Carbon Border Adjustment Mechanism (CBAM) for Indian steel, aluminium and cement exporters: what it costs, who is exposed, what to do, and what India's government can do. First published 31 October 2026; January 2027 edition. Prepared by Shreshtha and DogInfantry. Headline numbers are computed from a unit-tested model of the regulation (Regulation (EU) 2023/956 and its implementing acts).",
     "",
     "## Pages",
     ...pages.map(([p, t, d]) => `- [${t}](${BASE}${p}): ${d}`),
