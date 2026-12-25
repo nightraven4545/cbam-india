@@ -12,6 +12,7 @@ export function GET() {
     ["/industry", "Industry", "India's EU quota by product, cost by product, default values for 12 origins, risk matrix of five mills"],
     ["/model", "Model", "interactive CBAM calculator for 10 producers: exposure, Monte Carlo risk, delivered-cost crossover, levers, plant allocation"],
     ["/roadmap", "Roadmap", "cost of one tonne after each move, twelve moves with owners and dates, KPIs and six risks"],
+    ["/desk", "Carbon Desk", "certificates owed by an example mill, hedge cover, 10-day value at risk, the 2027 quarter-end holding rule under the law in force and the agreed amendment, hedging instruments and a contract clause"],
     ["/policy", "Policy & MSMEs", "three Indian carbon-price designs and what the EU would credit, downstream radar, MSME per-unit calculator"],
     ["/esg", "ESG & carbon markets", "carbon-price ladder, disclosure frameworks, producer ESG scorecard, net-zero paths, greenwashing tests"],
     ["/methodology", "Methodology", "the CBAM formula, legal sources and confidence grades"],

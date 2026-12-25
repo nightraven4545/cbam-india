@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  BookOpen, Briefcase, ChevronDown, Compass, Factory, FileSpreadsheet, FileText, FlaskConical, History, Home, Landmark, Leaf, Menu, Moon,
+  BookOpen, Briefcase, ChevronDown, Compass, Factory, FileSpreadsheet, FileText, FlaskConical, Gauge, History, Home, Landmark, Leaf, Menu, Moon,
   Presentation, Route, SlidersHorizontal, Sun, X, type LucideIcon,
 } from "lucide-react";
 import { Flag } from "./visual/indicators";
@@ -16,6 +16,7 @@ const PRIMARY: Item[] = [
   { href: "/industry", label: "Industry", I: Factory },
   { href: "/model", label: "Model", I: SlidersHorizontal },
   { href: "/roadmap", label: "Roadmap", I: Route },
+  { href: "/desk", label: "Desk", I: Gauge },
   { href: "/policy", label: "Policy", I: Landmark },
   { href: "/esg", label: "ESG & carbon", I: Leaf },
 ];
