@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LINES, billByYear, headline, indiaBill, lineCost, quotaFill } from "./india";
+import { LINES, billByYear, headline, indiaBill, indiaCsv, lineCost, quotaFill } from "./india";
+import { YEARS } from "./cbam";
 
 describe("all Indian steel", () => {
   it("2025 volumes match Eurostat: about 4.06 Mt of CBAM iron and steel", () => {
@@ -37,5 +38,27 @@ describe("all Indian steel", () => {
     const y = billByYear();
     expect(y.reduce((a, r) => a + r.total, 0)).toBeCloseTo(indiaBill(), 0);
     for (const r of y) expect(Object.values(r.groups).reduce((a, b) => a + b, 0)).toBeCloseTo(r.total, 0);
+  });
+});
+
+describe("data CSV", () => {
+  const rows = indiaCsv().trim().split("\n").map((l) => [...l.matchAll(/"([^"]*)"|([^,]+)/g)].map((m) => m[1] ?? m[2]));
+  const col = (n: string) => rows[0].indexOf(n);
+  it("has one row per product and year, every row with every column", () => {
+    expect(rows.length).toBe(1 + LINES.length * YEARS.length);
+    for (const r of rows) expect(r.length, r.join()).toBe(rows[0].length);
+  });
+  it("is plain ASCII, so Excel opens it without garbled dashes", () => expect(indiaCsv()).toMatch(/^[\x00-\x7F]*$/));
+  it("adds up to the headline bill", () => {
+    const sum = rows.slice(1).reduce((a, r) => a + Number(r[col("bill_eur")]), 0);
+    expect(sum / 1e9).toBeCloseTo(indiaBill() / 1e9, 5);
+  });
+  it("lets a reader rebuild each cost from the columns beside it", () => {
+    for (const r of rows.slice(1)) {
+      const v = (n: string) => Number(r[col(n)]);
+      const cost = Math.max(0, v("default_tco2_per_t") * (1 + v("markup")) - v("cbam_factor") * v("benchmark_tco2_per_t")) * v("certificate_price_eur");
+      expect(v("cbam_eur_per_t")).toBeCloseTo(cost, 1);
+      expect(v("bill_eur") / 1e6).toBeCloseTo((cost * v("tonnes")) / 1e6, 1);
+    }
   });
 });
