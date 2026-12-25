@@ -39,7 +39,7 @@ export function facts() {
     xEUdefault: crossoverPrice(defaultCoil, eu, 2026, "law")!, xEUverified: crossoverPrice(verifiedCoil, eu, 2026, "law")!, xTurkey: crossoverPrice(verifiedCoil, turkey, 2026, "law")!,
     risk, topDriver: tornado(jsw.p, S).rows[0].driver,
     allOutput: carbonPriceDesign("allOutput", 20)[1], exportLevy: carbonPriceDesign("exportLevy", 20)[1], ccts: [credited(CCC_USD[0]), credited(CCC_USD[1])] as const,
-    h2, h2last: h2.breakEven[h2.breakEven.length - 1], path2034: priceIn(2034, S.basePrice, S.growth), routing: routingMax(),
+    h2, h2last: { year: h2.breakEven[h2.breakEven.length - 1].year, price: h2.breakEven[h2.breakEven.length - 1].price! }, path2034: priceIn(2034, S.basePrice, S.growth), routing: routingMax(),
     dsIn: ds("inScope"), dsAgreed: ds("agreed"),
     alVerified: producerSummary(vedanta, full).act.net, alIndirect: producerSummary(vedanta, { ...full, includeIndirect: true }).act.net,
     fmt: { eur, m, bn, bn0, pct },

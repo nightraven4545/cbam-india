@@ -48,7 +48,10 @@ export function h2Option(s: Scenario, o: H2Opts, first = 2026, last = 2034) {
 }
 
 // Certificate price in the start year at which building then is worth exactly zero. The value is linear in the price.
-export function breakEvenPrice(start: number, s: Scenario, o: H2Opts) {
+// 0 = pays at any price, because the green premium covers the cost alone. null = no price is high enough, because none of it reaches the exporter.
+export function breakEvenPrice(start: number, s: Scenario, o: H2Opts): number | null {
   const at0 = projectValue(start, 0, s, o);
-  return at0 / (at0 - projectValue(start, 1, s, o));
+  if (at0 >= 0) return 0;
+  const gain = projectValue(start, 1, s, o) - at0;
+  return gain > 0 ? -at0 / gain : null;
 }

@@ -61,9 +61,15 @@ describe("H2 real option", () => {
   it("the break-even certificate price makes the project worth exactly zero", () => {
     const r = h2Option(S, DEFAULT_H2), last = r.breakEven[r.breakEven.length - 1];
     expect(last.year).toBe(2034);
-    expect(projectValue(2034, last.price, S, DEFAULT_H2)).toBeCloseTo(0, 6);
+    expect(projectValue(2034, last.price!, S, DEFAULT_H2)).toBeCloseTo(0, 6);
     expect(last.price).toBeGreaterThan(115);
     expect(last.price).toBeLessThan(135);
+  });
+  it("has no break-even price when a higher carbon price adds nothing to the exporter", () => {
+    for (const b of h2Option({ ...S, passThrough: 0 }, DEFAULT_H2).breakEven) expect(b.price).toBeNull();
+  });
+  it("never needs a price below zero: a premium that covers the cost alone pays at any carbon price", () => {
+    for (const passThrough of [0, 0.5]) for (const b of h2Option({ ...S, passThrough }, { ...DEFAULT_H2, greenPremium: 300 }).breakEven) expect(b.price).toBe(0);
   });
   it("uses the same 30% volatility as the Monte Carlo", () => {
     expect(DEFAULT_H2.sigma).toBe(DEFAULT_RISK.sigma);

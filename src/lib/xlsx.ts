@@ -156,7 +156,7 @@ export async function buildWorkbook(): Promise<ExcelJS.Workbook> {
     const c = col(k);
     put(`${c}8`, priceOf(c, x.year), x.price, "0.00");
     put(`${c}9`, `$B$2*MAX(0,$B$3-${factorOf(c)}*Inputs!$I$7)`, x.owed);
-    put(`${c}10`, x.fixed ? "0" : `${c}9*$B$4`, x.hedged);
+    put(`${c}10`, x.fixed ? "0" : `${c}9*MIN(1,MAX(0,$B$4))`, x.hedged);
     put(`${c}11`, x.fixed ? "0" : `${c}9-${c}10`, x.open);
     put(`${c}12`, `${c}9*${c}8/1000000`, x.cost / 1e6, "0.0");
   });
