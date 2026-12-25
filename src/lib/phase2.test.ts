@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PRODUCERS, LEVERS, COMPETITORS } from "./data";
 import { DEFAULT_SCENARIO as S, cumulativeExposure, crossoverPrice, deliveredCost, leverEconomics, producerCost, tornado } from "./model";
+import { priceIn } from "./cbam";
 import { exposureStats, pricePaths, rng } from "./risk";
 
 const jsw = PRODUCERS.find((p) => p.id === "jsw")!;
@@ -22,6 +23,15 @@ describe("risk", () => {
     expect(st.p95).toBeCloseTo(det, 3);
   });
 
+  it("volatility does not raise the average price: the simulated mean stays on the path", () => {
+    const paths = pricePaths(S, { n: 20000, sigma: 0.3, kappa: 0.3, seed: 42 });
+    [1, 4, 8].forEach((i) => {
+      const mean = paths.reduce((a, p) => a + p[i], 0) / paths.length;
+      expect(mean / priceIn(2026 + i, S.basePrice, S.growth)).toBeCloseTo(1, 1);
+      expect(Math.abs(mean / priceIn(2026 + i, S.basePrice, S.growth) - 1)).toBeLessThan(0.015);
+    });
+  });
+
   it("volatility widens the band and CVaR ≥ P95 ≥ P50", () => {
     const st = exposureStats(jsw, S, "actual", pricePaths(S, { n: 500, sigma: 0.3, kappa: 0.3, seed: 42 }));
     expect(st.p95).toBeGreaterThan(st.p50);
@@ -38,9 +48,19 @@ describe("crossover", () => {
     expect(deliveredCost(india, p, 2030, "law")).toBeCloseTo(deliveredCost(turkey, p, 2030, "law"), 6);
   });
 
+  it("goods on defaults carry the mark-up of the year, not of 2026", () => {
+    const onDefaults = COMPETITORS[1];
+    expect(deliveredCost(onDefaults, 100, 2030, "law") - deliveredCost(onDefaults, 0, 2030, "law")).toBeCloseTo((4.28 * 1.3 - 0.515 * 1.37) * 100, 6);
+  });
+
+  it("the EU mill's price already includes its carbon cost, so it does not move with the certificate price", () => {
+    const eu = COMPETITORS.find((c) => c.flag === "EU")!;
+    expect(deliveredCost(eu, 200, 2030, "law")).toBe(deliveredCost(eu, 0, 2030, "law"));
+  });
+
   it("identical slopes have no crossover", () => {
     const a = COMPETITORS[0];
-    expect(crossoverPrice(a, { ...a, fob: a.fob + 10 }, 2026, "law")).toBeNull();
+    expect(crossoverPrice(a, { ...a, cfr: a.cfr + 10 }, 2026, "law")).toBeNull();
   });
 });
 

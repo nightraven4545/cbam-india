@@ -12,7 +12,7 @@ const perT = (value: number, ccy: "inr" | "usd") => Math.round(value / FX.fy26[c
 const S = {
   defaults: "Implementing Reg. (EU) 2026/1740 Annex (EUR-Lex OJ L 2026/1740), India: 7207 4.270, 7208/7209/7210 4.280",
   bench: "Implementing Reg. (EU) 2025/2620 Annex, Column B (EUR-Lex OJ L 2025/2620)",
-  alDefault: "Argus Media, 'EU lowers CBAM benchmarks for aluminium' (India 1.87 t), consistent with cbamguide.com",
+  alDefault: "Implementing Reg. (EU) 2026/1740 Annex I, India, 7601: 1.870",
   are: "Asia Research & Engagement, 'The CBAM Test: Indian Steel's Future in Europe' (1 Sep 2026)",
   ccts: "Draft CCTS steel schedule G.S.R. 517(E), 26 Jun 2026: FY2023-24 plant baselines × 0.85 assumed direct share",
   jsw26: "JSW Steel Annual Report 2025-26: 30.14 Mt crude steel; consolidated EBITDA ₹29,821 cr = ₹10,080 per tonne sold (standalone ₹9,015)",
@@ -23,7 +23,7 @@ const S = {
   amns: "Ministry of Steel Annual Report 2025-26: AM/NS 2024-25 production 7.36 Mt; Hazira capacity 9.6 Mtpa (expanding to 15 Mtpa, 2H 2026)",
   hindalco26: "Hindalco Q4FY26 results: Aluminium Upstream EBITDA $1,583 per tonne (FY26)",
   vedanta26: "Vedanta Aluminium FY26: production 2.45 Mt; EBITDA $1,154 per tonne (H2FY26 investor presentation)",
-  euAl: "Eurostat Comext 2025: 313 kt Indian aluminium to EU (via cbamguide.com); split by producer estimated",
+  euAl: "Eurostat Comext DS-045409, 2025: 313 kt of Indian aluminium goods to the EU; split by producer estimated",
   est: "Analyst estimate from FY26 results/annual reports; illustrative, edit before relying on it",
 };
 
@@ -49,7 +49,7 @@ export const PRODUCTS: Record<Sector, Product> = {
   },
   cement: {
     cn: "2523 29", name: "Grey Portland cement",
-    defaultValue: d(1.48, "E", "Implementing Reg. (EU) 2025/2621/2026/1740 India value, via cbamguide.com/countries/india"),
+    defaultValue: d(1.48, "E", "Implementing Reg. (EU) 2026/1740 Annex I, India, 2523 29: 1.390 direct + 0.090 indirect"),
     benchmarks: [{ route: "Grey cement", value: 0.666 }],
   },
 };
@@ -156,37 +156,36 @@ export function benchmarkFor(p: Producer): number {
   return PRODUCTS[p.sector].benchmarks.reduce((s, b, i) => s + b.value * (p.routeShares[i] ?? 0), 0);
 }
 
-// Country default values (direct, before mark-up). Source per row.
-export const PEER_DEFAULTS: Record<Sector, { country: string; value: number; source: string; flag: "IN" | "CN" | "TR" | "KR" | "AE" }[]> = {
+// Country default values (tCO2e/t before mark-up), all from Implementing Reg. (EU) 2026/1740, Annex I.
+// Steel is CN 7208; every origin listed is assigned the blast-furnace benchmark, 1.370. Cement is CN 2523 29, total emissions.
+export type PeerFlag = "IN" | "CN" | "TR" | "KR" | "AE" | "ID" | "RU" | "UA" | "VN" | "TW" | "JP" | "BR";
+export const PEER_DEFAULTS: Record<Sector, { country: string; value: number; flag?: PeerFlag }[]> = {
   steel: [
-    { flag: "IN", country: "India (HR flat)", value: 4.28, source: S.defaults },
-    { flag: "CN", country: "China (HR flat)", value: 3.187, source: "cbamguide.com/countries/china" },
-    { flag: "TR", country: "Türkiye (bars/rods)", value: 2.31, source: "cbamguide.com/countries/turkey (no 7208 value listed)" },
-    { flag: "KR", country: "South Korea (HR flat)", value: 2.118, source: "cbamguide.com/countries/south-korea; Projet Celsius" },
+    { flag: "ID", country: "Indonesia", value: 8.23 }, { flag: "IN", country: "India", value: 4.28 }, { country: "Countries not listed", value: 4.049 },
+    { flag: "RU", country: "Russia", value: 3.43 }, { flag: "CN", country: "China", value: 3.187 }, { flag: "UA", country: "Ukraine", value: 2.483 },
+    { flag: "TR", country: "Türkiye", value: 2.428 }, { flag: "VN", country: "Vietnam", value: 2.35 }, { flag: "TW", country: "Taiwan", value: 2.31 },
+    { flag: "KR", country: "South Korea", value: 2.118 }, { flag: "JP", country: "Japan", value: 2.1 }, { flag: "BR", country: "Brazil", value: 1.62 },
   ],
   cement: [
-    { flag: "IN", country: "India", value: 1.48, source: "cbamguide.com/countries/india" },
-    { flag: "TR", country: "Other / Türkiye", value: 1.44, source: "cbamguide.com/compliance/default-values" },
+    { flag: "IN", country: "India", value: 1.48 }, { flag: "CN", country: "China", value: 1.42 }, { flag: "KR", country: "South Korea", value: 0.94 }, { flag: "AE", country: "UAE", value: 0.9 },
   ],
   aluminium: [
-    { flag: "CN", country: "China", value: 3.0, source: "Argus Media; cbamguide.com/countries/china" },
-    { flag: "IN", country: "India", value: 1.87, source: S.alDefault },
-    { flag: "AE", country: "UAE / Bahrain", value: 1.87, source: "cbamguide.com/compliance/default-values" },
-    { flag: "KR", country: "South Korea", value: 0.36, source: "cbamguide.com/countries/south-korea" },
+    { flag: "CN", country: "China", value: 3.0 }, { flag: "IN", country: "India", value: 1.87 }, { flag: "AE", country: "UAE", value: 1.87 }, { flag: "TR", country: "Türkiye", value: 1.7 }, { flag: "KR", country: "South Korea", value: 0.36 },
   ],
 };
 
-// Delivered-cost competitors into the EU (HR coil). FOB and freight are illustrative D-grade 2026 levels;
-// intensity is the direct tCO2e/t the importer would declare (verified-equivalent estimate unless stated).
-export interface Competitor { flag: "IN" | "TR" | "KR" | "CN" | "EU"; origin: string; fob: number; freight: number; intensity: number; benchmark: number; note: string }
+// Delivered cost of hot-rolled coil into the EU, December 2026. `cfr` = price at an EU port before CBAM and trade-defence duties.
+// Prices: SMM, SteelOrbis and Fastmarkets reports, 11–23 Dec 2026, at $1.0695/€ (grade C). Verified intensities are grade D.
+export interface Competitor { flag: "IN" | "TR" | "CN" | "EU"; origin: string; cfr: number; duty?: number; intensity: number; defaultValue?: number; benchmark: number; carbonIncluded?: boolean; note: string }
 export const COMPETITORS: Competitor[] = [
-  { flag: "IN", origin: "India · verified BF-BOF", fob: 520, freight: 35, intensity: 2.1, benchmark: 1.37, note: "Efficient BF-BOF with verified data" },
-  { flag: "IN", origin: "India · on defaults", fob: 520, freight: 35, intensity: 4.28 * 1.1, benchmark: 1.37, note: "4.28 default + 2026 mark-up" },
-  { flag: "TR", origin: "Türkiye · EAF-heavy", fob: 545, freight: 15, intensity: 1.0, benchmark: 0.481, note: "Mostly scrap/DRI-EAF; short haul" },
-  { flag: "KR", origin: "South Korea · BF-BOF", fob: 540, freight: 45, intensity: 2.0, benchmark: 1.37, note: "POSCO/Hyundai-type verified BF-BOF" },
-  { flag: "CN", origin: "China · on defaults", fob: 480, freight: 45, intensity: 3.187 * 1.1, benchmark: 1.37, note: "3.187 default + mark-up" },
-  { flag: "EU", origin: "EU mill · BF-BOF (ETS)", fob: 600, freight: 10, intensity: 1.8, benchmark: 1.37, note: "Same free-allocation formula under the EU ETS" },
+  { flag: "IN", origin: "India · verified BF-BOF", cfr: 700, intensity: 2.2, benchmark: 1.37, note: "$745–750/t delivered to Northern Europe, 21–22 Dec 2026" },
+  { flag: "IN", origin: "India · on defaults", cfr: 700, intensity: 4.28, defaultValue: 4.28, benchmark: 1.37, note: "Same coil, charged on 4.28 t plus the year's mark-up" },
+  { flag: "TR", origin: "Türkiye · EAF-heavy, verified", cfr: 715, intensity: 1.0, benchmark: 0.481, note: "€710–720/t delivered to North-West Europe; mostly scrap and DRI" },
+  { flag: "CN", origin: "China · on defaults", cfr: 489, duty: 0.359, intensity: 3.187, defaultValue: 3.187, benchmark: 1.37, note: "€444/t FOB plus €45 freight, plus EU anti-dumping and anti-subsidy duties (18.1–35.9%; the 35.9% residual rate is used)" },
+  { flag: "EU", origin: "EU mill", cfr: 825, intensity: 1.8, benchmark: 1.37, carbonIncluded: true, note: "Northern Europe ex-works, 22 Dec 2026. The price already includes the mill's carbon cost, so no CBAM or ETS cost is added" },
 ];
+// Traded check: Fastmarkets, 2–3 Dec 2026, Indian coil in Spain, duty paid.
+export const TRADED_INDIA_DDP = 800;
 
 export interface Lever {
   id: string;
@@ -199,6 +198,8 @@ export interface Lever {
   life: number; // years
   trl: number;
   note: string;
+  deepCut?: true; // steel's deep-cut routes replace each other: only one can apply to a tonne
+  benchAfter?: number; // CBAM benchmark once the tonne has moved to another route
 }
 
 // Steel ranges: IEA Iron & Steel Technology Roadmap; MoS 'Greening the Steel Sector' (2024); TERI/CSTEP.
@@ -208,9 +209,9 @@ export const LEVERS: Lever[] = [
   { id: "scrap", sector: "steel", name: "Higher scrap charge in BOF (15→25%)", abatement: 0.15, scope2Cut: 0, capex: 5, opexDelta: 6, life: 10, trl: 9, note: "Scrap is scarce and dear in India; it is the cost, not the capex, that limits this." },
   { id: "bio", sector: "steel", name: "Biochar / biomass injection in BF", abatement: 0.1, scope2Cut: 0, capex: 8, opexDelta: 4, life: 10, trl: 7, note: "Limited by the biomass supply chain." },
   { id: "re", sector: "steel", name: "Round-the-clock renewable PPA", abatement: 0, scope2Cut: 0.3, capex: 0, opexDelta: -3, life: 25, trl: 9, note: "Zero steel CBAM benefit today: indirect emissions of iron & steel are outside the charge (Annex II)." },
-  { id: "ngdri", sector: "steel", name: "Shift part of output to gas DRI-EAF", abatement: 0.6, scope2Cut: 0, capex: 250, opexDelta: 40, life: 25, trl: 9, note: "Imported LNG makes this OPEX-heavy in India." },
-  { id: "ccus", sector: "steel", name: "CCUS on BF/coke-oven gas", abatement: 0.8, scope2Cut: 0, capex: 300, opexDelta: 55, life: 20, trl: 6, note: "Needs storage clusters that do not exist yet." },
-  { id: "h2", sector: "steel", name: "Green H₂-DRI-EAF (new line)", abatement: 1.6, scope2Cut: 0, capex: 650, opexDelta: 180, life: 25, trl: 6, note: "IEA: 50–140% costlier than BF-BOF. Viable only with a premium or a dedicated EU line." },
+  { id: "ngdri", sector: "steel", name: "Shift part of output to gas DRI-EAF", abatement: 0.6, scope2Cut: 0, capex: 250, opexDelta: 40, life: 25, trl: 9, deepCut: true, benchAfter: 0.481, note: "Imported LNG makes this OPEX-heavy in India. The tonne also drops to the 0.481 DRI benchmark, so it raises CBAM until 2029." },
+  { id: "ccus", sector: "steel", name: "CCUS on BF/coke-oven gas", abatement: 0.8, scope2Cut: 0, capex: 300, opexDelta: 55, life: 20, trl: 6, deepCut: true, note: "Needs storage clusters that do not exist yet." },
+  { id: "h2", sector: "steel", name: "Green H₂-DRI-EAF (new line)", abatement: 1.6, scope2Cut: 0, capex: 650, opexDelta: 180, life: 25, trl: 6, deepCut: true, benchAfter: 0.481, note: "IEA: 50–140% costlier than BF-BOF. Priced here at today's hydrogen cost; the hydrogen option lets that cost fall." },
   { id: "pfc", sector: "aluminium", name: "PFC / anode-effect control & point feeders", abatement: 0.3, scope2Cut: 0.2, capex: 25, opexDelta: -4, life: 15, trl: 9, note: "Cuts the direct emissions that CBAM does charge; also saves power." },
   { id: "inert", sector: "aluminium", name: "Inert anode retrofit", abatement: 1.4, scope2Cut: 0, capex: 450, opexDelta: 25, life: 20, trl: 6, note: "Removes anode CO₂ entirely; still pre-commercial (ELYSIS)." },
   { id: "alre", sector: "aluminium", name: "RTC renewables for 50% of smelter load", abatement: 0, scope2Cut: 7, capex: 0, opexDelta: 90, life: 25, trl: 9, note: "Halves the real footprint but earns zero CBAM saving unless indirect emissions are added." },
