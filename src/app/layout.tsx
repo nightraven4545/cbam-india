@@ -41,7 +41,7 @@ const LD = {
 };
 
 const FOOT: [string, [string, string][]][] = [
-  ["The analysis", [["Summary", "/"], ["What changed", "/changes"], ["Approach", "/approach"], ["Industry", "/industry"], ["Model", "/model"], ["Roadmap", "/roadmap"]]],
+  ["The analysis", [["Summary", "/"], ["What changed", "/changes"], ["Approach", "/approach"], ["Industry", "/industry"], ["Model", "/model"], ["Roadmap", "/roadmap"], ["Carbon Desk", "/desk"]]],
   ["Deep dives", [["Policy & MSMEs", "/policy"], ["ESG & carbon", "/esg"], ["Case study", "/case-study"], ["Methodology", "/methodology"], ["Sources", "/sources"]]],
   ["Downloads", [["Excel model", "/cbam-india-model.xlsx"], ["One-page PDF", "/CBAM-India-one-pager.pdf"], ["Presentation deck", "/deck"]]],
 ];
