@@ -26,7 +26,7 @@ export function facts() {
   const pol = (mech: "explicit" | "ccts") => article9(S, "steel", { price: 20, mechanism: mech, targetCut: 0.05, qualifying: 0.6 }).reduce((a, r) => a + r.retained, 0);
   const allOutput = carbonPriceDesign("allOutput", 20)[1]; // 2027
   const h2 = h2Option(S, DEFAULT_H2);
-  const h2first = h2.thresholds.find((t) => t.price !== null);
+  const h2first = h2.breakEven[h2.breakEven.length - 1]; // the last year the right to build is modelled
   const opt = optimiseAllocation(jsw.p, { ...S, year: 2030 }, { euCap: jsw.p.euVolume.value, euPremium: 100 });
   const vas = valueAtStake();
   const dsIn = DOWNSTREAM.filter((d) => d.status === "inScope").reduce((a, d) => a + d.eurM, 0) / 1000;

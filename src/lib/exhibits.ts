@@ -1,20 +1,20 @@
 // Data behind the consultant exhibits (Mekko, MACC, driver tree, Harvey assessment, football field, scorecard).
-// Pure functions on top of the engine: every number shown is computed, nothing typed by hand.
+// Pure functions on top of the engine.
 import { cbamCostPerTonne, cbamFactor, priceIn, YEARS } from "./cbam";
-import { COMPETITORS, LEVERS, PRODUCERS, benchmarkFor, type Lever, type Producer } from "./data";
+import { LEVERS, PRODUCERS, benchmarkFor, type Lever, type Producer } from "./data";
 import { DEFAULT_SCENARIO, leverEconomics, producerCost, producerSummary, trajectory, type LeverOpts, type Scenario } from "./model";
 
 type Flag = "IN" | "TR" | "KR";
 
 // EU flat-steel imports by origin, 2025 (EUROFER European Steel in Figures 2026, via cbam.clarion.engineer). Grade C.
-// Default values: Commission defaults per country (Türkiye has no 7208 value; its bars/rods default is used as a proxy, grade D).
+// Defaults: Implementing Reg. (EU) 2026/1740, CN 7208, all on the blast-furnace benchmark. Verified intensities are grade D.
 export const EU_FLAT_IMPORTS_2025 = {
   totalMt: 23.1,
   source: "EUROFER European Steel in Figures 2026 (flat products), via cbam.clarion.engineer, 2025",
   origins: [
-    { flag: "TR" as Flag, name: "Türkiye", mt: 3.28, defaultValue: 2.31, defaultNote: "bars/rods default used as proxy", comp: "Türkiye · EAF-heavy" },
-    { flag: "KR" as Flag, name: "South Korea", mt: 3.24, defaultValue: 2.118, defaultNote: "HR flat default", comp: "South Korea · BF-BOF" },
-    { flag: "IN" as Flag, name: "India", mt: 2.26, defaultValue: 4.28, defaultNote: "HR flat default", comp: "India · verified BF-BOF" },
+    { flag: "TR" as Flag, name: "Türkiye", mt: 3.28, defaultValue: 2.428, intensity: 1.0, benchmark: 0.481 },
+    { flag: "KR" as Flag, name: "South Korea", mt: 3.24, defaultValue: 2.118, intensity: 2.0, benchmark: 1.37 },
+    { flag: "IN" as Flag, name: "India", mt: 2.26, defaultValue: 4.28, intensity: 2.24, benchmark: 1.37 }, // volume-weighted average of the five mills
   ],
 };
 
@@ -26,11 +26,10 @@ export function mekko(year = 2030, s: Scenario = DEFAULT_SCENARIO): MekkoCol[] {
   const { totalMt, origins } = EU_FLAT_IMPORTS_2025;
   let x0 = 0;
   const cols: MekkoCol[] = origins.map((o) => {
-    const c = COMPETITORS.find((k) => k.origin === o.comp)!;
-    const base = { year, price, benchmark: c.benchmark, regime: s.regime, defaultValue: o.defaultValue, actual: c.intensity };
-    const verified = cbamCostPerTonne({ ...base, mode: "actual" }).net;
-    const onDefault = cbamCostPerTonne({ ...base, mode: "default" }).net;
-    const col = { name: o.name, flag: o.flag, mt: o.mt, share: o.mt / totalMt, x0, verified, penalty: Math.max(0, onDefault - verified), note: o.defaultNote };
+    const base = { year, price, regime: s.regime, defaultValue: o.defaultValue, actual: o.intensity };
+    const verified = cbamCostPerTonne({ ...base, benchmark: o.benchmark, mode: "actual" }).net;
+    const onDefault = cbamCostPerTonne({ ...base, benchmark: 1.37, mode: "default" }).net;
+    const col = { name: o.name, flag: o.flag, mt: o.mt, share: o.mt / totalMt, x0, verified, penalty: Math.max(0, onDefault - verified), note: `default ${o.defaultValue} t` };
     x0 += col.share;
     return col;
   });
@@ -42,10 +41,12 @@ export function mekko(year = 2030, s: Scenario = DEFAULT_SCENARIO): MekkoCol[] {
 // True MACC: one block per lever, width = tCO₂ abated per year on the producer's EU-bound tonnes, height = € per tCO₂.
 export interface MaccBar { id: string; name: string; widthMt: number; x0: number; mac: number; cbamRelevant: boolean }
 export function macc(p: Producer, s: Scenario, o: LeverOpts) {
-  const bars = LEVERS.filter((l) => l.sector === p.sector)
+  const all = LEVERS.filter((l) => l.sector === p.sector)
     .map((l) => ({ l, e: leverEconomics(p, l, s, o) }))
     .filter(({ e }) => e.mac !== null)
     .sort((a, b) => a.e.mac! - b.e.mac!);
+  const deep = all.find(({ l }) => l.deepCut); // the cheapest deep-cut route; the others replace it, they do not add to it
+  const bars = all.filter(({ l }) => !l.deepCut || l === deep?.l);
   let x0 = 0;
   const out: MaccBar[] = bars.map(({ l, e }) => {
     const widthMt = (l.abatement + l.scope2Cut) * p.euVolume.value;
@@ -53,7 +54,7 @@ export function macc(p: Producer, s: Scenario, o: LeverOpts) {
     x0 += widthMt;
     return b;
   });
-  return { bars: out, totalMt: x0, price: priceIn(s.year, s.basePrice, s.growth) };
+  return { bars: out, alternatives: all.filter(({ l }) => l.deepCut && l !== deep?.l).map(({ l, e }) => ({ name: l.name, mac: e.mac!, cut: l.abatement })), totalMt: x0, price: priceIn(s.year, s.basePrice, s.growth) };
 }
 
 // Value-driver tree for the exporter's annual CBAM hit (verified data). Sensitivity = change in the hit when the driver rises 10%.

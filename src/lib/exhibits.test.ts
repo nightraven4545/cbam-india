@@ -27,6 +27,17 @@ describe("consultant exhibits", () => {
     expect(totalMt).toBeCloseTo(bars.reduce((a, b) => a + b.widthMt, 0), 9);
   });
 
+  it("the abatement curve never cuts more than the producer emits: deep-cut routes are alternatives", () => {
+    for (const p of PRODUCERS) expect(macc(p, S, opts).totalMt, p.name).toBeLessThanOrEqual(p.euVolume.value * (p.actualDirect.value + p.indirect.value) + 1e-9);
+  });
+
+  it("moving to gas DRI also moves the tonne to the lower DRI benchmark", () => {
+    const jsw = PRODUCERS.find((x) => x.id === "jsw")!, l = LEVERS.find((x) => x.id === "ngdri")!;
+    const saved = leverEconomics(jsw, { ...l, opexDelta: 0 }, S, { ...opts, dedicatedEU: true }).flows[1]; // 2027
+    const f = 0.95, before = 2.26 - f * (0.9 * 1.37 + 0.1 * 0.481), after = 2.26 - l.abatement - f * 0.481;
+    expect(saved).toBeCloseTo((before - after) * 86.6 * S.passThrough, 6);
+  });
+
   it("driver tree multiplies back to the model's annual hit", () => {
     for (const p of PRODUCERS) {
       const t = driverTree(p, { ...S, year: 2030 });

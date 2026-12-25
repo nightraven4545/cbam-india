@@ -16,7 +16,7 @@ export const DEFAULT_SCENARIO: Scenario = {
   year: 2026, basePrice: PRICE_2026, growth: 0.03, passThrough: 0.5, originCarbonPrice: 0, regime: "law", fx: FX.inr, includeIndirect: false,
 };
 
-export interface CostOpts { year?: number; direct?: number; indirect?: number; price?: number }
+export interface CostOpts { year?: number; direct?: number; indirect?: number; price?: number; benchmark?: number }
 
 // Indirect emissions count when the law says so (cement) or under the stress test. Cement defaults already include them.
 function indirectFor(p: Producer, s: Scenario, mode: Mode, override?: number) {
@@ -33,7 +33,7 @@ export function producerCost(p: Producer, s: Scenario, mode: Mode, o: CostOpts =
     defaultValue: PRODUCTS[p.sector].defaultValue.value,
     actual: o.direct ?? p.actualDirect.value,
     indirect: indirectFor(p, s, mode, o.indirect),
-    benchmark: mode === "default" ? PRODUCTS[p.sector].benchmarks[0].value : benchmarkFor(p), // Reg. (EU) 2025/2620: on defaults the country's assigned route applies
+    benchmark: mode === "default" ? PRODUCTS[p.sector].benchmarks[0].value : o.benchmark ?? benchmarkFor(p), // Reg. (EU) 2025/2620: on defaults the country's assigned route applies
     price: o.price ?? priceIn(year, s.basePrice, s.growth),
     originCarbonPrice: s.originCarbonPrice,
     regime: s.regime,
@@ -86,6 +86,7 @@ export function leverEconomics(p: Producer, l: Lever, s: Scenario, o: LeverOpts)
       year: y,
       direct: Math.max(0, p.actualDirect.value - l.abatement),
       indirect: Math.max(0, p.indirect.value - l.scope2Cut),
+      benchmark: l.benchAfter,
     });
     const cbamSaved = (before.net - after.net) * s.passThrough * euShare;
     const ccts = (l.abatement + l.scope2Cut) * o.cctsPrice;
@@ -104,25 +105,27 @@ export function leverEconomics(p: Producer, l: Lever, s: Scenario, o: LeverOpts)
   };
 }
 
-// Sensitivity: change in cumulative verified exposure when each driver moves ±20% (growth ±2 pp; regime flipped).
+// Sensitivity: change in cumulative verified exposure when each driver moves ±20% (growth ±2 pp, pass-through 30–100%, regime flipped).
 export function tornado(p: Producer, s: Scenario) {
   const base = cumulativeExposure(p, s, "actual");
   const run = (pp: Producer, ss: Scenario) => cumulativeExposure(pp, ss, "actual") - base;
   const scaleP = (k: "actualDirect" | "euVolume", f: number): Producer => ({ ...p, [k]: { ...p[k], value: p[k].value * f } });
   const rows = [
     { driver: "Certificate price ±20%", lo: run(p, { ...s, basePrice: s.basePrice * 0.8 }), hi: run(p, { ...s, basePrice: s.basePrice * 1.2 }) },
-    { driver: "Price growth ±2 pp/yr", lo: run(p, { ...s, growth: s.growth - 0.02 }), hi: run(p, { ...s, growth: s.growth + 0.02 }) },
+    { driver: "Price growth after 2029 ±2 pp/yr", lo: run(p, { ...s, growth: s.growth - 0.02 }), hi: run(p, { ...s, growth: s.growth + 0.02 }) },
     { driver: "Direct intensity ±20%", lo: run(scaleP("actualDirect", 0.8), s), hi: run(scaleP("actualDirect", 1.2), s) },
     { driver: "EU volume ±20%", lo: run(scaleP("euVolume", 0.8), s), hi: run(scaleP("euVolume", 1.2), s) },
-    { driver: "Pass-through ±20%", lo: run(p, { ...s, passThrough: s.passThrough * 0.8 }), hi: run(p, { ...s, passThrough: Math.min(1, s.passThrough * 1.2) }) },
+    { driver: "Pass-through 30% to 100%", lo: run(p, { ...s, passThrough: 0.3 }), hi: run(p, { ...s, passThrough: 1 }) }, // nobody publishes it, so the bar spans what is plausible
     { driver: "Free-allocation path (law ↔ proposal)", lo: run(p, { ...s, regime: "proposal" }), hi: run(p, { ...s, regime: "law" }) },
   ];
   return { base, rows: rows.sort((a, b) => Math.abs(b.hi - b.lo) - Math.abs(a.hi - a.lo)) };
 }
 
-// Delivered cost into the EU per tonne: FOB + freight + chargeable tCO2 × price. Linear in price.
+// Delivered cost into the EU per tonne: port price + trade-defence duty + CBAM. Linear in the certificate price.
 export function deliveredCost(c: Competitor, price: number, year: number, regime: Regime) {
-  return c.fob + c.freight + cbamCostPerTonne({ year, mode: "actual", defaultValue: 0, actual: c.intensity, benchmark: c.benchmark, price, regime }).net;
+  if (c.carbonIncluded) return c.cfr;
+  const mode = c.defaultValue === undefined ? "actual" : "default";
+  return c.cfr * (1 + (c.duty ?? 0)) + cbamCostPerTonne({ year, mode, defaultValue: c.defaultValue ?? 0, actual: c.intensity, benchmark: c.benchmark, price, regime }).net;
 }
 
 // Carbon price at which a's delivered cost equals b's (null if parallel or crossing outside 0–1000 €/t).
