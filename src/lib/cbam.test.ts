@@ -27,6 +27,12 @@ describe("CBAM rules", () => {
     expect(r.net).toBe(0);
   });
 
+  it("Article 9 credits the price paid on all embedded emissions, not only on the chargeable part (Reg. (EU) 2026/2498 Art. 7)", () => {
+    const base = { year: 2026, defaultValue: 4.28, actual: 2.5, benchmark: 1.37, price: 80, originCarbonPrice: 20 };
+    expect(cbamCostPerTonne({ ...base, mode: "actual" }).originCredit).toBeCloseTo(50, 9);
+    expect(cbamCostPerTonne({ ...base, mode: "default" }).originCredit).toBe(0); // no Commission default carbon price for India yet
+  });
+
   it("COM(2026) 616 reintroduces 15% of phased-out allocation from 2028 only", () => {
     expect(cbamFactor(2027, "proposal")).toBe(0.95);
     expect(cbamFactor(2028, "proposal")).toBeCloseTo(0.915, 6);
