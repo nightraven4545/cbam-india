@@ -248,14 +248,3 @@ export const DOWNSTREAM: Downstream[] = [
   { hs: "7610", product: "Aluminium structures", eurM: 9.2, kt: 1.4, metal: "aluminium", metalShare: 1, defaultValue: 3.444, bench: 1.493, status: "inScope", cluster: "Gujarat" },
   { hs: "7217", product: "Wire of iron or non-alloy steel", eurM: 2.1, kt: 1.8, metal: "steel", metalShare: 1, defaultValue: 4.27, bench: 1.378, status: "inScope", cluster: "Gujarat, Punjab" },
 ];
-
-// EU imports of CBAM iron & steel from India by CN heading, 2025, kt (Eurostat Comext DS-045409 via cbamguide.com/countries/india).
-export const EU_STEEL_BY_CN = [
-  { cn: "7210 coated flat", kt: 833 },
-  { cn: "7208 hot-rolled flat", kt: 790 },
-  { cn: "7209 cold-rolled flat", kt: 478 },
-  { cn: "7206 ingots", kt: 280 },
-  { cn: "7207 semi-finished", kt: 266 },
-  { cn: "Other (bars, tubes, alloy)", kt: 1363 },
-];
-export const EU_STEEL_TOTAL_KT = 4010;

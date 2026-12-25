@@ -25,6 +25,7 @@ describe("all Indian steel", () => {
     expect(h.low).toBeLessThan(h.base);
     expect(h.exporters).toBeCloseTo(h.base / 2, 0);
     expect(h.discounted).toBeLessThan(h.base);
+    expect(h.unmeasured).toBeCloseTo(0.37, 1);
   });
   it("a hot-rolled line costs the legal €277.60 at €82.32", () => {
     expect(lineCost({ ...LINES[0], defaultValue: 4.28, bench: [1.37, 1.37] }, 2026, 82.32)).toBeCloseTo(277.6, 1);

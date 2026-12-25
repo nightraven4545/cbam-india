@@ -1,35 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { DOWNSTREAM, FX, PRODUCERS, LEVERS } from "./data";
 import { DEFAULT_SCENARIO as S, leverEconomics, optimiseAllocation, producerCost } from "./model";
-import { article9, carbonPriceDesign, clusterExposure, downstreamCostPerUnit, downstreamRows, paidPerTonne, policyOptions } from "./policy";
+import { carbonPriceDesign, clusterExposure, downstreamCostPerUnit, downstreamRows } from "./policy";
 import { DEFAULT_H2, h2Option, projectValue } from "./options";
 import { priceIn } from "./cbam";
 import { DEFAULT_RISK } from "./risk";
 
 const tata = PRODUCERS.find((p) => p.id === "tata")!;
 const ultra = PRODUCERS.find((p) => p.id === "ultratech")!;
-
-describe("Article 9 policy", () => {
-  const o = { price: 20, mechanism: "explicit" as const, targetCut: 0.05, qualifying: 1 };
-  it("retains nothing at a zero price", () => {
-    expect(article9(S, "steel", { ...o, price: 0 }).every((r) => r.retained === 0)).toBe(true);
-  });
-  it("never retains more than the gross CBAM cost, and total is conserved", () => {
-    const none = article9(S, "steel", { ...o, price: 0 });
-    const big = article9(S, "steel", { ...o, price: 10_000 });
-    big.forEach((r, i) => {
-      expect(r.toEU).toBeCloseTo(0, 3);
-      expect(r.retained).toBeCloseTo(none[i].toEU, 3);
-    });
-  });
-  it("CCTS intensity design pays only on the above-target slice", () => {
-    expect(paidPerTonne(2, { ...o, mechanism: "ccts", targetCut: 0.05 })).toBeCloseTo(2, 9);
-    expect(paidPerTonne(2, o)).toBeCloseTo(40, 9);
-  });
-  it("downstream cost scales linearly with metal content", () => {
-    expect(downstreamCostPerUnit(10, 0.8, 1, 80)).toBeCloseTo(2 * downstreamCostPerUnit(10, 0.4, 1, 80), 9);
-  });
-});
 
 describe("India's three carbon-price designs", () => {
   const sum = (d: "exportLevy" | "ccts" | "allOutput", price: number) => carbonPriceDesign(d, price).reduce((a, r) => ({ paid: a.paid + r.paid, credited: a.credited + r.credited }), { paid: 0, credited: 0 });
@@ -46,7 +24,7 @@ describe("India's three carbon-price designs", () => {
   it("€20/t on all output costs about €7.2bn a year and credits a small fraction of it", () => {
     const y = carbonPriceDesign("allOutput", 20)[1];
     expect(y.paid / 1e9).toBeCloseTo(7.17, 2);
-    expect(y.credited / y.paid).toBeLessThan(0.04);
+    expect(y.credited / y.paid).toBeLessThan(0.03);
   });
 });
 
@@ -143,10 +121,7 @@ describe("policy page helpers", () => {
   it("agreed headings cost nothing unless the extension is adopted", () => {
     expect(downstreamRows(2030, false).filter((r) => r.status === "agreed").every((r) => r.df === 0)).toBe(true);
   });
-  it("policy options: same total bill, explicit keeps the most, no price keeps nothing", () => {
-    const [none, ccts, expl] = policyOptions();
-    expect(none.kept).toBe(0);
-    expect(expl.kept).toBeGreaterThan(ccts.kept);
-    for (const o of [ccts, expl]) expect(o.kept + o.toEU).toBeCloseTo(none.toEU, 0);
+  it("downstream cost scales linearly with metal content", () => {
+    expect(downstreamCostPerUnit(10, 0.8, 1, 80)).toBeCloseTo(2 * downstreamCostPerUnit(10, 0.4, 1, 80), 9);
   });
 });
