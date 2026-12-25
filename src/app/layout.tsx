@@ -11,14 +11,15 @@ import Nav from "@/components/Nav";
 import PageExtras from "@/components/PageExtras";
 
 const DESC = "An engagement-style analysis of the EU Carbon Border Adjustment Mechanism for Indian steel, aluminium and cement: exposure, levers, policy and a roadmap.";
+const AUTHORS = [{ name: "Shreshtha", url: "https://github.com/nightraven4545" }, { name: "DogInfantry", url: "https://github.com/DogInfantry" }];
 export const metadata: Metadata = {
   metadataBase: new URL("https://cbam-india.vercel.app"),
   title: { default: "CBAM India: what Europe's carbon border costs Indian industry", template: "%s · CBAM India" },
   description: DESC,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "./" }, // each page names itself; "/" would name the home page everywhere
   openGraph: { type: "website", siteName: "CBAM India", url: "https://cbam-india.vercel.app", description: DESC },
   twitter: { card: "summary_large_image", description: DESC },
-  authors: [{ name: "Shreshtha", url: "https://github.com/nightraven4545" }],
+  authors: AUTHORS,
   keywords: ["CBAM", "CBAM India", "carbon border adjustment mechanism", "Indian steel", "CBAM default values", "CBAM cost", "EU ETS", "CCTS", "Article 9", "green steel", "aluminium", "cement"],
 };
 
@@ -31,7 +32,7 @@ const LD = {
       "@type": "Report", "@id": "https://cbam-india.vercel.app/#report", url: "https://cbam-india.vercel.app",
       name: "CBAM India: what Europe's carbon border costs Indian steel, aluminium and cement",
       description: DESC, datePublished: "2026-10-31", inLanguage: "en", isPartOf: { "@id": "https://cbam-india.vercel.app/#site" },
-      author: { "@type": "Person", name: "Shreshtha", url: "https://github.com/nightraven4545" },
+      author: AUTHORS.map((a) => ({ "@type": "Person", ...a })),
       about: ["EU Carbon Border Adjustment Mechanism", "CBAM", "Indian steel industry", "carbon pricing", "Article 9 CBAM", "CCTS India", "green steel"],
       keywords: "CBAM India, carbon border adjustment mechanism, Indian steel exports, CBAM default values India, CBAM cost calculator, EU ETS, CCTS, Article 9, green steel taxonomy, decarbonisation",
       spatialCoverage: ["India", "European Union"], temporalCoverage: "2026/2034",
@@ -61,7 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="mx-auto max-w-[1240px] px-4 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] text-sm">
             <div>
               <p className="font-cond text-lg font-semibold text-on-dark">CBAM India</p>
-              <p className="mt-2 max-w-[42ch]">What Europe&apos;s carbon border costs Indian steel, aluminium and cement, and what to do about it. Prepared by Shreshtha, 31 Oct 2026.</p>
+              <p className="mt-2 max-w-[42ch]">What Europe&apos;s carbon border costs Indian steel, aluminium and cement, and what to do about it. Prepared by Shreshtha and DogInfantry, 31 Oct 2026.</p>
               <a href="https://github.com/nightraven4545/cbam-india" className="inline-block mt-3 text-on-dark underline underline-offset-2">Source code on GitHub</a>
             </div>
             {FOOT.map(([title, links]) => (

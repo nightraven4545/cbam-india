@@ -4,7 +4,7 @@ import { YEARS, cbamFactor, defaultMarkup } from "@/lib/cbam";
 import FormulaFlow from "@/components/consulting/FormulaFlow";
 import { PageHeader } from "@/components/consulting/core";
 
-export const metadata: Metadata = { title: "Methodology · CBAM India", description: "Formulas, rule tables, confidence grades and sources behind the CBAM India model." };
+export const metadata: Metadata = { title: "Methodology", description: "Formulas, rule tables, confidence grades and sources behind the CBAM India model." };
 
 const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
 
