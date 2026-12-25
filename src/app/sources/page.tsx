@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/consulting/core";
+import { LawBadge } from "@/components/visual/indicators";
 import { SOURCES } from "@/lib/sources";
 import { PRODUCERS } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Sources", description: "Every source behind the CBAM India model, with confidence grades and law-vs-proposal status." };
+export const metadata: Metadata = { title: "Sources", description: "Every source behind the CBAM India model, with confidence grades and legal status." };
 
-const GRADE: Record<string, string> = { A: "Verified installation data", B: "Regulation or official price", C: "Company disclosure or official statistic", D: "Analyst estimate or third-party study", E: "EU default value" };
+const GRADE: Record<string, string> = { A: "Verified installation data", B: "Regulation, official price or assured filing", C: "Company disclosure or trade statistics", D: "Analyst estimate or third-party study", E: "EU default value" };
 
 export default function Sources() {
   const grades = ["B", "C", "D"] as const;
   return (
     <div>
-      <PageHeader title="Where every number comes from" lede="All sources behind the model, graded for confidence, with what each one is used for. Law in force is marked separately from proposals." />
+      <PageHeader title="Where every number comes from" lede="All sources behind the model, graded for confidence, with what each one is used for. Legal acts carry a badge that says how final they are." />
       {grades.map((g) => (
         <section key={g} className="mb-10" aria-labelledby={`g${g}`}>
           <h2 id={`g${g}`} className="font-cond text-xl font-semibold mb-3">Grade {g}: {GRADE[g]}</h2>
@@ -24,7 +25,7 @@ export default function Sources() {
                     <td className="pl-4"><a href={s.url} className="text-s1i underline underline-offset-2" target="_blank" rel="noreferrer">{s.title}</a></td>
                     <td className="text-ink-2">{s.publisher}</td>
                     <td className="text-ink-2">{s.usedFor}</td>
-                    <td>{s.status ? <span className={`text-[11px] rounded-md border px-1.5 ${s.status === "law" ? "border-s1 text-s1i" : "border-s2 text-s2i"}`}>{s.status === "law" ? "Law" : "Proposal"}</span> : "–"}</td>
+                    <td>{s.status ? <LawBadge status={s.status} /> : "–"}</td>
                     <td className="text-ink-3 whitespace-nowrap">{s.accessed}</td>
                   </tr>
                 ))}

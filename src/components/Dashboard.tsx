@@ -13,18 +13,19 @@ import { Logo } from "./visual/Logo";
 import { CrossoverCard, RiskCard, TornadoCard } from "./Phase2Cards";
 import { H2OptionCard, OptimiserCard } from "./Phase3Cards";
 import { DEFAULT_SCENARIO, cumulativeExposure, leverEconomics, producerSummary, trajectory, type Scenario } from "@/lib/model";
-import { cbamFactor, defaultMarkup, priceIn } from "@/lib/cbam";
+import { PRICE_2026, cbamFactor, defaultMarkup, priceIn } from "@/lib/cbam";
 import { Check, Download, FileSpreadsheet, Link2 } from "lucide-react";
 import { DriverTree, HarveyTable, Macc } from "./consulting/exhibits";
+import { CbamTimeline } from "@/components/pages/MarketsCharts";
 import { driverTree, leverAssessment, macc } from "@/lib/exhibits";
 
 const CUSTOM_ID = "custom";
 // One-click scenarios; each one is also a shareable URL through the state mirror below.
 const PRESETS: { label: string; hint: string; s: Partial<Scenario> }[] = [
-  { label: "Base", hint: "€82.32 growing 3%/yr, 50% pass-through, law in force", s: {} },
-  { label: "Bear", hint: "Price ~€130 by 2030 (+12%/yr), exporter absorbs 70%", s: { growth: 0.12, passThrough: 0.7 } },
-  { label: "Bull", hint: "COM(2026) 616 adopted, price falls 5%/yr, 35% pass-through", s: { growth: -0.05, passThrough: 0.35, regime: "proposal" } },
-  { label: "India €20", hint: "Explicit €20/t Indian carbon price credited under Article 9", s: { originCarbonPrice: 20 } },
+  { label: "Base", hint: "Futures price path, then +3% a year; 50% pass-through; law in force", s: {} },
+  { label: "Bear", hint: "Price 15% higher and +8% a year after 2029, exporter absorbs 70%", s: { basePrice: +(PRICE_2026 * 1.15).toFixed(2), growth: 0.08, passThrough: 0.7 } },
+  { label: "Bull", hint: "COM(2026) 616 adopted, price 15% lower and falling 3% a year after 2029, 35% pass-through", s: { basePrice: +(PRICE_2026 * 0.85).toFixed(2), growth: -0.03, passThrough: 0.35, regime: "proposal" } },
+  { label: "India €20", hint: "€20/t charged on all Indian steel output and credited by the EU. No such price exists; verified data only", s: { originCarbonPrice: 20 } },
 ];
 const URL_KEYS = ["year", "basePrice", "growth", "passThrough", "originCarbonPrice", "fx"] as const;
 
@@ -133,7 +134,7 @@ export default function Dashboard() {
     <div>
       <PageHeader step="model" title="Scenario model: test any producer, price path or policy, and every exhibit updates"
         lede={sector === "steel"
-          ? <>Unverified steel is charged on India&apos;s default of {product.defaultValue.value} tCO₂/t plus a mark-up; verified BF-BOF steel runs at about 2.0–2.6. Every number below is computed live from the regulation&apos;s formula.</>
+          ? <>Unverified steel is charged on India&apos;s default of {product.defaultValue.value} tCO₂/t plus a mark-up; we estimate the five large mills at 1.9 to 2.7. Every number below is computed live from the regulation&apos;s formula.</>
           : sector === "cement"
           ? <>Cement is the contrast case: India barely exports it to the EU, but electricity emissions are charged by law, so renewables and waste-heat recovery cut CBAM directly.</>
           : <>For aluminium, only anode and PFC emissions (about 1.7–1.8 t) are charged today, not the 14–15 t from captive coal power. Use the indirect-emissions stress test to see what changes if that rule moves.</>} />
@@ -173,11 +174,11 @@ export default function Dashboard() {
             </div>
           </fieldset>
           <Slider label="Year" value={s.year} min={2026} max={2034} step={1} fmt={String} onChange={set("year")} />
-          <Slider label="Certificate price 2026 (€/t)" value={s.basePrice} min={50} max={150} step={0.01} fmt={(v) => eur(v, 2)} onChange={set("basePrice")} />
-          <Slider label="Price growth / yr" value={s.growth} min={-0.05} max={0.1} step={0.01} fmt={pct} onChange={set("growth")} />
+          <Slider label="Certificate price 2026 (€/t); later years move with it" value={s.basePrice} min={50} max={150} step={0.01} fmt={(v) => eur(v, 2)} onChange={set("basePrice")} />
+          <Slider label="Price growth after 2029 / yr" value={s.growth} min={-0.05} max={0.12} step={0.01} fmt={pct} onChange={set("growth")} />
           <Slider label="Pass-through to exporter" value={s.passThrough} min={0} max={1} step={0.05} fmt={pct} onChange={set("passThrough")} />
-          <Slider label="India carbon price credited (Art. 9)" value={s.originCarbonPrice} min={0} max={60} step={1} fmt={(v) => eur(v)} onChange={set("originCarbonPrice")} />
-          <Slider label="₹ per €" value={s.fx} min={85} max={115} step={0.5} fmt={(v) => `₹${v}`} onChange={set("fx")} />
+          <Slider label="Indian carbon price on all output, credited (€/t)" value={s.originCarbonPrice} min={0} max={60} step={1} fmt={(v) => eur(v)} onChange={set("originCarbonPrice")} />
+          <Slider label="₹ per €" value={s.fx} min={85} max={115} step={0.05} fmt={(v) => `₹${v.toFixed(2)}`} onChange={set("fx")} />
           <fieldset className="text-sm">
             <legend className="text-ink-2 mb-1">Free-allocation path</legend>
             {(["law", "proposal"] as const).map((g) => (
@@ -215,7 +216,7 @@ export default function Dashboard() {
               ))}
             </Tabs.List>
             <Tabs.Content value="exposure" className="space-y-6">
-              <Card title={`${p.name}: EBITDA bridge per tonne sold to the EU (${s.year})`} sub={`${p.route}. Benchmark ${benchmarkFor(p).toFixed(3)} t (route-weighted, CN ${product.cn}); verified direct intensity ${p.actualDirect.value} t${s.includeIndirect ? ` + ${p.indirect.value} t indirect (stress test)` : ""}.`}>
+              <Card title={`${p.name}: EBITDA bridge per tonne sold to the EU (${s.year})`} sub={`${p.route}. Benchmark with verified data ${benchmarkFor(p).toFixed(3)} t (route-weighted, CN ${product.cn}), on default values ${product.benchmarks[0].value.toFixed(3)} t; verified direct intensity ${p.actualDirect.value} t${s.includeIndirect ? ` + ${p.indirect.value} t indirect (stress test)` : ""}.`}>
                 <div className="h-72">
                   <ResponsiveContainer>
                     <BarChart accessibilityLayer aria-label="EBITDA bridge" data={bridge} margin={{ left: 8, right: 8 }}>
@@ -230,7 +231,7 @@ export default function Dashboard() {
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-                <p className="text-sm text-ink-2">{p.note} EBITDA {eur(base)}/t<Grade c={p.ebitdaEUR.confidence} />, EU volume {p.euVolume.value} Mt<Grade c={p.euVolume.confidence} />.</p>
+                <p className="text-sm text-ink-2">{p.note} EBITDA {eur(base)}/t<Grade c={p.ebitdaEUR.confidence} />, EU volume {p.euVolume.value} Mt<Grade c={p.euVolume.confidence} />, our estimate.</p>
               </Card>
               <Card title={`What drives ${p.name}'s CBAM hit? Value-driver tree (${s.year})`} sub={`Exporter's annual hit with verified data at ${pct(s.passThrough)} pass-through. Leaves show how much the hit moves if that driver rises 10%.`}>
                 <DriverTree root={tree} />
@@ -276,13 +277,13 @@ export default function Dashboard() {
                     </ResponsiveContainer>
                   </div>
                 </Card>
-                <Card title="Country default values, tCO₂/t" sub={`Commission defaults incl. the ${pct(defaultMarkup(s.year))} mark-up in ${s.year}. ${sector === "steel" ? "India's default is the steepest, which hands an advantage to verified competitors." : "India sits mid-pack; China's coal-based default is higher, Korea's far lower."}`}>
-                  <div className="h-64">
+                <Card title="Country default values, tCO₂/t" sub={`Commission defaults incl. the ${pct(defaultMarkup(s.year))} mark-up in ${s.year}. ${sector === "steel" ? "India's is the second highest of the twelve shown, after Indonesia." : sector === "aluminium" ? "China's coal-based default is higher than India's, Korea's far lower." : "India's is the highest of the four shown."}`}>
+                  <div className={sector === "steel" ? "h-96" : "h-64"}>
                     <ResponsiveContainer>
                       <BarChart data={peer} layout="vertical" margin={{ left: 40, right: 16 }}>
                         <CartesianGrid horizontal={false} stroke="var(--line)" />
                         <XAxis type="number" tick={AXIS} tickLine={false} />
-                        <YAxis type="category" dataKey="country" tick={<FlagTick flags={Object.fromEntries(peer.map((d) => [d.country, d.flag]))} />} width={150} tickLine={false} />
+                        <YAxis type="category" dataKey="country" tick={<FlagTick flags={Object.fromEntries(peer.flatMap((d) => (d.flag ? [[d.country, d.flag]] : [])))} />} width={150} interval={0} tickLine={false} />
                         <Tooltip {...TIP} formatter={(v: number) => v.toFixed(2)} />
                         <Bar dataKey="marked" name="Default incl. mark-up" fill="var(--s2)" radius={4} isAnimationActive={false} />
                       </BarChart>
@@ -310,7 +311,7 @@ export default function Dashboard() {
                 <div tabIndex={0} className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead className="text-left text-ink-3">
-                      <tr>{["Lever", "Direct cut t/t", "Capex €/t", "NPV €/t", "IRR", "Payback", "MAC €/tCO₂", "Steel CBAM?", "TRL"].map((h) => <th key={h} className="py-2 pr-3 font-medium whitespace-nowrap">{h}</th>)}</tr>
+                      <tr>{["Lever", "Direct cut t/t", "Capex €/t", "NPV €/t", "IRR", "Payback", "MAC €/tCO₂", "Cuts CBAM?", "TRL"].map((h) => <th key={h} className="py-2 pr-3 font-medium whitespace-nowrap">{h}</th>)}</tr>
                     </thead>
                     <tbody>
                       {levers.map(({ l, e }) => (
@@ -332,7 +333,7 @@ export default function Dashboard() {
                 <div className="mt-6">
                   <p className="text-sm font-medium mb-2">Marginal abatement cost curve (ex-CBAM revenue) vs the {s.year} certificate price</p>
                   <Macc bars={curve.bars} totalMt={curve.totalMt} price={curve.price} />
-                  <p className="text-xs text-ink-3 mt-2">Block width is tCO₂ cut per year on {p.name}&apos;s {p.euVolume.value} Mt of EU-bound output; height is the cost per tonne of CO₂. Blocks below the dashed line are cheaper than buying certificates. Grey blocks cut real emissions but not the CBAM bill.</p>
+                  <p className="text-xs text-ink-3 mt-2">Block width is tCO₂ cut per year on {p.name}&apos;s {p.euVolume.value} Mt of EU-bound output; height is the cost per tonne of CO₂. Blocks below the dashed line are cheaper than buying certificates. Grey blocks cut real emissions but not the CBAM bill.{curve.alternatives.length > 0 && ` Deep-cut routes replace each other, so only the cheapest is drawn. The alternatives: ${curve.alternatives.map((a) => `${a.name}, ${eur(a.mac)}/tCO₂`).join("; ")}.`}</p>
                 </div>
               </Card>
               <Card title="Lever assessment: what is worth doing first?" sub="Every score is derived from the model: CBAM relevance from the direct cut, cost from MAC against the 2030 certificate price, payback from cash flows, maturity from TRL, capex per tonne of capacity.">
@@ -345,24 +346,8 @@ export default function Dashboard() {
               {sector !== "steel" && <p className="text-sm text-ink-2">Plant-level allocation is modelled for steel producers. Switch the sector to steel to see it.</p>}
             </Tabs.Content>
             <Tabs.Content value="timeline" className="space-y-6">
-              <Card title="Timeline: law today vs proposals">
-                <ol className="text-sm space-y-2">
-                  {[
-                    ["1 Oct 2023 – 31 Dec 2025", "Transitional period: reporting only, no payment.", "law"],
-                    ["1 Jan 2026", "Definitive regime: authorised declarants, 50 t de minimis (Omnibus Reg. 2025/2083), defaults + 10% mark-up.", "law"],
-                    ["7 Apr / 6 Jul / 5 Oct 2026", "Quarterly certificate prices: €75.36, €75.28, €82.32.", "law"],
-                    ["1 Jul 2026", "EU steel safeguard replaced by tariff-rate quotas: India ≈ 2.8 Mt, 50% tariff above quota; CBAM applies within quota.", "law"],
-                    ["17 Jul 2026", "COM(2026) 616 (ETS Phase 5) proposes reintroducing 15% of phased-out free allocation from 2028 and ending the phase-out in 2038.", "proposal"],
-                    ["2027", "Certificate sales from 1 Feb; weekly pricing; 50% quarterly holding; 2026 declaration due 30 Sep 2027; mark-up 20%.", "law"],
-                    ["2028", "Mark-up reaches 30%; extension to ~180 downstream steel and aluminium goods proposed.", "proposal"],
-                    ["2030 → 2034", "Free allocation falls 77.5% → 51.5% → 0%: the cash cliff.", "law"],
-                  ].map(([d, t, k]) => (
-                    <li key={d} className="grid grid-cols-[150px_1fr] gap-3">
-                      <span className="text-ink-3">{d}</span>
-                      <span>{t} <span className={`ml-1 text-[10px] uppercase rounded px-1 border ${k === "law" ? "border-s1 text-s1i" : "border-s2 text-s2i"}`}>{k}</span></span>
-                    </li>
-                  ))}
-                </ol>
+              <Card title="Dates and rules, by how final they are" sub="The full rule tracker, with links to each act, is on the What changed page.">
+                <CbamTimeline />
               </Card>
             </Tabs.Content>
           </Tabs.Root>

@@ -5,7 +5,8 @@ import { HypothesisScorecard, Takeaway, Toc, Workflow } from "@/components/consu
 import { TimeIcon } from "@/components/visual/icons";
 import { Exhibit } from "@/components/consulting/Exhibit";
 import { Plan } from "@/components/pages/ApproachCharts";
-import { PRODUCERS, LEVERS, PEER_DEFAULTS, DOWNSTREAM } from "@/lib/data";
+import { COMPETITORS, PRODUCERS, LEVERS, PEER_DEFAULTS, DOWNSTREAM } from "@/lib/data";
+import { LINES } from "@/lib/india";
 import { WORKPLAN, hypotheses, issueTree } from "@/lib/storyline";
 
 export const metadata: Metadata = { title: "Approach", description: "Issue tree, hypotheses, workplan and data confidence behind the CBAM India analysis." };
@@ -16,10 +17,13 @@ export default function Approach() {
   // Data confidence: count every sourced input by grade.
   const grades: Record<string, number> = { A: 0, B: 0, C: 0, D: 0, E: 0 };
   for (const p of PRODUCERS) for (const k of ["production", "euVolume", "actualDirect", "indirect", "ebitdaEUR"] as const) grades[p[k].confidence]++;
-  grades.B += 3 * 4; // CBAM factor path, mark-ups, benchmarks, certificate prices (regulation)
+  grades.B += 4; // CBAM factor path, mark-ups, certificate prices, quota (regulation)
   grades.E += Object.values(PEER_DEFAULTS).flat().length;
-  grades.C += DOWNSTREAM.length; // UN Comtrade official statistics
-  grades.D += LEVERS.length;
+  grades.C += DOWNSTREAM.length; // Eurostat trade statistics
+  grades.D += LEVERS.length + PRODUCERS.reduce((a, p) => a + (p.plants?.length ?? 0), 0); // one per lever and per plant
+  grades.C += COMPETITORS.length;
+  grades.B += LINES.length; // official defaults and benchmarks per product line
+  grades.C += LINES.length; // Eurostat volumes per product line
   const total = Object.values(grades).reduce((a, b) => a + b, 0);
   const GRADE_TXT: Record<string, [string, string]> = {
     A: ["Verified installation data", "Not yet public for any Indian producer: the first verified 2026 declarations are due by 30 Sep 2027"],
@@ -43,7 +47,7 @@ export default function Approach() {
       <div className="min-w-0">
 
         <section id="workflow" className="scroll-mt-20 space-y-4">
-          <Takeaway>Every number on this site comes out of one tested engine, so the recommendations trace back to the regulation and the data.</Takeaway>
+          <Takeaway>The headline numbers come out of one tested engine, so the recommendations trace back to the regulation and the data.</Takeaway>
           <Exhibit n={1} title="How the work flows from sources to the roadmap" subtitle="Select a step to open the page behind it">
             <Workflow />
           </Exhibit>
@@ -75,9 +79,9 @@ export default function Approach() {
         </section>
 
         <section id="confidence" className="scroll-mt-20 space-y-4 mt-10">
-          <Takeaway>The regulation side is solid (grade B); most producer-level inputs are still estimates (grade D) until verified declarations are filed in 2027.</Takeaway>
-        <Exhibit n={5} title="Most producer-level inputs are still estimates; the regulation side of the model is solid"
-          subtitle={`Every input in the model by confidence grade (${total} inputs) and what would upgrade it`}
+          <Takeaway>The regulation and trade data behind the total are solid (grades B and C). The inputs for each mill are still estimates (grade D) until verified declarations are filed in 2027.</Takeaway>
+        <Exhibit n={5} title="The total rests on official data; the figures for each mill rest on estimates"
+          subtitle={`Main model inputs by confidence grade (${total} counted) and what would upgrade them`}
           table={{ columns: ["Grade", "What it is", "Inputs", "How to upgrade"], rows: Object.entries(grades).map(([g, n]) => [g, GRADE_TXT[g][0], n, GRADE_TXT[g][1]]) }}>
           <div className="flex h-6 w-full overflow-hidden rounded-md border border-line" role="img" aria-label={`Inputs by confidence grade: ${Object.entries(grades).map(([g, n]) => `${g} ${n}`).join(", ")}`}>
             {Object.entries(grades).filter(([, n]) => n > 0).map(([g, n]) => (

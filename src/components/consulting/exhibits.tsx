@@ -1,6 +1,6 @@
 // Consultant exhibits drawn as plain SVG/HTML. No hooks, so they render on server pages and inside the client model.
 import { Flag, Harvey, Rag, Delta } from "@/components/visual/indicators";
-import { ArrowUpRight, ShieldCheck as QShield, TrendingUp as QUp, Eye as QEye, TriangleAlert as QRisk } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Company, Logo } from "@/components/visual/Logo";
 import type { DriverNode, MaccBar, MekkoCol, Score, Level } from "@/lib/exhibits";
 import { CRITERIA, SCORECARD_RULES } from "@/lib/exhibits";
@@ -48,7 +48,7 @@ export function Mekko({ cols, year }: { cols: MekkoCol[]; year: number }) {
           );
         })}
       </svg>
-      <Legend items={[["var(--s1)", "CBAM cost with verified data"], ["var(--s2)", "Extra paid on country defaults + mark-up"], ["var(--sunken)", "Origins without a published split"]]} />
+      <Legend items={[["var(--s1)", "CBAM cost with verified data"], ["var(--s2)", "Extra on country default values + mark-up"], ["var(--sunken)", "Origins without a published split"]]} />
     </Scroll>
   );
 }
@@ -263,41 +263,27 @@ function placeLabels<T extends { cx: number; cy: number; rr: number }>(items: T[
 }
 
 export interface RiskPoint { id: string; name: string; x2026: number; x2030: number; y: number; z: number }
-export function RiskMatrix({ points, xMid, yMid }: { points: RiskPoint[]; xMid: number; yMid: number }) {
+// `slope`: EBITDA per tonne at which CBAM leaves 25% of the margin, divided by the CBAM cost (same rule as the scorecard's red margin test).
+export function RiskMatrix({ points, slope }: { points: RiskPoint[]; slope: number }) {
   const W = 820, H = 440, L = 64, R = 16, T = 16, B = 48, pw = W - L - R, ph = H - T - B;
   const step = 50;
-  const x0 = Math.floor(Math.min(...points.map((p) => p.x2026), xMid) / step) * step, x1 = Math.ceil(Math.max(...points.map((p) => p.x2030), xMid) / step) * step;
-  const y0 = 0, y1 = Math.ceil(Math.max(...points.map((p) => p.y), yMid) * 1.12 / step) * step;
+  const x0 = Math.floor(Math.min(...points.map((p) => p.x2026)) / step) * step, x1 = Math.ceil(Math.max(...points.map((p) => p.x2030)) * 1.05 / step) * step;
+  const y0 = 0, y1 = Math.ceil(Math.max(...points.map((p) => p.y), x1 * slope) * 1.12 / step) * step;
   const x = (v: number) => L + ((v - x0) / (x1 - x0)) * pw, y = (v: number) => T + ph - ((v - y0) / (y1 - y0)) * ph;
   const zMax = Math.max(...points.map((p) => p.z));
   const r = (z: number) => 12 + 14 * Math.sqrt(z / zMax);
   const xt: number[] = []; for (let v = x0; v <= x1; v += step) xt.push(v);
   const yt: number[] = []; for (let v = y0; v <= y1; v += step) yt.push(v);
-  const Q = [
-    { x: L, y: T, w: x(xMid) - L, h: y(yMid) - T, fill: "var(--s3)", I: QShield, t: "Advantaged: hold share", anchor: "start" as const },
-    { x: x(xMid), y: T, w: L + pw - x(xMid), h: y(yMid) - T, fill: "var(--s1)", I: QUp, t: "Exposed but able: invest to defend", anchor: "end" as const },
-    { x: L, y: y(yMid), w: x(xMid) - L, h: T + ph - y(yMid), fill: "var(--neutral)", I: QEye, t: "Thin margin: watch", anchor: "start" as const },
-    { x: x(xMid), y: y(yMid), w: L + pw - x(xMid), h: T + ph - y(yMid), fill: "var(--s2)", I: QRisk, t: "Most at risk: reposition or exit EU", anchor: "end" as const },
-  ];
   return (
     <Scroll min={660} label="Exposure risk matrix">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="2030 CBAM cost per tonne against EBITDA per tonne for each producer, with arrows from 2026">
         <defs><marker id="rm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--ink-3)" /></marker></defs>
-        {Q.map((q) => <rect key={q.t} x={q.x} y={q.y} width={q.w} height={q.h} fill={q.fill} fillOpacity={0.07} />)}
+        <path d={`M${x(x0)},${y(x0 * slope)} L${x(x1)},${y(x1 * slope)} L${x(x1)},${T + ph} L${x(x0)},${T + ph} Z`} fill="var(--s2)" fillOpacity={0.08} />
         {xt.map((v) => <g key={`x${v}`}><line x1={x(v)} x2={x(v)} y1={T} y2={T + ph} stroke="var(--line)" /><text x={x(v)} y={T + ph + 18} textAnchor="middle" {...TXT}>€{v}</text></g>)}
         {yt.map((v) => <g key={`y${v}`}><line x1={L} x2={L + pw} y1={y(v)} y2={y(v)} stroke="var(--line)" /><text x={L - 8} y={y(v) + 4} textAnchor="end" {...TXT}>€{v}</text></g>)}
-        <line x1={x(xMid)} x2={x(xMid)} y1={T} y2={T + ph} stroke="var(--ink-3)" strokeDasharray="5 4" />
-        <line x1={L} x2={L + pw} y1={y(yMid)} y2={y(yMid)} stroke="var(--ink-3)" strokeDasharray="5 4" />
-        {Q.map((q) => {
-          const bottom = q.y > T + 1;
-          const tx = q.anchor === "start" ? q.x + 10 : q.x + q.w - 10, ty = bottom ? q.y + q.h - 12 : q.y + 18;
-          return (
-            <g key={`h${q.t}`}>
-              <q.I x={q.anchor === "start" ? tx : tx - 14} y={ty - 12} width={14} height={14} color="var(--ink-2)" aria-hidden />
-              <text x={q.anchor === "start" ? tx + 19 : tx - 19} y={ty} textAnchor={q.anchor} fontSize={12} fontWeight={600} fill="var(--ink-2)">{q.t}</text>
-            </g>
-          );
-        })}
+        <line x1={x(x0)} y1={y(x0 * slope)} x2={x(x1)} y2={y(x1 * slope)} stroke="var(--ink-3)" strokeDasharray="5 4" />
+        <text x={L + 10} y={T + 18} fontSize={12} fontWeight={600} fill="var(--ink-2)">Above the line: keeps more than 25% of the margin</text>
+        <text x={L + pw - 10} y={T + ph - 12} textAnchor="end" fontSize={12} fontWeight={600} fill="var(--ink-2)">Below the line: CBAM takes most of the margin</text>
         {points.map((p) => (
           <line key={`a${p.id}`} x1={x(p.x2026)} y1={y(p.y)} x2={x(p.x2030) - r(p.z) - 3} y2={y(p.y)} stroke="var(--ink-3)" strokeWidth={1.5} strokeDasharray="3 3" markerEnd="url(#rm-arrow)">
             <title>{`${p.name}: ${eur(p.x2026)}/t in 2026 → ${eur(p.x2030)}/t in 2030`}</title>
@@ -305,7 +291,7 @@ export function RiskMatrix({ points, xMid, yMid }: { points: RiskPoint[]; xMid: 
         ))}
         {points.map((p) => <circle key={`o${p.id}`} cx={x(p.x2026)} cy={y(p.y)} r={4} fill="var(--surface)" stroke="var(--ink-3)" strokeWidth={1.5} />)}
         {placeLabels(points.map((p) => ({ p, cx: x(p.x2030), cy: y(p.y), rr: r(p.z) })), W - 2).map(({ p, cx, cy, rr, right, ly }) => {
-          const risk = p.x2030 > xMid && p.y < yMid;
+          const risk = p.y < p.x2030 * slope;
           return (
             <g key={p.id}>
               <circle cx={cx} cy={cy} r={rr} fill={risk ? "var(--s2)" : "var(--s1)"} fillOpacity={0.9} stroke="var(--surface)" strokeWidth={2}>
@@ -323,9 +309,9 @@ export function RiskMatrix({ points, xMid, yMid }: { points: RiskPoint[]; xMid: 
       </svg>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2 mt-2" aria-label="Legend">
         <li className="inline-flex items-center gap-1.5"><svg aria-hidden width="26" height="8"><line x1="4" y1="4" x2="22" y2="4" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray="3 3" /><circle cx="4" cy="4" r="3" fill="var(--surface)" stroke="var(--ink-3)" /></svg>Move from 2026 to 2030 as free allocation falls</li>
-        <li className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-3 w-3 rounded-full bg-s2" />In the risk quadrant</li>
+        <li className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-3 w-3 rounded-full bg-s2" />Keeps under 25% of its margin in 2030</li>
         <li className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-3 w-3 rounded-full bg-s1" />Elsewhere</li>
-        <li>Bubble size = EU volume · dashed lines = €{xMid}/t and €{yMid}/t thresholds</li>
+        <li>Bubble size = estimated EU volume · dashed line = margin where half of the 2030 cost takes 75% of EBITDA</li>
       </ul>
     </Scroll>
   );

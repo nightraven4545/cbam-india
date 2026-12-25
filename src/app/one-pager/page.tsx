@@ -1,46 +1,47 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
-import { Clock, Download, Factory, Handshake, Landmark, Route, ShieldCheck, Target, Telescope, TriangleAlert, Users, type LucideIcon } from "lucide-react";
+import { Clock, Download, Factory, Flame, Handshake, Landmark, Ship, ShieldCheck, Target, TriangleAlert, Users, type LucideIcon } from "lucide-react";
 import { facts } from "@/lib/storyline";
-import { annualBill } from "@/lib/roadmap";
+import { billByYear, quotaRows } from "@/lib/india";
+import { PRICE_BASIS } from "@/lib/cbam";
 import { scorecard, SCORECARD_RULES, type Level } from "@/lib/exhibits";
 import { Flag } from "@/components/visual/indicators";
 import { Logo } from "@/components/visual/Logo";
 
-export const metadata: Metadata = { title: "One-page summary", description: "A one-page A4 executive summary of the CBAM India analysis: the cost, the 2030 cliff, who is exposed and what to do." };
+export const metadata: Metadata = { title: "One-page summary", description: "A one-page A4 summary of the CBAM India analysis: the bill, who is exposed and what to do." };
 
 const URL = "https://cbam-india.vercel.app";
 const RAG: Record<Level, string> = { red: "#c2410c", amber: "#b7791f", green: "#15803d" };
 
-// Annual bill on defaults vs verified data, 2026–34: two areas and the 2030 marker.
-function CliffMini({ d, v }: { d: { year: number; total: number }[]; v: { year: number; total: number }[] }) {
-  const W = 340, H = 134, L = 34, B = 18, T = 10, pw = W - L - 16, ph = H - T - B;
-  const max = Math.ceil(Math.max(...d.map((x) => x.total)) / 500) * 500;
-  const x = (i: number) => L + (i / (d.length - 1)) * pw, y = (n: number) => T + ph - (n / max) * ph;
-  const path = (s: { total: number }[]) => `M${x(0)},${y(0)} ` + s.map((p, i) => `L${x(i)},${y(p.total)}`).join(" ") + ` L${x(s.length - 1)},${y(0)} Z`;
-  const i30 = d.findIndex((p) => p.year === 2030);
+// Yearly bill on default values, 2026–34.
+function BillMini({ d }: { d: { year: number; total: number }[] }) {
+  const W = 340, H = 134, L = 34, B = 18, T = 14, pw = W - L - 6, ph = H - T - B, bw = pw / d.length;
+  const max = Math.ceil(Math.max(...d.map((x) => x.total)) / 5e8) * 5e8;
+  const y = (n: number) => T + ph - (n / max) * ph;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Annual CBAM bill 2026 to 2034, default values versus verified data">
-      {[0, max / 2, max].map((n) => <g key={n}><line x1={L} x2={L + pw} y1={y(n)} y2={y(n)} stroke="var(--line)" /><text x={L - 4} y={y(n) + 3} textAnchor="end" fontSize={8} fill="var(--ink-3)">€{(n / 1000).toFixed(1)}bn</text></g>)}
-      <path d={path(d)} fill="var(--s2)" fillOpacity={0.85} />
-      <path d={path(v)} fill="var(--s1)" fillOpacity={0.95} />
-      <line x1={x(i30)} x2={x(i30)} y1={T} y2={T + ph} stroke="var(--ink)" strokeDasharray="3 2" />
-      <text x={x(i30) - 4} y={T + 8} textAnchor="end" fontSize={8} fontWeight={600} fill="var(--ink)">2030 cliff</text>
-      {d.map((p, i) => (i % 2 === 0 ? <text key={p.year} x={x(i)} y={H - 4} textAnchor="middle" fontSize={8} fill="var(--ink-3)">{p.year}</text> : null))}
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Yearly CBAM bill on Indian steel, 2026 to 2034, on default values">
+      {[0, max / 2, max].map((n) => <g key={n}><line x1={L} x2={L + pw} y1={y(n)} y2={y(n)} stroke="var(--line)" /><text x={L - 4} y={y(n) + 3} textAnchor="end" fontSize={8} fill="var(--ink-3)">€{(n / 1e9).toFixed(1)}bn</text></g>)}
+      {d.map((p, i) => (
+        <g key={p.year}>
+          <rect x={L + i * bw + 3} y={y(p.total)} width={bw - 6} height={y(0) - y(p.total)} rx={2} fill="var(--s2)" fillOpacity={p.year > 2029 ? 0.6 : 1} />
+          <text x={L + i * bw + bw / 2} y={y(p.total) - 3} textAnchor="middle" fontSize={8} fontWeight={600} fill="var(--ink)">{(p.total / 1e9).toFixed(1)}</text>
+          <text x={L + i * bw + bw / 2} y={H - 4} textAnchor="middle" fontSize={8} fill="var(--ink-3)">{p.year}</text>
+        </g>
+      ))}
     </svg>
   );
 }
 
-// Value-at-stake waterfall with signed deltas.
+// Cost of one tonne, with signed deltas.
 function WaterfallMini({ steps }: { steps: { label: string; value: number; total?: boolean }[] }) {
   const W = 340, H = 134, T = 14, B = 28, L = 4, pw = W - L - 4, ph = H - T - B;
   const max = steps[0].value;
   const bw = pw / steps.length;
   const y = (n: number) => T + ph - (n / max) * ph;
   let run = 0;
-  const short: Record<string, string> = { "Do nothing (EU defaults)": "Do nothing", "Verify emissions": "Verify", "Efficiency stack": "Efficiency", "Scrap + biochar": "Scrap", "Route low-carbon plants to EU": "Routing", "Art. 9: pay in India": "Art. 9", "Residual paid to EU": "Residual" };
+  const short: Record<string, string> = { "On EU default values": "On defaults", "Verify emissions": "Verify", "Efficiency stack": "Efficiency", "Scrap + biochar": "Scrap, biochar" };
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Value at stake waterfall 2026 to 2034">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="CBAM on one tonne, from default values to what is left">
       <line x1={L} x2={W - 4} y1={y(0)} y2={y(0)} stroke="var(--ink-3)" />
       {steps.map((s, i) => {
         const from = s.total ? 0 : run, to = s.total ? s.value : run + s.value;
@@ -50,7 +51,7 @@ function WaterfallMini({ steps }: { steps: { label: string; value: number; total
         return (
           <g key={s.label}>
             <rect x={L + i * bw + 4} y={top} width={bw - 8} height={h} rx={2} fill={fill} />
-            <text x={L + i * bw + bw / 2} y={top - 3} textAnchor="middle" fontSize={8} fontWeight={600} fill="var(--ink)">{s.total ? "" : "−"}€{(Math.abs(s.value) / 1e9).toFixed(1)}bn</text>
+            <text x={L + i * bw + bw / 2} y={top - 3} textAnchor="middle" fontSize={8} fontWeight={600} fill="var(--ink)">{s.total ? "" : "−"}€{Math.round(Math.abs(s.value))}</text>
             <text x={L + i * bw + bw / 2} y={H - 14} textAnchor="middle" fontSize={8} fill="var(--ink-2)">{short[s.label] ?? s.label}</text>
           </g>
         );
@@ -71,25 +72,22 @@ function Section({ k, title, children, className = "" }: { k: string; title: str
 
 export default async function OnePager() {
   const f = facts();
-  const { eur, m, bn } = f.fmt;
-  const share = Math.round((-f.vas.steps[1].value / f.vas.doNothing) * 100);
-  const tot = (rows: Record<string, number>[]) => rows.map((r) => ({ year: r.year, total: Object.entries(r).filter(([k]) => k !== "year" && k !== "price").reduce((a, [, v]) => a + v, 0) }));
-  const dBill = tot(annualBill("default")), vBill = tot(annualBill("actual"));
+  const { eur, m, bn, bn0, pct } = f.fmt;
   const sc = scorecard();
+  const quota = quotaRows();
   const qr = await QRCode.toString(URL, { type: "svg", margin: 0, color: { dark: "#0b1f36", light: "#ffffff" } });
-  const ops = -(f.vas.steps[2].value + f.vas.steps[3].value + f.vas.steps[4].value);
   const recs: { I: LucideIcon; t: string; v: string; when: string; who: string }[] = [
-    { I: ShieldCheck, t: "Verify every EU-bound tonne", v: bn(-f.vas.steps[1].value), when: "Next 6 months", who: "Producers" },
-    { I: Handshake, t: "Reprice CBAM risk in EU contracts", v: "Margin", when: "Next contract round", who: "Producers" },
-    { I: Route, t: "Serve Europe from the cleanest plants", v: bn(ops), when: "2026–29", who: "Producers" },
-    { I: Telescope, t: "Hold hydrogen as a staged option", v: `${eur(f.h2.optionValue)}/t`, when: "2030+", who: "Producers" },
-    { I: Landmark, t: "Make India's carbon price count (Art. 9)", v: bn(f.polExplicit), when: "2026–29", who: "Government" },
+    { I: ShieldCheck, t: "Verify every EU-bound tonne", v: `${eur(f.vas.onDefaults - f.vas.verified)}/t`, when: "By Sep 2027", who: "Producers" },
+    { I: Flame, t: "Cut real emissions: efficiency, scrap, biochar", v: `${eur(f.vas.verified - f.vas.residual)}/t`, when: "2026–29", who: "Producers" },
+    { I: Handshake, t: "Hedge the price and index EU contracts", v: "Margin", when: "Next contract round", who: "Producers" },
+    { I: Ship, t: "Fill the quotas where CBAM takes the least of the price", v: `${pct(quota[0].share)}–${pct(quota[quota.length - 1].share)}`, when: "Every quarter", who: "Producers" },
+    { I: Landmark, t: "Finish CCTS for steel; drop the export levy", v: `≤ ${m(f.ccts[1])}`, when: "2027", who: "Government" },
   ];
   const kpis: { I: LucideIcon; v: string; l: string; tone: string }[] = [
-    { I: TriangleAlert, v: bn(f.vas.doNothing), l: "2026–34 CBAM bill if the top five do nothing", tone: "s2i" },
-    { I: ShieldCheck, v: `${share}%`, l: "of it is a tax on missing data (EU defaults)", tone: "s1i" },
-    { I: Factory, v: `${eur(f.defaultPerT)} → ${eur(f.verifiedPerT)}`, l: "per tonne of HR coil in 2026: default vs verified", tone: "ink" },
-    { I: Target, v: bn(f.vas.residual), l: "residual after five modelled moves", tone: "s3i" },
+    { I: TriangleAlert, v: `About ${bn0(f.india.base)}`, l: `2026–34 bill if every tonne stays on default values (${bn0(f.india.low)}–${bn0(f.india.high).slice(1)})`, tone: "s2i" },
+    { I: Factory, v: bn(f.india.exporters), l: "of it on Indian exporters if half is passed back (assumption)", tone: "ink" },
+    { I: Target, v: `${eur(f.defaultPerT)} → ${eur(f.verifiedPerT)}`, l: "per tonne of coil in 2026: default against verified", tone: "s3i" },
+    { I: ShieldCheck, v: pct(f.verifyShare), l: "of the cost per tonne goes with verified data", tone: "s1i" },
   ];
 
   return (
@@ -101,13 +99,13 @@ export default async function OnePager() {
           <header className="bg-masthead text-on-dark px-[12mm] pt-[9mm] pb-[7mm]">
             <div className="flex items-center justify-between text-[8.5px] text-on-dark-2">
               <span className="inline-flex items-center gap-1.5"><Flag code="IN" size={9} /><span>→</span><Flag code="EU" size={9} /><span className="ml-1 font-semibold tracking-[0.08em] uppercase text-on-dark">CBAM India · Executive summary</span></span>
-              <span>31 October 2026 · cbam-india.vercel.app</span>
+              <span>January 2027 edition · cbam-india.vercel.app</span>
             </div>
             <h1 className="font-cond text-[24px] font-semibold leading-[1.12] mt-3 max-w-[165mm]">
-              Europe&apos;s carbon border will cost India&apos;s five largest steel exporters {bn(f.vas.doNothing)} by 2034 if they do nothing. {share}% of it is a tax on missing data.
+              Europe&apos;s carbon border could cost about {bn0(f.india.base)} on Indian steel by 2034 if every tonne stays on default values. Verified data removes {pct(f.verifyShare)} of the cost per tonne.
             </h1>
             <p className="text-on-dark-2 mt-2 max-w-[170mm] text-[10px]">
-              Since 1 January 2026, EU importers of Indian steel, aluminium and cement buy CBAM certificates at the EU carbon price. Free allocation falls to zero by 2034, and unverified goods pay on India&apos;s punitive default values plus a mark-up of up to 30%.
+              EU importers have owed CBAM since 1 January 2026 and start buying certificates in February 2027. The figure is a ceiling: at over €400 a tonne from 2029 much of this trade would stop. It assumes 2025 trade, inside India&apos;s 1.94 million tonne EU quota.
             </p>
           </header>
 
@@ -125,17 +123,13 @@ export default async function OnePager() {
 
             {/* Charts row */}
             <div className="grid grid-cols-2 gap-[6mm] mt-[5mm]">
-              <Section k="The problem" title="The bill steepens sharply from 2030">
-                <CliffMini d={dBill} v={vBill} />
-                <p className="flex gap-3 text-[8px] text-ink-2 mt-1">
-                  <span className="inline-flex items-center gap-1"><span className="h-2 w-3 rounded-[2px] bg-s2" />On EU default values</span>
-                  <span className="inline-flex items-center gap-1"><span className="h-2 w-3 rounded-[2px] bg-s1" />With verified data</span>
-                  <span>Annual € bill, five largest exporters</span>
-                </p>
+              <Section k="The problem" title={`The bill climbs from ${bn(f.bill26)} in 2026 to ${bn(f.bill34)} in 2034`}>
+                <BillMini d={billByYear()} />
+                <p className="text-[8px] text-ink-2 mt-1">€ bn a year, all Indian steel, default values. Lighter bars: after the last market price (2029)</p>
               </Section>
-              <Section k="The prize" title={`Five moves cut ${bn(f.vas.doNothing)} to ${bn(f.vas.residual)}`}>
+              <Section k="The prize" title={`One tonne: ${eur(f.vas.onDefaults)} can become ${eur(f.vas.residual)}`}>
                 <WaterfallMini steps={f.vas.steps} />
-                <p className="text-[8px] text-ink-2 mt-1">Cumulative CBAM paid to the EU 2026–34, moves applied in sequence</p>
+                <p className="text-[8px] text-ink-2 mt-1">€ per tonne of coil, 2026–34 average, five largest mills, before project costs</p>
               </Section>
             </div>
 
@@ -143,7 +137,7 @@ export default async function OnePager() {
             <div className="grid grid-cols-[1.25fr_1fr] gap-[6mm] mt-[4mm]">
               <Section k="Who is exposed" title="Executive scorecard: red, amber, green on five risks">
                 <table className="w-full text-[8.5px]">
-                  <thead><tr className="text-ink-3"><th className="text-left font-medium pb-1">Producer</th>{SCORECARD_RULES.map((r) => <th key={r.k} className="font-medium pb-1 px-0.5 leading-tight">{r.label.replace("Cost of staying on defaults (2026)", "Default penalty").replace("Route benchmark risk", "Route risk").replace("EU margin kept in 2030", "Margin kept").replace("2030 cost per tonne", "2030 €/t").replace("2030 vs 2026 cost", "Cliff")}</th>)}</tr></thead>
+                  <thead><tr className="text-ink-3"><th className="text-left font-medium pb-1">Producer</th>{SCORECARD_RULES.map((r) => <th key={r.k} className="font-medium pb-1 px-0.5 leading-tight">{r.label.replace("Cost of staying on defaults (2026)", "Default penalty").replace("Route benchmark risk", "Route risk").replace("EU margin kept in 2030", "Margin kept").replace("2030 cost per tonne", "2030 €/t").replace("2030 vs 2026 cost", "2030 step")}</th>)}</tr></thead>
                   <tbody>
                     {sc.map((r) => (
                       <tr key={r.p.id} className="border-t border-line">
@@ -157,12 +151,12 @@ export default async function OnePager() {
                   {(["red", "amber", "green"] as Level[]).map((l) => <span key={l} className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: RAG[l] }} />{l === "red" ? "High risk" : l === "amber" ? "Watch" : "Low risk"}</span>)}
                 </p>
               </Section>
-              <Section k="What we found" title="Four insights that change the plan">
+              <Section k="What we found" title="Four findings behind the plan">
                 <ul className="space-y-1.5 text-ink-2">
-                  <li className="flex gap-1.5"><span className="font-cond font-semibold text-s1i text-[11px] leading-none mt-px">1</span><span><strong className="text-ink">Data, not steel, is the first problem.</strong> Verification removes {bn(-f.vas.steps[1].value)} before any plant is touched.</span></li>
-                  <li className="flex gap-1.5"><span className="font-cond font-semibold text-s1i text-[11px] leading-none mt-px">2</span><span><strong className="text-ink">2030 is the cliff.</strong> Verified BF-BOF steel pays {eur(f.x2034[0])}–{eur(f.x2034[1])}/t by 2034.</span></li>
+                  <li className="flex gap-1.5"><span className="font-cond font-semibold text-s1i text-[11px] leading-none mt-px">1</span><span><strong className="text-ink">Missing data costs more than carbon.</strong> Verification saves {eur(f.vas.onDefaults - f.vas.verified)} a tonne before any plant is touched.</span></li>
+                  <li className="flex gap-1.5"><span className="font-cond font-semibold text-s1i text-[11px] leading-none mt-px">2</span><span><strong className="text-ink">An export levy earns nothing.</strong> The EU credits only a carbon price charged on all output.</span></li>
                   <li className="flex gap-1.5"><span className="font-cond font-semibold text-s1i text-[11px] leading-none mt-px">3</span><span><strong className="text-ink">Renewables don&apos;t cut steel CBAM.</strong> Only direct emissions are charged today.</span></li>
-                  <li className="flex gap-1.5"><span className="font-cond font-semibold text-s1i text-[11px] leading-none mt-px">4</span><span><strong className="text-ink">Hydrogen now destroys value</strong> ({eur(-f.h2.npvNow)}/t); as a staged option it is worth {eur(f.h2.optionValue)}/t.</span></li>
+                  <li className="flex gap-1.5"><span className="font-cond font-semibold text-s1i text-[11px] leading-none mt-px">4</span><span><strong className="text-ink">Verified coil still loses to Türkiye</strong> above {eur(f.xTurkey)} a tonne of CO₂, which is below today&apos;s price.</span></li>
                 </ul>
               </Section>
             </div>
@@ -188,15 +182,15 @@ export default async function OnePager() {
               <div className="rounded-[6px] border border-line p-[3mm] flex gap-2.5">
                 <Landmark aria-hidden size={18} className="text-s1i shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold">For government: make India&apos;s carbon price count</p>
-                  <p className="text-ink-2 mt-0.5">An explicit, Article 9-creditable price of €20/t keeps <strong className="text-ink">{bn(f.polExplicit)}</strong> in India over 2026–34. CCTS in its intensity design keeps {m(f.polCcts)}.</p>
+                  <p className="font-semibold">For government: finish the carbon market</p>
+                  <p className="text-ink-2 mt-0.5">The EU lists CCTS, but its steel targets are a draft, so the credit is zero today. A €20 price on all steel would cost about {bn(f.allOutput.paid)} a year for about {bn(f.allOutput.credited)} of EU credit.</p>
                 </div>
               </div>
               <div className="rounded-[6px] border border-line p-[3mm] flex gap-2.5">
                 <Users aria-hidden size={18} className="text-s3i shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold">For MSMEs: CBAM is already here</p>
-                  <p className="text-ink-2 mt-0.5">Fasteners, tubes and structures worth <strong className="text-ink">€{f.dsIn.toFixed(1)}bn</strong> of EU imports are in scope today; the 2028 proposal adds €{f.dsAgreed.toFixed(1)}bn.</p>
+                  <p className="text-ink-2 mt-0.5">Fasteners, tubes and structures worth <strong className="text-ink">€{f.dsIn.toFixed(1)}bn</strong> are in scope today; the agreed 2028 extension touches headings worth up to €{f.dsAgreed.toFixed(1)}bn.</p>
                 </div>
               </div>
             </div>
@@ -207,7 +201,7 @@ export default async function OnePager() {
             <span className="shrink-0 rounded-[4px] bg-white p-[1.2mm] w-[17mm] h-[17mm] [&_svg]:w-full [&_svg]:h-full" aria-label={`QR code linking to ${URL}`} role="img" dangerouslySetInnerHTML={{ __html: qr }} />
             <div className="flex-1">
               <p className="text-on-dark text-[9px] font-semibold">Explore the interactive model, roadmap and sources at cbam-india.vercel.app</p>
-              <p className="mt-1">Method: Regulation (EU) 2023/956; Implementing Regulations 2025/2620, 2025/2621 and 2026/1740; Commission Q1–Q3 2026 certificate prices (€82.32/t in Q3, +3%/yr); FY26 company disclosures. Producer intensities and EU volumes are graded estimates (A–E). 100% pass-through unless stated. Not investment advice.</p>
+              <p className="mt-1">Method: Regulation (EU) 2023/956; Implementing Regulations (EU) 2025/2620, 2026/1740 and 2026/2819; Eurostat 2025 trade. Price: {PRICE_BASIS}. Mill intensities are estimates (grade D). Not investment advice.</p>
             </div>
             <p className="shrink-0 text-right">Prepared by<br /><span className="text-on-dark font-semibold">Shreshtha</span></p>
           </footer>

@@ -1,20 +1,7 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, LabelList } from "recharts";
-import { AXIS, TIP, Matrix2x2, SankeyChart, type MPoint, type SNode } from "@/components/consulting/charts";
-
-export function Flows({ nodes, links }: { nodes: SNode[]; links: { source: number; target: number; value: number }[] }) {
-  return <SankeyChart nodes={nodes} links={links} height={420} fmt={(v) => `${Math.round(v)} kt`} />;
-}
-
-export function ExposureMatrix({ points, xMid, yMid }: { points: MPoint[]; xMid: number; yMid: number }) {
-  return (
-    <Matrix2x2 points={points} xMid={xMid} yMid={yMid} height={420} zRange={[200, 1600]}
-      xLabel="2030 CBAM cost, verified, €/t" yLabel="EBITDA on EU sales, €/t"
-      xFmt={(v) => `€${Math.round(v)}`} yFmt={(v) => `€${Math.round(v)}`}
-      quadrants={["Advantaged: hold share", "Exposed but able: invest to defend", "Thin margin: watch", "Most at risk: reposition or exit EU"]} />
-  );
-}
+import { AXIS, TIP } from "@/components/consulting/charts";
 
 export function RouteMix({ data }: { data: { name: string; "BF-BOF": number; "DRI-EAF": number }[] }) {
   return (

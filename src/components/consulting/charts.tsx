@@ -2,8 +2,8 @@
 
 import type { LucideIcon } from "lucide-react";
 import {
-  Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceArea, ReferenceLine, ResponsiveContainer, Sankey, Scatter, ScatterChart,
-  Tooltip, Treemap, XAxis, YAxis, ZAxis, Layer, Rectangle,
+  Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceArea, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart,
+  Tooltip, Treemap, XAxis, YAxis, ZAxis,
 } from "recharts";
 
 export const AXIS = { stroke: "var(--ink-3)", fontSize: 12 };
@@ -91,42 +91,6 @@ export function Matrix2x2({ points, xLabel, yLabel, xMid, yMid, quadrants, xFmt 
           </Scatter>
         </ScatterChart>
       </ResponsiveContainer>
-    </div>
-  );
-}
-
-// Sankey with coloured nodes and outside labels.
-export interface SNode { name: string; color?: string }
-export function SankeyChart({ nodes, links, height = 380, fmt = (v: number) => v.toLocaleString("en-IN") }: {
-  nodes: SNode[]; links: { source: number; target: number; value: number }[]; height?: number; fmt?: (v: number) => string;
-}) {
-  const NodeShape = (props: { x: number; y: number; width: number; height: number; index: number; payload: SNode & { value: number; depth: number } }) => {
-    const { x, y, width, height: h, payload } = props;
-    const left = payload.depth === 0;
-    return (
-      <Layer>
-        <Rectangle x={x} y={y} width={width} height={h} fill={payload.color ?? "var(--ink-2)"} radius={2} />
-        <text x={left ? x - 8 : x + width + 8} y={y + h / 2} textAnchor={left ? "end" : "start"} dominantBaseline="middle" fontSize={12} fill="var(--ink)">
-          {payload.name}
-          <tspan fill="var(--ink-3)"> {fmt(payload.value)}</tspan>
-        </text>
-      </Layer>
-    );
-  };
-  // Source nodes are labelled on the left: size the margin to the longest "name value" so it is never clipped.
-  const targets = new Set(links.map((l) => l.target));
-  const srcLen = Math.max(0, ...nodes.map((n, i) => (targets.has(i) ? 0 : `${n.name} ${fmt(links.filter((l) => l.source === i).reduce((a, l) => a + l.value, 0))}`.length)));
-  const left = Math.max(40, Math.round(srcLen * 6.6) + 16);
-  return (
-    <div tabIndex={0} className="overflow-x-auto">
-    <div style={{ height }} className="min-w-[680px]">
-      <ResponsiveContainer>
-        <Sankey data={{ nodes, links }} nodePadding={18} nodeWidth={12} margin={{ left, right: 190, top: 8, bottom: 8 }}
-          link={{ stroke: "var(--s1)", strokeOpacity: 0.22 }} node={NodeShape as never} iterations={64}>
-          <Tooltip {...TIP} formatter={(v: number) => fmt(v)} />
-        </Sankey>
-      </ResponsiveContainer>
-    </div>
     </div>
   );
 }
