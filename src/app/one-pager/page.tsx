@@ -203,7 +203,7 @@ export default async function OnePager() {
               <p className="text-on-dark text-[9px] font-semibold">Explore the interactive model, roadmap and sources at cbam-india.vercel.app</p>
               <p className="mt-1">Method: Regulation (EU) 2023/956; Implementing Regulations (EU) 2025/2620, 2026/1740 and 2026/2819; Eurostat 2025 trade. Price: {PRICE_BASIS}. Mill intensities are estimates (grade D). Not investment advice.</p>
             </div>
-            <p className="shrink-0 text-right">Prepared by<br /><span className="text-on-dark font-semibold">Shreshtha</span></p>
+            <p className="shrink-0 text-right">Prepared by<br /><span className="text-on-dark font-semibold">Shreshtha</span><br /><span className="text-on-dark font-semibold">DogInfantry</span></p>
           </footer>
         </article>
       </div>

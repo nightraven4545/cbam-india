@@ -17,7 +17,9 @@ export function GET() {
     ["/esg", "ESG & carbon markets", "carbon-price ladder, disclosure frameworks, producer ESG scorecard, net-zero paths, greenwashing tests"],
     ["/methodology", "Methodology", "the CBAM formula, legal sources and confidence grades"],
     ["/sources", "Sources", "every source with its grade"],
-    ["/cbam-india-model.xlsx", "Excel model", "the same calculation with live formulas"],
+    ["/cbam-india-model.xlsx", "Excel model", "live formulas: ten producers, the bill on all Indian steel by product, and the Carbon Desk example"],
+    ["/data/india-cbam.csv", "Data (CSV)", "all Indian steel sold to the EU, by product and year: default value, benchmark, certificate price, cost per tonne, tonnes and bill"],
+    ["/CBAM-India-what-changed.pdf", "What changed (PDF)", "the October-to-January bridge, withdrawn claims and the rule tracker on two pages"],
   ];
   const body = [
     "# CBAM India",

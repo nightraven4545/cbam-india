@@ -21,7 +21,11 @@ export default function OG() {
           {rows.map((r) => (
             <div key={r.year} style={{ display: "flex", width: 72, height: Math.max(8, (r.total / max) * 120), background: "#e8590c", borderRadius: 4 }} />
           ))}
-          <div style={{ display: "flex", marginLeft: 24, fontSize: 24, color: "#b4c0cc" }}>Yearly bill on default values, 2026–34 · cbam-india.vercel.app</div>
+          <div style={{ display: "flex", flexDirection: "column", marginLeft: 24, fontSize: 24, color: "#b4c0cc" }}>
+            <div style={{ display: "flex" }}>Yearly bill, 2026–34</div>
+            <div style={{ display: "flex" }}>on EU default values</div>
+            <div style={{ display: "flex" }}>cbam-india.vercel.app</div>
+          </div>
         </div>
       </div>
     ),
