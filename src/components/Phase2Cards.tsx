@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { COMPETITORS, type Producer } from "@/lib/data";
+import { COMPETITORS, TRADED_INDIA_DDP, type Producer } from "@/lib/data";
 import { crossoverPrice, deliveredCost, tornado, type Scenario } from "@/lib/model";
 import { DEFAULT_RISK, exposureStats, priceFan, pricePaths } from "@/lib/risk";
+import { priceIn } from "@/lib/cbam";
 import { AXIS, Card, Slider, TIP, eur, m, pct } from "./ui";
 import { Flag } from "./visual/indicators";
 
@@ -36,14 +37,14 @@ export function RiskCard({ p, s }: { p: Producer; s: Scenario }) {
   const act = useMemo(() => exposureStats(p, s, "actual", paths), [p, s, paths]);
   const def = useMemo(() => exposureStats(p, s, "default", paths), [p, s, paths]);
   return (
-    <Card title="Carbon-price risk: Monte Carlo of 2026–34 exposure" sub={`${DEFAULT_RISK.n.toLocaleString()} mean-reverting price paths around your price scenario (κ ${DEFAULT_RISK.kappa}, fixed seed). Exposure to the exporter at ${pct(s.passThrough)} pass-through.`}>
+    <Card title="Carbon-price risk: Monte Carlo of 2026–34 exposure" sub={`${DEFAULT_RISK.n.toLocaleString()} mean-reverting price paths whose average follows your price path (κ ${DEFAULT_RISK.kappa}, fixed seed). Exposure to the exporter at ${pct(s.passThrough)} pass-through.`}>
       <div className="w-64 mb-3"><Slider label="Price volatility σ (per yr)" value={sigma} min={0} max={0.6} step={0.05} fmt={pct} onChange={setSigma} /></div>
       <div className="grid gap-3 sm:grid-cols-2 mb-4">
         {[{ k: "Verified data", v: act, c: "var(--s1)" }, { k: "EU defaults", v: def, c: "var(--s2)" }].map(({ k, v, c }) => (
           <div key={k} className="rounded-lg border border-line p-3 text-sm">
             <p className="font-medium flex items-center gap-2"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: c }} />{k}</p>
             <dl className="grid grid-cols-4 gap-2 mt-2">
-              {([["P5", v.p5], ["P50", v.p50], ["P95", v.p95], ["CVaR95", v.cvar95]] as const).map(([l, x]) => (
+              {([["P5", v.p5], ["Median", v.p50], ["P95", v.p95], ["CVaR95", v.cvar95]] as const).map(([l, x]) => (
                 <div key={l}><dt className="text-xs text-ink-3">{l}</dt><dd className="font-semibold">{m(x)}</dd></div>
               ))}
             </dl>
@@ -69,13 +70,14 @@ export function RiskCard({ p, s }: { p: Producer; s: Scenario }) {
 }
 
 export function CrossoverCard({ s }: { s: Scenario }) {
-  const prices = Array.from({ length: 11 }, (_, i) => 50 + i * 10);
+  const prices = Array.from({ length: 16 }, (_, i) => i * 10);
   const data = prices.map((pr) => Object.fromEntries([["price", pr], ...COMPETITORS.map((c) => [c.origin, Math.round(deliveredCost(c, pr, s.year, s.regime))])]));
   const india = COMPETITORS[0];
   const crosses = COMPETITORS.slice(2).map((c) => ({ c, x: crossoverPrice(india, c, s.year, s.regime) }));
-  const colors = ["var(--s1)", "var(--s2)", "#1baf7a", "#eda100", "#e87ba4", "#6250d6"];
+  const now = priceIn(s.year, s.basePrice, s.growth);
+  const colors = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c6)"];
   return (
-    <Card title={`Delivered cost into the EU, HR coil (${s.year}): when does India lose?`} sub="FOB + freight + carbon cost against the certificate price. Inputs are illustrative 2026 levels (grade D); the slopes come from the regulation.">
+    <Card title={`Delivered cost into the EU, HR coil (${s.year}): when does India lose?`} sub="Price at an EU port, plus trade duties, plus CBAM at each certificate price. Port prices are December 2026 trade reports (grade C); the slopes come from the regulation.">
       <div className="h-72">
         <ResponsiveContainer>
           <LineChart accessibilityLayer aria-label="Delivered cost by certificate price" data={data} margin={{ left: 0, right: 12 }}>
@@ -83,6 +85,7 @@ export function CrossoverCard({ s }: { s: Scenario }) {
             <XAxis dataKey="price" tick={AXIS} tickFormatter={(v) => `€${v}`} tickLine={false} />
             <YAxis tick={AXIS} tickFormatter={(v) => `€${v}`} tickLine={false} axisLine={false} domain={["auto", "auto"]} />
             <Tooltip {...TIP} labelFormatter={(v) => `Certificate price €${v}/t`} formatter={(v: number) => eur(v)} />
+            <ReferenceLine x={Math.round(now / 10) * 10} stroke="var(--ink-3)" strokeDasharray="3 3" label={{ value: `${s.year}: ${eur(now)}`, position: "insideTopLeft", fill: "var(--ink-2)", fontSize: 11 }} />
             {COMPETITORS.map((c, i) => (
               <Line key={c.origin} dataKey={c.origin} stroke={colors[i]} strokeWidth={2} dot={false} strokeDasharray={c.origin.includes("defaults") ? "5 4" : undefined} isAnimationActive={false} />
             ))}
@@ -106,7 +109,7 @@ export function CrossoverCard({ s }: { s: Scenario }) {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-ink-3 mt-2">Volume cap: from 1 Jul 2026, India&apos;s EU steel access is about 2.8 Mt in tariff-rate quotas (1.9 Mt country-specific); above quota a 50% tariff applies. CBAM is charged within quota.</p>
+      <p className="text-xs text-ink-3 mt-2">The EU mill&apos;s price already includes its carbon cost, so its line is flat; in practice it would rise with the carbon price. Reality check: Indian coil sold in Spain at €{TRADED_INDIA_DDP} a tonne, duty paid, in early December 2026 (Fastmarkets), close to the verified case. India&apos;s EU quota is 1.94 Mt a year, with a 50% duty above it; CBAM is owed inside the quota too.</p>
     </Card>
   );
 }

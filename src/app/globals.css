@@ -15,6 +15,8 @@
   --accent: #0e2238;
   --focus: #2a78d6;
   --s1i: #1d62b5; --s2i: #b4410a; --s3i: #146c46;
+  /* Categorical series, fixed order; checked for colour-blind separation on both surfaces. */
+  --c1: #2a78d6; --c2: #e8590c; --c3: #1baf7a; --c4: #eda100; --c5: #e87ba4; --c6: #6250d6;
   /* Navy masthead: nav bar, page-header band, footer. Text on navy uses the on-dark tokens. */
   --masthead: #0b1f36; --masthead-2: #10294a; --masthead-3: #16365e;
   --on-dark: #eef3f8; --on-dark-2: #b3c2d3; --on-dark-accent: #6cb2ff;
@@ -25,6 +27,7 @@
     --bg: #0d1520; --surface: #131e2b; --sunken: #0f1823; --ink: #e8edf2; --ink-2: #b4c0cc; --ink-3: #8595a6;
     --line: #253446; --s1: #3987e5; --s2: #d95926; --s3: #2a9d64; --neutral: #6c7b8b; --accent: #e8edf2; --focus: #3987e5;
     --s1i: #6fa8ee; --s2i: #f08b57; --s3i: #4fc08c;
+    --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500; --c5: #d55181; --c6: #9085e9;
     --masthead: #070f19; --masthead-2: #0c1828; --masthead-3: #13243a; --brand: #2a6fc9; --brand-hover: #3a80da;
   }
 }
@@ -32,6 +35,7 @@
   --bg: #0d1520; --surface: #131e2b; --sunken: #0f1823; --ink: #e8edf2; --ink-2: #b4c0cc; --ink-3: #8595a6;
   --line: #253446; --s1: #3987e5; --s2: #d95926; --s3: #2a9d64; --neutral: #6c7b8b; --accent: #e8edf2; --focus: #3987e5;
     --s1i: #6fa8ee; --s2i: #f08b57; --s3i: #4fc08c;
+    --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500; --c5: #d55181; --c6: #9085e9;
     --masthead: #070f19; --masthead-2: #0c1828; --masthead-3: #13243a; --brand: #2a6fc9; --brand-hover: #3a80da;
 }
 
@@ -138,6 +142,7 @@ foreignObject > * { vertical-align: top; }
 .paper {
   --bg: #e7ecf2; --surface: #ffffff; --sunken: #eef2f6; --ink: #0e2238; --ink-2: #3f5163; --ink-3: #5c6b7a; --line: #d3dbe3;
   --s1: #2a78d6; --s2: #e8590c; --s3: #1b8a5a; --neutral: #8a96a3; --s1i: #1d62b5; --s2i: #b4410a; --s3i: #146c46;
+  --c1: #2a78d6; --c2: #e8590c; --c3: #1baf7a; --c4: #eda100; --c5: #e87ba4; --c6: #6250d6;
   --masthead: #0b1f36; --masthead-2: #10294a; --on-dark: #eef3f8; --on-dark-2: #b3c2d3; --on-dark-accent: #6cb2ff;
   color: var(--ink);
 }

@@ -3,7 +3,7 @@ import { ArrowRight, Check, Contrast as CircleHalf, Minus, Gavel, Layers } from 
 import { Flag, Rag } from "@/components/visual/indicators";
 import { Company } from "@/components/visual/Logo";
 import type { EsgProfile, Mark, PricePoint, Rag as RagT } from "@/lib/esg";
-import { CASES, FRAMEWORKS, GW_TESTS, REQUIREMENTS, STACK, TAXONOMY, borderGap, greenwashTests, requiredRate, historicRate, taxonomyStars } from "@/lib/esg";
+import { CASES, FRAMEWORKS, GW_TESTS, REQUIREMENTS, STACK, TAXONOMY, borderGap, greenwashTests, requiredRate, historicRate } from "@/lib/esg";
 
 const eur = (n: number, d = 0) => `€${n.toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d })}`;
 const pct = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n * 100).toFixed(1)}%`;
@@ -20,7 +20,7 @@ export function PriceLadder({ items }: { items: PricePoint[] }) {
       {items.map((i) => (
         <li key={i.id} className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[260px_1fr_150px] items-center gap-x-3 gap-y-1">
           <span className="inline-flex items-center gap-2 text-sm"><Flag code={i.flag} size={13} />{i.name}</span>
-          <span className="relative h-6 rounded bg-sunken" role="img" aria-label={`${i.name}: ${i.native}${i.kind === "Border" ? "" : `; CBAM still collects ${eur(borderGap(i), 2)} per chargeable tonne`}`}>
+          <span className="relative h-6 rounded bg-sunken" role="img" aria-label={`${i.name}: ${i.native}${i.kind === "Border" ? "" : `; ${eur(borderGap(i), 2)} below the CBAM price`}`}>
             {i.eur !== null && <span className="absolute inset-y-0 left-0 rounded" style={{ width: `${(i.eur / max) * 100}%`, background: i.flag === "EU" ? "var(--s1)" : "var(--s3)" }} />}
             {i.eur === null && <span className="absolute inset-y-0 left-2 flex items-center text-xs text-ink-3">no traded price</span>}
           </span>
@@ -89,18 +89,13 @@ export function FrameworksMatrix() {
 }
 
 // 4. Producer ESG scorecard.
-function Stars({ n }: { n: number | null }) {
-  if (n === null) return <span className="text-ink-3">Not disclosed</span>;
-  if (n === 0) return <span className="text-s2i font-medium">Not green (≥ {TAXONOMY.green})</span>;
-  return <span aria-label={`${n} stars`}>{"★".repeat(n)}<span className="text-ink-3">{"★".repeat(5 - n)}</span></span>;
-}
 export function EsgScorecard({ rows }: { rows: EsgProfile[] }) {
   const nd = <span className="text-ink-3">Not disclosed</span>;
   return (
     <Scroll min={900} label="Producer ESG scorecard">
       <table className="w-full text-sm">
         <thead className="text-left text-xs text-ink-3">
-          <tr>{["Producer", "Latest intensity (S1+2)", "Green Steel Taxonomy", "2030 target", "Cut needed / yr", "Trend / yr", "Net zero", "Renewables"].map((h) => <th key={h} className="py-2 pr-3 font-medium">{h}</th>)}</tr>
+          <tr>{["Producer", "Latest intensity (S1+2)", "Green Steel Taxonomy", "Target", "Cut needed / yr", "Trend / yr", "Net zero", "Renewables"].map((h) => <th key={h} className="py-2 pr-3 font-medium">{h}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((p) => {
@@ -109,7 +104,7 @@ export function EsgScorecard({ rows }: { rows: EsgProfile[] }) {
               <tr key={p.id} className="border-t border-line align-top">
                 <th scope="row" className="py-2.5 pr-3 font-medium text-left whitespace-nowrap"><Company id={p.id} name={p.name} size={20} /><span className="block text-[11px] text-ink-3 font-normal mt-1">Grade {p.grade}</span></th>
                 <td className="py-2.5 pr-3 tabular-nums">{p.intensity === null ? nd : <>{p.intensity.toFixed(2)} t/tcs<span className="block text-[11px] text-ink-3">{p.intensityYear}</span></>}</td>
-                <td className="py-2.5 pr-3"><Stars n={taxonomyStars(p.intensity)} /></td>
+                <td className="py-2.5 pr-3 max-w-[24ch]">{p.certified ? <span className="text-s3i font-medium">{p.certified}</span> : <span className="text-ink-2">No certificate found; average above {TAXONOMY.green} t</span>}</td>
                 <td className="py-2.5 pr-3">{p.target2030 === null ? <span className="text-ink-2 text-xs">{p.targetNote}</span> : <>{p.target2030.toFixed(2)} t<span className="block text-[11px] text-ink-3 max-w-[22ch]">{p.targetNote}</span></>}</td>
                 <td className="py-2.5 pr-3 tabular-nums">{req === null ? nd : <span className="font-medium">{pct(req)}</span>}</td>
                 <td className="py-2.5 pr-3 tabular-nums">{hist === null ? nd : <span className={hist > 0 ? "text-s2i font-medium" : ""}>{pct(hist)}</span>}</td>

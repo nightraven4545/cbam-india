@@ -1,10 +1,11 @@
 // Shared indicators: flags, deltas, RAG, Harvey balls, badges. Meaning is never carried by colour alone.
-import { IN, EU, CN, TR, KR, AE, GB, VN, TW, JP, US } from "country-flag-icons/react/3x2";
-import { ArrowDownRight, ArrowUpRight, Minus, Scale, ShieldCheck, FlaskConical, Calculator } from "lucide-react";
+import { IN, EU, CN, TR, KR, AE, GB, VN, TW, JP, US, ID, RU, UA, BR } from "country-flag-icons/react/3x2";
+import { ArrowDownRight, ArrowUpRight, Handshake, Minus, PencilLine, Scale, ShieldCheck, Stamp, FlaskConical, Calculator } from "lucide-react";
+import { STATUS, type Status } from "@/lib/timeline";
 
-const FLAGS = { IN, EU, CN, TR, KR, AE, GB, VN, TW, JP, US } as const;
+const FLAGS = { IN, EU, CN, TR, KR, AE, GB, VN, TW, JP, US, ID, RU, UA, BR } as const;
 export type FlagCode = keyof typeof FLAGS;
-const COUNTRY: Record<FlagCode, string> = { IN: "India", EU: "European Union", CN: "China", TR: "Türkiye", KR: "South Korea", AE: "UAE", GB: "United Kingdom", VN: "Vietnam", TW: "Taiwan", JP: "Japan", US: "United States" };
+const COUNTRY: Record<FlagCode, string> = { IN: "India", EU: "European Union", CN: "China", TR: "Türkiye", KR: "South Korea", AE: "UAE", GB: "United Kingdom", VN: "Vietnam", TW: "Taiwan", JP: "Japan", US: "United States", ID: "Indonesia", RU: "Russia", UA: "Ukraine", BR: "Brazil" };
 
 export function Flag({ code, size = 16 }: { code: FlagCode; size?: number }) {
   const F = FLAGS[code];
@@ -49,12 +50,13 @@ export function Harvey({ score, label }: { score: 0 | 1 | 2 | 3 | 4; label?: str
   );
 }
 
-export function LawBadge({ status }: { status: "law" | "proposal" }) {
-  return (
-    <span className={`inline-flex items-center gap-1 text-[11px] rounded-md border px-1.5 py-0.5 ${status === "law" ? "border-s1i text-s1i" : "border-s2i text-s2i"}`}>
-      <Scale aria-hidden size={11} />{status === "law" ? "Law" : "Proposal"}
-    </span>
-  );
+const STATUS_C: Record<Status, { c: string; I: typeof Scale }> = {
+  force: { c: "border-s1i text-s1i", I: Scale }, adopted: { c: "border-s3i text-s3i", I: Stamp },
+  agreed: { c: "border-ink-3 text-ink-2", I: Handshake }, proposed: { c: "border-s2i text-s2i", I: PencilLine },
+};
+export function LawBadge({ status }: { status: Status }) {
+  const { c, I } = STATUS_C[status];
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap text-[11px] rounded-md border px-1.5 py-0.5 ${c}`}><I aria-hidden size={11} />{STATUS[status]}</span>;
 }
 export function BasisBadge({ basis }: { basis: "modelled" | "estimate" | "verified" }) {
   const m = { modelled: { I: Calculator, t: "Modelled", c: "border-line text-ink-2" }, estimate: { I: FlaskConical, t: "Estimate", c: "border-line text-ink-3" }, verified: { I: ShieldCheck, t: "Verified data", c: "border-s1i text-s1i" } }[basis];

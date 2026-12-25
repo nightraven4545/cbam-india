@@ -39,7 +39,7 @@ export default function PathwayChart({ series, green }: { series: PathSeries[]; 
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2 mt-1" aria-label="Legend">
         {series.map((s) => <li key={s.id} className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-0.5 w-5" style={{ background: s.color }} />{s.name}</li>)}
         <li className="inline-flex items-center gap-1.5"><svg aria-hidden width="20" height="4"><line x1="0" y1="2" x2="20" y2="2" stroke="var(--ink-2)" strokeWidth="2" /></svg>reported</li>
-        <li className="inline-flex items-center gap-1.5"><svg aria-hidden width="20" height="4"><line x1="0" y1="2" x2="20" y2="2" stroke="var(--ink-2)" strokeWidth="2" strokeDasharray="5 3" /></svg>straight line to 2030 target and net zero</li>
+        <li className="inline-flex items-center gap-1.5"><svg aria-hidden width="20" height="4"><line x1="0" y1="2" x2="20" y2="2" stroke="var(--ink-2)" strokeWidth="2" strokeDasharray="5 3" /></svg>straight line to the target and net zero</li>
       </ul>
     </div>
   );

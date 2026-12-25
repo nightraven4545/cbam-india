@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import type { Producer } from "@/lib/data";
 import { optimiseAllocation, type Scenario } from "@/lib/model";
 import { DEFAULT_H2, h2Option } from "@/lib/options";
+import { priceIn } from "@/lib/cbam";
 import { AXIS, Card, Slider, TIP, eur, m, pct } from "./ui";
 
 export function OptimiserCard({ p, s }: { p: Producer; s: Scenario }) {
@@ -20,8 +21,8 @@ export function OptimiserCard({ p, s }: { p: Producer; s: Scenario }) {
   }));
   const uplift = r.valueOptimised - r.valueProrata;
   return (
-    <Card title={`Trade-allocation optimiser: which plants should serve Europe? (${s.year})`}
-      sub="Two markets. EU tonnes earn the EU price premium minus the exporter's share of CBAM, which differs by plant intensity and route. Rest-of-world tonnes earn the base price. Greedy ranking is exactly optimal here.">
+    <Card title={`Plant allocation: what routing EU orders by plant would be worth (${s.year})`}
+      sub="Two markets. EU tonnes earn the EU price premium minus the exporter's share of CBAM, which differs by plant intensity and route. Rest-of-world tonnes earn the base price. Conditional: the agreed CBAM amendment calls this harmful resource shuffling, and it could cost an exporter the right to use verified data.">
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
         <Slider label="EU volume cap (Mt/yr, within quota)" value={cap} min={0} max={3} step={0.05} fmt={(v) => v.toFixed(2)} onChange={setCap} />
         <Slider label="EU price premium over rest of world (€/t)" value={premium} min={0} max={250} step={5} fmt={(v) => eur(v)} onChange={setPremium} />
@@ -57,10 +58,10 @@ export function H2OptionCard({ s }: { s: Scenario }) {
   const [decline, setDecline] = useState(DEFAULT_H2.h2Decline);
   const [sigma, setSigma] = useState(DEFAULT_H2.sigma);
   const r = useMemo(() => h2Option(s, { ...DEFAULT_H2, greenPremium: premium, h2Decline: decline, sigma }), [s, premium, decline, sigma]);
-  const first = r.thresholds.find((t) => t.price !== null);
+  const last = r.breakEven[r.breakEven.length - 1], path = priceIn(last.year, s.basePrice, s.growth);
   return (
     <Card title="Real option: when to build a green H₂-DRI line?"
-      sub={`Binomial carbon-price lattice (σ ${pct(sigma)}), an American option to invest in any year 2026–34, and a dedicated EU line. Capex €${DEFAULT_H2.capex}/t; H₂ OPEX premium €${DEFAULT_H2.baseOpex}/t falling with the H₂ cost.`}>
+      sub={`Binomial carbon-price lattice (σ ${pct(sigma)}), the right to invest in any year to 2034, and a dedicated EU line. Capex €${DEFAULT_H2.capex}/t; H₂ OPEX premium €${DEFAULT_H2.baseOpex}/t falling with the H₂ cost.`}>
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
         <Slider label="Green premium (€/t steel)" value={premium} min={0} max={300} step={10} fmt={(v) => eur(v)} onChange={setPremium} />
         <Slider label="H₂ cost decline / yr" value={decline} min={0} max={0.15} step={0.01} fmt={pct} onChange={setDecline} />
@@ -69,13 +70,13 @@ export function H2OptionCard({ s }: { s: Scenario }) {
       <div className="grid gap-3 sm:grid-cols-3 text-sm">
         {[
           { k: "NPV if built in 2026", v: eur(r.npvNow) + "/t" },
-          { k: "Value of the option to wait", v: eur(r.optionValue) + "/t" },
-          { k: "Worth of flexibility", v: eur(r.waitValue) + "/t" },
+          { k: "Value of the right to build by 2034", v: eur(r.optionValue) + "/t" },
+          { k: `Break-even price to build in ${last.year}`, v: eur(last.price) + "/tCO₂" },
         ].map((x) => <div key={x.k} className="rounded-lg border border-line p-3"><p className="text-xs text-ink-3">{x.k}</p><p className="text-xl font-semibold">{x.v}</p></div>)}
       </div>
       <p className="text-sm mt-3">
-        {first ? <>Earliest optimal build: <strong>{first.year}</strong>, and only if the certificate price is at least <strong>{eur(first.price!)}/t</strong> that year. </> : <>On this lattice it is never optimal to build before 2035. </>}
-        Exercise thresholds: {r.thresholds.filter((t) => t.price !== null).map((t) => `${t.year} ≥ ${eur(t.price!)}`).join(" · ") || "none"}.
+        {last.price <= path ? <>On this price path building pays by <strong>{last.year}</strong>: it needs {eur(last.price)} and the path reaches {eur(path)}.</> : <>Building in {last.year} needs a certificate price of <strong>{eur(last.price)}</strong>; the price path reaches only {eur(path)}. A buyer premium closes the gap.</>}{" "}
+        Break-even by start year: {r.breakEven.filter((t) => t.year % 2 === 0).map((t) => `${t.year} ${eur(t.price)}`).join(" · ")}.
       </p>
       <p className="text-xs text-ink-3 mt-1">Per tonne of annual capacity. After exercise, prices follow the scenario growth deterministically (a standard simplification). Inputs follow IEA cost ranges (grade D).</p>
     </Card>

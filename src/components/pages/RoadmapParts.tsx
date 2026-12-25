@@ -2,13 +2,13 @@
 import { CalendarRange, Factory, Landmark, Scale, Telescope, Users, Zap, type LucideIcon } from "lucide-react";
 import { BasisBadge, LawBadge } from "@/components/visual/indicators";
 import type { Initiative } from "@/lib/storyline";
-import { CBAM_EVENTS } from "@/lib/timeline";
+import { CBAM_EVENTS, STATUS, type Status } from "@/lib/timeline";
 
 export const OWNER: Record<Initiative["owner"], { I: LucideIcon; tone: "s1" | "s2" | "s3" }> = {
   Company: { I: Factory, tone: "s1" }, Government: { I: Landmark, tone: "s2" }, "MSME clusters": { I: Users, tone: "s3" },
 };
 export const HORIZON: Record<Initiative["horizon"], { I: LucideIcon; hint: string }> = {
-  Now: { I: Zap, hint: "start this quarter" }, "2026–29": { I: CalendarRange, hint: "before the 2030 cliff" }, "2030+": { I: Telescope, hint: "staged options" },
+  Now: { I: Zap, hint: "start this quarter" }, "2026–29": { I: CalendarRange, hint: "before the 2030 step" }, "2030+": { I: Telescope, hint: "staged options" },
 };
 
 export function OwnerLegend() {
@@ -29,7 +29,7 @@ export function RoadmapGantt({ items, num }: { items: Initiative[]; num: Map<str
     <div tabIndex={0} role="region" aria-label="Roadmap timeline 2026 to 2034" className="relative overflow-x-auto">
       <div className="min-w-[860px] grid grid-cols-[260px_repeat(9,minmax(0,1fr))] text-sm">
         <div />
-        {YRS.map((y) => <div key={y} className={`text-center text-xs pb-2 font-medium ${y === 2030 ? "text-s2i" : "text-ink-3"}`}>{y}{y === 2030 && <span className="block text-[10px] font-normal">cash cliff</span>}</div>)}
+        {YRS.map((y) => <div key={y} className={`text-center text-xs pb-2 font-medium ${y === 2030 ? "text-s2i" : "text-ink-3"}`}>{y}{y === 2030 && <span className="block text-[10px] font-normal">allocation step</span>}</div>)}
 
         <div className="flex items-center gap-1.5 py-2 pr-3 border-t border-line font-semibold"><Scale aria-hidden size={15} className="text-ink-3" />EU regulation</div>
         {YRS.map((y) => {
@@ -37,8 +37,8 @@ export function RoadmapGantt({ items, num }: { items: Initiative[]; num: Map<str
           return (
             <div key={y} className={`border-t border-line py-1.5 px-0.5 flex flex-col items-center gap-1 ${y === 2030 ? "bg-sunken" : ""}`}>
               {ev.map((e) => (
-                <span key={e.t} title={`${e.when}: ${e.t} (${e.law ? "law" : "proposal"})`} className="block">
-                  <svg width="12" height="12" role="img" aria-label={`${e.when}: ${e.t}, ${e.law ? "law" : "proposal"}`}><path d="M6 0L12 6 6 12 0 6Z" fill={e.law ? "var(--ink)" : "var(--surface)"} stroke={e.law ? "var(--ink)" : "var(--s2)"} strokeWidth="1.5" /></svg>
+                <span key={e.t} title={`${e.when}: ${e.t} (${STATUS[e.status].toLowerCase()})`} className="block">
+                  <svg width="12" height="12" role="img" aria-label={`${e.when}: ${e.t}, ${STATUS[e.status].toLowerCase()}`}><path d="M6 0L12 6 6 12 0 6Z" fill={e.status === "force" ? "var(--ink)" : "var(--surface)"} stroke={e.status === "force" ? "var(--ink)" : "var(--s2)"} strokeWidth="1.5" /></svg>
                 </span>
               ))}
             </div>
@@ -73,7 +73,7 @@ export function RoadmapGantt({ items, num }: { items: Initiative[]; num: Map<str
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2 mt-3">
         <span className="inline-flex items-center gap-1.5"><svg aria-hidden width="11" height="11"><path d="M5.5 0L11 5.5 5.5 11 0 5.5Z" fill="var(--ink)" /></svg>Regulation in force</span>
-        <span className="inline-flex items-center gap-1.5"><svg aria-hidden width="11" height="11"><path d="M5.5 0L11 5.5 5.5 11 0 5.5Z" fill="var(--surface)" stroke="var(--s2)" strokeWidth="1.5" /></svg>Proposal</span>
+        <span className="inline-flex items-center gap-1.5"><svg aria-hidden width="11" height="11"><path d="M5.5 0L11 5.5 5.5 11 0 5.5Z" fill="var(--surface)" stroke="var(--s2)" strokeWidth="1.5" /></svg>Agreed or proposed, not law</span>
         <span className="inline-flex items-center gap-1.5"><svg aria-hidden width="11" height="11"><path d="M5.5 0.5L10.5 5.5 5.5 10.5 0.5 5.5Z" fill="var(--surface)" stroke="var(--ink)" strokeWidth="1.5" /></svg>Initiative milestone (hover for detail)</span>
         <OwnerLegend />
       </div>
@@ -82,14 +82,15 @@ export function RoadmapGantt({ items, num }: { items: Initiative[]; num: Map<str
 }
 
 // Swimlane card for one initiative.
-export function InitiativeCard({ x, n, modelled, value }: { x: Initiative; n: number; modelled: boolean; value: string }) {
+export function InitiativeCard({ x, n }: { x: Initiative; n: number }) {
   return (
     <div className="rounded-md border border-line bg-surface p-2.5">
       <p className="font-medium leading-snug"><span className="text-ink-3 tabular-nums">{n}.</span> {x.name}</p>
       <p className="text-xs text-ink-2 mt-1"><span className="font-medium">First 90 days:</span> {x.first90}</p>
       <div className="flex flex-wrap items-center gap-1.5 mt-2 text-xs">
-        <span className="font-cond text-base font-semibold tabular-nums">{value}</span>
-        <BasisBadge basis={modelled ? "modelled" : "estimate"} />
+        {x.perT !== undefined && <span className="font-cond text-base font-semibold tabular-nums">€{Math.round(x.perT)}/t</span>}
+        <span className="text-ink-2">value {x.impact} of 5</span>
+        <BasisBadge basis={x.perT !== undefined ? "modelled" : "estimate"} />
         {x.milestone && <span className="text-ink-3">· {x.milestone.year}: {x.milestone.label}</span>}
       </div>
     </div>
@@ -97,7 +98,7 @@ export function InitiativeCard({ x, n, modelled, value }: { x: Initiative; n: nu
 }
 
 // KPI cards: icon, why it matters, then baseline → 2027 → 2030 as a three-step track.
-export interface KpiDef { I: LucideIcon; kpi: string; why: string; steps: [string, string, string]; law?: "law" | "proposal" }
+export interface KpiDef { I: LucideIcon; kpi: string; why: string; steps: [string, string, string]; law?: Status }
 export function KpiCards({ items }: { items: KpiDef[] }) {
   return (
     <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import CliffChart from "@/components/pages/CliffChart";
 import MiniWaterfall from "@/components/pages/MiniWaterfall";
-import { ExposureMatrix, Flows, Footprint, GapChart } from "@/components/pages/IndustryCharts";
+import { Footprint, GapChart } from "@/components/pages/IndustryCharts";
+import { QuotaChart } from "@/components/pages/IndiaCharts";
 import { Prioritisation } from "@/components/pages/RoadmapCharts";
+import { RiskMatrix } from "@/components/consulting/exhibits";
 import FormulaFlow from "@/components/consulting/FormulaFlow";
-import { EU_STEEL_BY_CN, EU_STEEL_TOTAL_KT, PRODUCERS, benchmarkFor } from "@/lib/data";
-import { DEFAULT_SCENARIO as S, producerCost } from "@/lib/model";
-import { cbamFactor } from "@/lib/cbam";
-import { annualBill } from "@/lib/roadmap";
+import { PRODUCERS, benchmarkFor } from "@/lib/data";
+import { DEFAULT_SCENARIO as S } from "@/lib/model";
+import { PRICE_BASIS, cbamFactor } from "@/lib/cbam";
+import { billByYear, quotaRows } from "@/lib/india";
 import { facts, initiatives } from "@/lib/storyline";
 import Presenter from "@/components/Presenter";
 
@@ -31,84 +33,81 @@ function Slide({ n, section, title, source, children }: { n: number; section: (t
 
 export default function Deck() {
   const f = facts();
-  const { eur, m, bn } = f.fmt;
-  const full = { ...S, passThrough: 1 };
+  const { eur, m, bn, bn0, pct } = f.fmt;
   const steel = PRODUCERS.filter((p) => p.sector === "steel");
-  const names = steel.map((p) => p.name);
-  const others = EU_STEEL_TOTAL_KT - steel.reduce((a, p) => a + p.euVolume.value * 1000, 0);
-  const left = [...steel.map((p) => ({ name: p.name, kt: p.euVolume.value * 1000 })), { name: "Other Indian mills", kt: others }];
-  const nodes = [...left.map((l) => ({ name: l.name, color: "var(--ink-2)" })), { name: "EU border (CBAM)", color: "var(--s2)" }, ...EU_STEEL_BY_CN.map((c) => ({ name: c.cn, color: "var(--s1)" }))];
-  const links = [...left.map((l, i) => ({ source: i, target: left.length, value: l.kt })), ...EU_STEEL_BY_CN.map((c, i) => ({ source: left.length, target: left.length + 1 + i, value: c.kt }))];
-  const points = steel.map((p) => { const x = producerCost(p, full, "actual", { year: 2030 }).net; return { name: p.name, x, y: p.ebitdaEUR.value, z: p.euVolume.value, tone: (x > 150 ? "s2" : "s1") as "s1" | "s2" }; });
+  const points = f.sums.map(({ p, t }) => ({ id: p.id, name: p.name, x2026: t[0].actual, x2030: t[4].actual, y: p.ebitdaEUR.value, z: p.euVolume.value }));
+  const slope = S.passThrough / 0.75;
+  const safe = points.filter((q) => q.y >= q.x2030 * slope).map((q) => q.name);
   const gap = steel.map((p) => { const b = benchmarkFor(p), e = p.actualDirect.value, f26 = cbamFactor(2026) * b, f30 = cbamFactor(2030) * b; return { name: p.name, covered2026: +Math.min(e, f26).toFixed(2), gap2026: +Math.max(0, e - f26).toFixed(2), covered2030: +Math.min(e, f30).toFixed(2), gap2030: +Math.max(0, e - f30).toFixed(2) }; });
   const foot = PRODUCERS.filter((p) => p.sector !== "steel").map((p) => ({ name: p.name, charged: p.sector === "cement" ? p.actualDirect.value + p.indirect.value : p.actualDirect.value, uncharged: p.sector === "cement" ? 0 : p.indirect.value }));
-  const ins = initiatives();
   const TONE = { Company: "s1", Government: "s2", "MSME clusters": "s3" } as const;
-  const pts = ins.map((x, i) => ({ name: `${i + 1}. ${x.name}`, label: String(i + 1), x: x.ease, y: Math.log10(Math.max(10, x.impact)), z: 1, tone: TONE[x.owner] }));
-  const share = Math.round((-f.vas.steps[1].value / f.vas.doNothing) * 100);
+  const pts = initiatives().map((x, i) => ({ name: `${i + 1}. ${x.name}`, label: String(i + 1), x: x.ease, y: x.impact, z: 1, tone: TONE[x.owner] }));
+  const quota = quotaRows(), over = quota.filter((r) => r.kt[2] > r.quota[0] + r.quota[1]).length;
+  const bill = billByYear();
 
   return (
     <div>
       <p className="text-sm text-ink-3 mb-6 print:hidden">Ten slides generated from the live model. Print or save as PDF (Ctrl/Cmd + P, landscape) for one slide per page.</p>
 
       <Presenter>
-      <Slide n={1} section="Situation" title={`CBAM will cost India's five largest steel exporters ${bn(f.vas.doNothing)} by 2034 if they do nothing; ${share}% of it is a tax on missing data`}>
+      <Slide n={1} section="Situation" title={`CBAM could cost about ${bn0(f.india.base)} on Indian steel by 2034 if every tonne stays on default values; verified data removes ${pct(f.verifyShare)} of the cost per tonne`}>
         <div className="grid gap-6 sm:grid-cols-3">
-          {[[eur(f.defaultPerT) + "/t", "2026 CBAM on Indian hot-rolled coil on EU default values", "text-s2i"], [eur(f.verifiedPerT) + "/t", "The same tonne, verified, from India's most efficient BF-BOF", "text-s1i"], [m(f.verification) + "/yr", "What verified data is worth to EU buyers of the five largest exporters", "text-s3i"]].map(([v, k, c]) => (
+          {[[eur(f.defaultPerT) + "/t", "2026 CBAM on Indian hot-rolled coil on default values", "text-s2i"], [eur(f.verifiedPerT) + "/t", "The same tonne with verified data, average of the five largest mills", "text-s1i"], [`${bn0(f.india.low)}–${bn0(f.india.high).slice(1)}`, "Range of the 2026–34 total across seven tests", "text-s3i"]].map(([v, k, c]) => (
             <div key={k} className="border-t-2 border-ink pt-3"><p className={`font-cond text-4xl font-semibold ${c}`}>{v}</p><p className="text-sm text-ink-2 mt-2">{k}</p></div>
           ))}
         </div>
         <div className="grid gap-px mt-8 rounded-lg border border-line bg-line overflow-hidden sm:grid-cols-3 text-sm">
-          {[["Situation", "EU importers have paid CBAM since 1 Jan 2026 at the EU carbon price (€82.32/t, Q3)."], ["Complication", "Free allocation goes to zero by 2034; unverified goods pay India's default plus up to 30%."], ["Question", "How should producers and the state respond, and in what order?"]].map(([k, v]) => <div key={k} className="bg-surface p-3"><p className="font-semibold">{k}</p><p className="text-ink-2">{v}</p></div>)}
+          {[["Situation", "EU importers have owed CBAM since 1 January 2026. They start buying certificates on 1 February 2027."], ["Complication", "Unverified steel is charged on India's default value plus up to 30%, and the EU quota caps volume at 1.94 Mt."], ["Question", "How should producers and the state respond, and in what order?"]].map(([k, v]) => <div key={k} className="bg-surface p-3"><p className="font-semibold">{k}</p><p className="text-ink-2">{v}</p></div>)}
         </div>
       </Slide>
 
-      <Slide n={2} section="Situation" title="The 2.5% phase-out in 2026 applies to the benchmark, not to emissions, so the gap above the benchmark is charged in full from day one" source="Regulation (EU) 2023/956; Implementing Regs. 2025/2620, 2025/2621 (2026/1740).">
+      <Slide n={2} section="Situation" title="The 2.5% cut in 2026 applies to the benchmark, not to emissions, so everything above the benchmark is charged in full from day one" source="Regulation (EU) 2023/956; Implementing Regs. (EU) 2025/2620 and 2026/1740.">
         <FormulaFlow />
         <p className="text-sm text-ink-2 mt-6">CBAM factor F<sub>t</sub>: 97.5% (2026) → 95% → 90% → 77.5% → <strong className="text-ink">51.5% (2030)</strong> → 39% → 26.5% → 14% → 0% (2034). Steel and aluminium count direct emissions only; cement also counts electricity.</p>
       </Slide>
 
-      <Slide n={3} section="Diagnosis" title="The bill steepens from 2030, when free allocation drops from 77.5% to 51.5%" source="Model; volumes and intensities grade D.">
-        <CliffChart verified={annualBill("actual")} defaults={annualBill("default")} names={names} />
+      <Slide n={3} section="Diagnosis" title={`The bill climbs from ${bn(bill[0].total)} in 2026 to ${bn(bill[8].total)} in 2034 on default values`} source={`Eurostat 2025 trade held flat, inside the EU quota. ${PRICE_BASIS}.`}>
+        <CliffChart bill={bill} flat={f.flat} />
       </Slide>
 
-      <Slide n={4} section="Diagnosis" title="Five producers ship about 90% of India's CBAM steel to the EU, mostly coated and hot-rolled flat products" source="Eurostat Comext 2025 (product split); ARE and estimates (producer split).">
-        <Flows nodes={nodes} links={links} />
+      <Slide n={4} section="Diagnosis" title={`${over} of India's ${quota.length} product quotas are smaller than its 2025 shipments`} source="Implementing Reg. (EU) 2026/2819; Eurostat Comext 2025. Percentages: CBAM on default values in 2027 as a share of the product's price.">
+        <QuotaChart rows={quota} />
       </Slide>
 
-      <Slide n={5} section="Diagnosis" title="Route matters as much as intensity: DRI-heavy and thin-margin producers are the most exposed by 2030" source="Model at €82.32 growing 3%/yr; EBITDA FY26 results and estimates.">
-        <ExposureMatrix points={points} xMid={150} yMid={100} />
+      <Slide n={5} section="Diagnosis" title={safe.length === 1 ? `Only ${safe[0]} keeps more than a quarter of its margin in 2030, even with verified data` : `Only ${safe.join(" and ")} keep more than a quarter of their margin in 2030, even with verified data`} source={`${PRICE_BASIS}; half of the cost borne by exporters; FY26 company margins; intensities grade D.`}>
+        <RiskMatrix points={points} slope={slope} />
       </Slide>
 
-      <Slide n={6} section="Diagnosis" title="By 2030 every producer pays on more than half of its emissions, and aluminium's electricity is the tail risk" source="Implementing Reg. 2025/2620 benchmarks; intensities grade D.">
+      <Slide n={6} section="Diagnosis" title="By 2030 every producer pays on more than half of its emissions, and aluminium's electricity is the tail risk" source="Implementing Reg. (EU) 2025/2620 benchmarks; intensities grade D.">
         <GapChart data={gap} />
         <div className="mt-4"><Footprint data={foot} /></div>
       </Slide>
 
-      <Slide n={7} section="Solutions" title={`Five moves cut the 2026–34 bill from ${bn(f.vas.doNothing)} to ${bn(f.vas.residual)}; verification does ${share}% of the work`} source="Model; moves applied in sequence.">
+      <Slide n={7} section="Solutions" title={`On one tonne, verified data and plant work cut the average cost from ${eur(f.vas.onDefaults)} to ${eur(f.vas.residual)}`} source="Model, 2026–34 average, five largest mills; moves applied in order, before project costs.">
         <MiniWaterfall steps={f.vas.steps} height={380} />
       </Slide>
 
-      <Slide n={8} section="Solutions" title={f.h2first ? `Hydrogen DRI is an option, not a project: worth ${eur(f.h2.optionValue)}/t, exercise from ${f.h2first.year} only above ${eur(f.h2first.price!)}/t` : "Hydrogen DRI is an option, not a project"} source="Binomial real-option model; IEA cost ranges (grade D).">
+      <Slide n={8} section="Solutions" title={`Hydrogen steel is an option, not a project: in ${f.h2last.year} it breaks even at ${eur(f.h2last.price)} a tonne of CO₂, against ${eur(f.path2034)} on our path`} source="Real-option model with 30% price volatility; IEA cost ranges (grade D).">
         <div className="grid gap-6 sm:grid-cols-3">
-          {[[eur(f.h2.npvNow) + "/t", "NPV if built in 2026 on a dedicated EU line"], [eur(f.h2.optionValue) + "/t", "Value of keeping the option to build any year to 2034"], [f.h2first ? `${f.h2first.year}` : "never", "Earliest year it is optimal to build at current inputs"]].map(([v, k]) => (
+          {[[eur(f.h2.npvNow) + "/t", "Value if built in 2026 on a dedicated EU line"], [eur(f.h2.optionValue) + "/t", "Value of keeping the right to build any year to 2034"], [eur(f.h2last.price), `Certificate price needed to break even in ${f.h2last.year}`]].map(([v, k]) => (
             <div key={k} className="border-t-2 border-ink pt-3"><p className="font-cond text-4xl font-semibold">{v}</p><p className="text-sm text-ink-2 mt-2">{k}</p></div>
           ))}
         </div>
-        <p className="text-ink-2 mt-6 max-w-[70ch]">Stay H₂-ready (gas-DRI shafts, site and power); let the certificate price and a buyer premium trigger the switch. Routing EU orders to the cleanest plant is worth {m(f.optUplift)}/yr for JSW in 2030 at no capex.</p>
+        <p className="text-ink-2 mt-6 max-w-[70ch]">Keep sites, power and gas-DRI designs ready for hydrogen. Let the certificate price and a buyer premium decide when to switch.</p>
       </Slide>
 
-      <Slide n={9} section="Roadmap" title="Quick wins are verification, contracts, routing and verifier capacity; hydrogen and the FTA are staged bets" source="Model values for initiatives 1, 3, 4, 5, 7; others estimated.">
+      <Slide n={9} section="Roadmap" title="Start now with verification, contract terms, verifier capacity and supplier data for MSMEs" source="Value and ease are analyst scores from 1 to 5 (grade D).">
         <Prioritisation points={pts} />
       </Slide>
 
-      <Slide n={10} section="Roadmap" title={`Government's lever: an explicit, Article 9-creditable carbon price keeps ${bn(f.polExplicit)} in India; CCTS as designed keeps ${m(f.polCcts)}`}>
+      <Slide n={10} section="Roadmap" title="Verify first, cut second, hedge third">
         <ol className="list-decimal pl-5 space-y-2 text-ink-2">
-          <li><strong className="text-ink">Now:</strong> verify every EU-bound tonne; index CBAM cost-sharing in EU contracts; route EU orders to the cleanest plants.</li>
-          <li><strong className="text-ink">2026–29:</strong> run the efficiency, scrap and biochar stack before the 2030 cliff; share verified data with MSME buyers.</li>
-          <li><strong className="text-ink">2030+:</strong> exercise the H₂-DRI option when the price and premium triggers are met.</li>
-          <li><strong className="text-ink">Government:</strong> an explicit carbon price on exported embedded carbon; national verifier capacity; CCTS recognition and a phased downstream scope in the India–EU FTA.</li>
-          <li><strong className="text-ink">MSMEs:</strong> €{f.dsIn.toFixed(1)}bn of goods are already in scope; cluster MRV desks in Ludhiana, Rajkot and Moradabad.</li>
+          <li><strong className="text-ink">Verify:</strong> book an accredited verifier now; the first declarations are due on 30 September 2027.</li>
+          <li><strong className="text-ink">Cut:</strong> run efficiency, scrap and biochar at the plants that supply Europe before free allocation drops in 2030.</li>
+          <li><strong className="text-ink">Hedge:</strong> index the CBAM share in EU contracts and name the import year.</li>
+          <li><strong className="text-ink">Use the quota:</strong> fill the products where CBAM takes the least of the price.</li>
+          <li><strong className="text-ink">Government:</strong> finish CCTS steel targets, drop the export-levy idea, and use the trade agreement to improve India&apos;s default value. CCTS credit is worth at most {m(f.ccts[1])} over 2027–34.</li>
+          <li><strong className="text-ink">MSMEs:</strong> €{f.dsIn.toFixed(1)}bn of goods are already in scope; start with Ludhiana, Rajkot and Moradabad.</li>
         </ol>
       </Slide>
       </Presenter>

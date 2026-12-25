@@ -1,94 +1,58 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Clock, Euro, Flame, Landmark, Layers, Lock, Package, ShieldCheck, TriangleAlert, Users, Weight, type LucideIcon } from "lucide-react";
+import { Ban, Clock, Euro, Flame, Landmark, Layers, Lock, Package, ShieldCheck, TriangleAlert, Users, Weight, type LucideIcon } from "lucide-react";
 import { DEFAULT_SCENARIO } from "@/lib/model";
-import { PRODUCTS, type Sector } from "@/lib/data";
-import { article9, clusterExposure, downstreamCostPerUnit, downstreamRows, type Mechanism } from "@/lib/policy";
+import { PRODUCTS } from "@/lib/data";
+import { CCTS_DRAFT, carbonPriceDesign, clusterExposure, downstreamCostPerUnit, downstreamRows, type Design } from "@/lib/policy";
 import { cbamFactor, defaultMarkup, priceIn } from "@/lib/cbam";
-import { AXIS, Slider, TIP, eur, m, pct } from "./ui";
-import { SankeyChart, TreemapChart } from "./consulting/charts";
+import { Slider, eur, m, pct } from "./ui";
+import { TreemapChart } from "./consulting/charts";
 import { Exhibit } from "./consulting/Exhibit";
 import { Takeaway } from "./consulting/ApproachParts";
-import { Flag, LawBadge } from "./visual/indicators";
+import { LawBadge } from "./visual/indicators";
 
 const S = DEFAULT_SCENARIO;
 const eurM = (n: number) => `€${Math.round(n).toLocaleString("en-IN")}m`;
 
-function Tile({ I, label, value, tone, children }: { I: LucideIcon | React.FC; label: string; value: string; tone: string; children?: React.ReactNode }) {
-  return (
-    <div className="rounded-lg border border-line p-3 flex gap-3 items-start">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sunken" style={{ color: `var(--${tone}i)` }}><I aria-hidden size={18} /></span>
-      <div><p className="text-xs text-ink-3">{label}</p><p className="font-cond text-2xl font-semibold tabular-nums" style={{ color: `var(--${tone}i)` }}>{value}</p>{children}</div>
-    </div>
-  );
-}
-const EuFlag = () => <Flag code="EU" size={14} />;
+const DESIGNS: { id: Design; I: LucideIcon; name: string; who: string; eu: string; statusText: string }[] = [
+  { id: "exportLevy", I: Ban, name: "Levy on exports only", who: "Exporters pay on every tonne sent to the EU", eu: "Not eligible: a price paid only on exported goods earns no credit (recital 13)", statusText: "Ruled out by EU law" },
+  { id: "ccts", I: Layers, name: "CCTS, India's carbon market", who: "Plants above their target buy credits from plants below it", eu: "Listed by the EU. Only credits a plant buys count, and only for direct emissions", statusText: "Steel targets still a draft" },
+  { id: "allOutput", I: Landmark, name: "Price on all steel output", who: "Every covered steel plant pays on every tonne, sold at home or abroad", eu: "Eligible in principle, once it exists and applies to everyone", statusText: "No such plan in India" },
+];
 
-export function Article9() {
-  const [sector, setSector] = useState<Sector>("steel");
+// The three ways India could price steel's carbon: what industry would pay at home against what the EU would take off the bill.
+export function CarbonPrice() {
   const [price, setPrice] = useState(20);
-  const [mechanism, setMech] = useState<Mechanism>("explicit");
-  const [targetCut, setCut] = useState(0.05);
-  const [qualifying, setQ] = useState(0.6);
-  const rows = useMemo(() => article9(S, sector, { price, mechanism, targetCut, qualifying }), [sector, price, mechanism, targetCut, qualifying]);
-  const toEU = rows.reduce((a, r) => a + r.toEU, 0), kept = rows.reduce((a, r) => a + r.retained, 0);
-  const share = kept / (kept + toEU || 1);
-  const data = rows.map((r) => ({ year: r.year, "Retained in India": Math.round(r.retained / 1e6), "Paid to EU budget": Math.round(r.toEU / 1e6) }));
-  const title = mechanism === "explicit"
-    ? `At ${eur(price)}/t on every embedded tonne, India keeps ${m(kept)} (${Math.round(share * 100)}%) of the 2026–34 ${sector} CBAM bill at home`
-    : `Under CCTS as designed, only the slice above target pays, so India keeps just ${m(kept)} (${Math.round(share * 100)}%) of the 2026–34 ${sector} bill`;
+  const rows = useMemo(() => DESIGNS.map((d) => { const y = carbonPriceDesign(d.id, price); return { ...d, ...y[1], total: y.reduce((a, r) => a + r.credited, 0) }; }), [price]);
+  const big = (n: number) => (n >= 1e9 ? `€${(n / 1e9).toFixed(1)}bn` : m(n));
+  const all = rows[2], ccts = rows[1];
   return (
-    <Exhibit n={1} title={title}
-      subtitle="Article 9 simulator: the EU importer can deduct a carbon price effectively paid in India. Modelled producers are scaled to India's whole EU export volume (Eurostat 2025), with verified intensities on the base price path."
-      source="Regulation (EU) 2023/956 Art. 9; model at €82.32 growing 3%/yr. The EU has not yet recognised any third-country carbon price under Article 9 (Oct 2026)."
-      table={{ columns: ["Year", "Retained in India € m", "Paid to EU € m"], rows: data.map((d) => [d.year, d["Retained in India"], d["Paid to EU budget"]]) }}
-      controls={
-        <div className="grid gap-4 md:grid-cols-2 text-sm">
-          <div className="space-y-3">
-            <label className="block"><span className="text-ink-2">Sector</span>
-              <select className="mt-1 w-full rounded-md border border-line bg-bg px-2 py-1.5" value={sector} onChange={(e) => setSector(e.target.value as Sector)}>
-                <option value="steel">Steel</option><option value="aluminium">Aluminium</option>
-              </select>
-            </label>
-            <fieldset><legend className="text-ink-2 mb-1">Design of the Indian carbon price</legend>
-              <label className="flex items-start gap-2"><input type="radio" className="mt-1" name="mech" checked={mechanism === "explicit"} onChange={() => setMech("explicit")} /><Landmark aria-hidden size={15} className="mt-0.5 text-s1i shrink-0" />Explicit price on every embedded tonne (export levy or carbon tax)</label>
-              <label className="flex items-start gap-2 mt-1"><input type="radio" className="mt-1" name="mech" checked={mechanism === "ccts"} onChange={() => setMech("ccts")} /><Layers aria-hidden size={15} className="mt-0.5 text-ink-2 shrink-0" />CCTS as designed: only tonnes above the intensity target pay</label>
-            </fieldset>
-          </div>
-          <div className="space-y-3">
-            <Slider label={mechanism === "ccts" ? "CCC price (€/tCO₂)" : "Carbon price (€/tCO₂)"} value={price} min={0} max={80} step={1} fmt={(v) => eur(v)} onChange={setPrice} />
-            {mechanism === "ccts" && <Slider label="CCTS target below current intensity" value={targetCut} min={0} max={0.2} step={0.01} fmt={pct} onChange={setCut} />}
-            <Slider label="Exports with EU-accepted evidence" value={qualifying} min={0} max={1} step={0.05} fmt={pct} onChange={setQ} />
-          </div>
-        </div>
-      }>
-      <div className="grid gap-3 sm:grid-cols-2 mb-4">
-        <Tile I={Landmark} label="Retained in India, 2026–34" value={m(kept)} tone="s1" />
-        <Tile I={EuFlag} label="Still paid to the EU budget, 2026–34" value={m(toEU)} tone="s2" />
-      </div>
-      <p className="text-sm font-medium mb-1">Where the 2026–34 CBAM bill goes, € million</p>
-      <SankeyChart height={200} fmt={(v) => `€${Math.round(v).toLocaleString("en-IN")}m`}
-        nodes={[{ name: `CBAM bill on Indian ${sector}`, color: "var(--ink-2)" }, { name: "Paid to EU budget", color: "var(--s2)" }, { name: "Paid in India (Art. 9)", color: "var(--s1)" }]}
-        links={[{ source: 0, target: 1, value: Math.max(1, toEU / 1e6) }, { source: 0, target: 2, value: Math.max(1, kept / 1e6) }]} />
-      <p className="text-sm font-medium mt-4 mb-1">By year, € million</p>
-      <div className="h-60">
-        <ResponsiveContainer>
-          <BarChart accessibilityLayer aria-label="CBAM bill split by year" data={data} margin={{ left: 0, right: 12 }}>
-            <CartesianGrid vertical={false} stroke="var(--line)" />
-            <XAxis dataKey="year" tick={AXIS} tickLine={false} />
-            <YAxis tick={AXIS} tickFormatter={(v) => `€${v}m`} tickLine={false} axisLine={false} />
-            <Tooltip {...TIP} formatter={(v: number) => `€${v}m`} />
-            <Bar dataKey="Retained in India" stackId="a" fill="var(--s1)" isAnimationActive={false} />
-            <Bar dataKey="Paid to EU budget" stackId="a" fill="var(--s2)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-      <ul className="flex flex-wrap gap-4 text-xs text-ink-2 mt-1" aria-label="Legend">
-        <li className="inline-flex items-center gap-1.5"><Flag code="IN" size={11} /><span aria-hidden className="inline-block h-2.5 w-3.5 rounded-sm bg-s1" />Retained in India</li>
-        <li className="inline-flex items-center gap-1.5"><Flag code="EU" size={11} /><span aria-hidden className="inline-block h-2.5 w-3.5 rounded-sm bg-s2" />Paid to the EU budget</li>
+    <Exhibit n={1} title={price === 0 ? "With no carbon price in India there is nothing to credit" : `At ${eur(price)} a tonne an export levy earns no EU credit, CCTS earns about ${m(ccts.credited)} a year, and a price on all steel costs ${big(all.paid)} to earn ${m(all.credited)}`}
+      subtitle="Three designs at the same carbon price, in 2027: what Indian industry would pay at home, and what the EU would take off the CBAM bill"
+      source={<>Implementing Reg. (EU) 2026/2498, Arts. 7 and 9 and recital 13; draft CCTS steel notification G.S.R. 517(E), 26 June 2026 ({CCTS_DRAFT.units} units, {CCTS_DRAFT.mtCO2} MtCO₂e, average cut {(CCTS_DRAFT.cut * 100).toFixed(1)}%). EU credit is an upper bound: it covers the steel India can ship inside the quota at the five mills&apos; average verified intensity. All designs are zero in 2026. We cap the credit at the CBAM cost; that cap is our choice, not a rule in the act.</>}
+      table={{ columns: ["Design", "Paid in India 2027 € m", "EU credit 2027 € m", "EU credit 2027–34 € m", "Status"], rows: rows.map((r) => [r.name, Math.round(r.paid / 1e6), Math.round(r.credited / 1e6), Math.round(r.total / 1e6), r.statusText]) }}
+      controls={<div className="max-w-sm text-sm"><Slider label="Indian carbon price (€/tCO₂)" value={price} min={0} max={60} step={1} fmt={(v) => eur(v)} onChange={setPrice} /><p className="text-xs text-ink-3 mt-1">Industry body CII expects Indian credits to open at US$5–10 (about €5–9). None has traded yet.</p></div>}>
+      <ul className="grid gap-3 md:grid-cols-3">
+        {rows.map((r) => (
+          <li key={r.id} className="rounded-lg border border-line p-4 flex flex-col gap-3">
+            <p className="flex items-center gap-2 font-semibold"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sunken text-ink-2"><r.I aria-hidden size={17} /></span>{r.name}</p>
+            <dl className="grid grid-cols-2 gap-3">
+              <div><dt className="text-xs text-ink-3">Paid in India, a year</dt><dd className="font-cond text-2xl font-semibold tabular-nums text-s2i">{big(r.paid)}</dd></div>
+              <div><dt className="text-xs text-ink-3">Credited by the EU</dt><dd className="font-cond text-2xl font-semibold tabular-nums text-s1i">{m(r.credited)}</dd></div>
+            </dl>
+            <div className="h-2.5 rounded-full overflow-hidden bg-s2" role="img" aria-label={`${r.paid ? Math.round((r.credited / r.paid) * 100) : 0}% of what is paid in India comes back as an EU credit`}>
+              <span className="block h-full bg-s1" style={{ width: `${r.paid ? (r.credited / r.paid) * 100 : 0}%` }} />
+            </div>
+            <dl className="text-sm space-y-1.5">
+              <div><dt className="text-xs text-ink-3">Who pays</dt><dd>{r.who}</dd></div>
+              <div><dt className="text-xs text-ink-3">EU view</dt><dd>{r.eu}</dd></div>
+            </dl>
+            <p className="mt-auto text-xs text-ink-2 border-t border-line pt-2">{r.statusText}</p>
+          </li>
+        ))}
       </ul>
+      <p className="text-xs text-ink-2 mt-3">Blue: the part the EU gives back. Orange: the part Indian industry carries. Under CCTS most of what plants pay goes to other Indian plants.</p>
     </Exhibit>
   );
 }
@@ -109,7 +73,7 @@ export function Radar() {
   );
   return (
     <>
-      <Exhibit n={3} title={`In ${year}, engineering goods already in CBAM cost ${m(tot("df", "inScope"))} a year on defaults (${m(tot("v", "inScope"))} verified)${adopted && year >= 2028 ? `; the agreed 2028 extension would add up to ${m(tot("df", "agreed"))}` : ""}`}
+      <Exhibit n={2} title={`In ${year}, engineering goods already in CBAM cost ${m(tot("df", "inScope"))} a year on defaults (${m(tot("v", "inScope"))} verified)${adopted && year >= 2028 ? `; the agreed 2028 extension would add up to ${m(tot("df", "agreed"))}` : ""}`}
         subtitle="Downstream radar: EU imports from India in 2025 by heading, with the yearly CBAM cost before pass-through. The agreed extension is not adopted, so its figures are an upper bound"
         source="Eurostat Comext DS-045409, 2025; official defaults and benchmarks per heading (Implementing Regs. (EU) 2026/1740 and 2025/2620). Verified intensities (steel 2.2, aluminium 1.8) and metal shares are grade D. The extension covers 417 tariff lines (Council doc. 16912/26), often only part of a heading, and has no default values yet, so whole headings are priced at hot-rolled steel's values."
         table={{ columns: ["HS", "Product", "EU imports € m", "Status", "Cluster", "CBAM/yr verified €", "CBAM/yr defaults €", "% of value"], rows: rows.map((r) => [r.hs, r.product, Math.round(r.eurM), r.status === "inScope" ? "In scope (law)" : "Agreed for 2028", r.cluster, Math.round(r.v), Math.round(r.df), `${(r.pctValue * 100).toFixed(1)}%`]) }}
@@ -139,8 +103,8 @@ export function Radar() {
         </div>
       </Exhibit>
 
-      <Takeaway>{`${clusters[0]?.cluster} and ${clusters[1]?.cluster} carry the most CBAM on defaults in ${year}: cluster help-desks and mill-to-MSME data sharing should start there.`}</Takeaway>
-      <Exhibit n={4} title={`${clusters.slice(0, 3).map((c) => c.cluster).join(", ")} are the most exposed engineering hubs in ${year}`}
+      <Takeaway>{`${clusters[0]?.cluster} and ${clusters[1]?.cluster} carry the most CBAM on defaults in ${year}: shared verification desks and mill data should start there.`}</Takeaway>
+      <Exhibit n={3} title={`${clusters.slice(0, 3).map((c) => c.cluster).join(", ")} are the most exposed engineering hubs in ${year}`}
         subtitle="Annual CBAM on India's default values by engineering hub (MSME clusters and states as listed in the trade data), € million; each heading's cost is split equally across the hubs it lists"
         source="Downstream radar above; cluster attribution is an analyst mapping of HS headings to known MSME clusters (grade D)."
         table={{ columns: ["Cluster", "In scope € m", "Agreed € m", "Headings"], rows: clusters.map((c) => [c.cluster, +(c.inScope / 1e6).toFixed(1), +(c.agreed / 1e6).toFixed(1), c.headings.join(", ")]) }}>
@@ -194,7 +158,7 @@ export function MsmeCalc() {
   const certsV = Math.max(0, intensity - F * B), certsD = Math.max(0, PRODUCTS.steel.defaultValue.value * (1 + defaultMarkup(year)) - F * B);
   const v = downstreamCostPerUnit(weight, share, certsV, P), d = downstreamCostPerUnit(weight, share, certsD, P);
   return (
-    <Exhibit n={5} title={`A ${weight.toFixed(1)} kg steel part costs ${eur(v, 2)} in CBAM with verified mill data and ${eur(d, 2)} on India's default: ${(d / Math.max(v, 1e-9)).toFixed(1)}× more`}
+    <Exhibit n={4} title={`A ${weight.toFixed(1)} kg steel part costs ${eur(v, 2)} in CBAM with verified mill data and ${eur(d, 2)} on India's default: ${(d / Math.max(v, 1e-9)).toFixed(1)}× more`}
       subtitle="MSME calculator: for a Ludhiana fastener maker or a Rajkot casting shop, the steel content priced at your mill's verified intensity vs India's default value"
       source="Free-allocation benchmark: BF-BOF hot-rolled value as a proxy (downstream benchmarks will be set per good if the extension is adopted). Default 4.28 tCO₂/t plus the year's mark-up."
       controls={
