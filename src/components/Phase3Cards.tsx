@@ -59,6 +59,7 @@ export function H2OptionCard({ s }: { s: Scenario }) {
   const [sigma, setSigma] = useState(DEFAULT_H2.sigma);
   const r = useMemo(() => h2Option(s, { ...DEFAULT_H2, greenPremium: premium, h2Decline: decline, sigma }), [s, premium, decline, sigma]);
   const last = r.breakEven[r.breakEven.length - 1], path = priceIn(last.year, s.basePrice, s.growth);
+  const be = (x: number | null) => (x === null ? "none" : x === 0 ? "any price" : eur(x));
   return (
     <Card title="Real option: when to build a green H₂-DRI line?"
       sub={`Binomial carbon-price lattice (σ ${pct(sigma)}), the right to invest in any year to 2034, and a dedicated EU line. Capex €${DEFAULT_H2.capex}/t; H₂ OPEX premium €${DEFAULT_H2.baseOpex}/t falling with the H₂ cost.`}>
@@ -71,12 +72,12 @@ export function H2OptionCard({ s }: { s: Scenario }) {
         {[
           { k: "NPV if built in 2026", v: eur(r.npvNow) + "/t" },
           { k: "Value of the right to build by 2034", v: eur(r.optionValue) + "/t" },
-          { k: `Break-even price to build in ${last.year}`, v: eur(last.price) + "/tCO₂" },
+          { k: `Break-even price to build in ${last.year}`, v: last.price ? eur(last.price) + "/tCO₂" : last.price === 0 ? "Any price" : "None" },
         ].map((x) => <div key={x.k} className="rounded-lg border border-line p-3"><p className="text-xs text-ink-3">{x.k}</p><p className="text-xl font-semibold">{x.v}</p></div>)}
       </div>
       <p className="text-sm mt-3">
-        {last.price <= path ? <>On this price path building pays by <strong>{last.year}</strong>: it needs {eur(last.price)} and the path reaches {eur(path)}.</> : <>Building in {last.year} needs a certificate price of <strong>{eur(last.price)}</strong>; the price path reaches only {eur(path)}. A buyer premium closes the gap.</>}{" "}
-        Break-even by start year: {r.breakEven.filter((t) => t.year % 2 === 0).map((t) => `${t.year} ${eur(t.price)}`).join(" · ")}.
+        {last.price === null ? <>No carbon price makes building pay here, because at {pct(s.passThrough)} pass-through none of the saving reaches the exporter.</> : last.price === 0 ? <>The green premium covers the cost alone, so building in {last.year} pays at any certificate price.</> : last.price <= path ? <>On this price path building pays by <strong>{last.year}</strong>: it needs {eur(last.price)} and the path reaches {eur(path)}.</> : <>Building in {last.year} needs a certificate price of <strong>{eur(last.price)}</strong>; the price path reaches only {eur(path)}. A buyer premium closes the gap.</>}{" "}
+        Break-even by start year: {r.breakEven.filter((t) => t.year % 2 === 0).map((t) => `${t.year} ${be(t.price)}`).join(" · ")}.
       </p>
       <p className="text-xs text-ink-3 mt-1">Per tonne of annual capacity. After exercise, prices follow the scenario growth deterministically (a standard simplification). Inputs follow IEA cost ranges (grade D).</p>
     </Card>

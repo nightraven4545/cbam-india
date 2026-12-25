@@ -87,6 +87,13 @@ describe("Excel model", () => {
       expect(get("Desk", `${c}21`)).toBeCloseTo(owed(2027, q * 1e5), 4);
     });
   });
+  it("keeps hedge cover between 0 and 100% on the Desk sheet, like the website", async () => {
+    for (const [cover, open] of [[1.5, 0], [-1, owed(2027)]]) {
+      const wb = await load();
+      wb.getWorksheet("Desk")!.getCell("B4").value = cover;
+      expect(calculator(wb)("Desk", "C11")).toBeCloseTo(open, 6);
+    }
+  });
   it("a full hedge on the Desk sheet leaves nothing at risk", async () => {
     const wb = await load();
     wb.getWorksheet("Desk")!.getCell("B4").value = 1;
