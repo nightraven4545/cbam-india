@@ -15,7 +15,7 @@ The checklist combines no-slop-ui and impeccable anti-patterns with WCAG 2 AA. M
 | Scrollable regions are keyboard-focusable | Fixed | `tabIndex=0` on horizontal scroll containers |
 | Skip link and landmarks | Fixed | "Skip to content" link → `main#main` |
 | No horizontal page scroll at 390 px | Pass | Wide exhibits (Gantt, swimlane, waterfall, Sankey) scroll inside their frame |
-| Motion | Pass | KPI tickers only; `prefers-reduced-motion` respected |
+| Motion | Pass | No animated numbers; `prefers-reduced-motion` respected |
 | Dark mode | Pass | Separate validated steps; data palette checked with the dataviz validator |
 
-Open items: tooltips are mouse-only (the table views are the keyboard equivalent), and the Sankey shows producer → border → product, not a full producer × product matrix, because no public source gives that split.
+Open items: tooltips on horizontal-bar and scatter charts are mouse-only, because Recharts 2 supports arrow keys only on charts with a horizontal axis (the table views are the keyboard equivalent), and the Sankey shows producer → border → product, not a full producer × product matrix, because no public source gives that split.

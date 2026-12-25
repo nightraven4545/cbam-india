@@ -28,7 +28,7 @@ export function OptimiserCard({ p, s }: { p: Producer; s: Scenario }) {
       </div>
       <div className="h-56">
         <ResponsiveContainer>
-          <BarChart data={data} margin={{ left: 0, right: 12 }}>
+          <BarChart accessibilityLayer aria-label="EU tonnes by plant" data={data} margin={{ left: 0, right: 12 }}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis dataKey="name" tick={{ ...AXIS, fontSize: 11 }} tickLine={false} interval={0} />
             <YAxis tick={AXIS} tickFormatter={(v) => `${v} Mt`} tickLine={false} axisLine={false} />

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceArea, ReferenceLine, ResponsiveContainer, Sankey, Scatter, ScatterChart,
@@ -26,19 +25,20 @@ export function Waterfall({ steps, height = 320, fmt = fmtM, icons }: { steps: W
     return { ...s, range: [Math.min(from, run), Math.max(from, run)], kind: s.value < 0 ? "down" : "up" };
   });
   const color = (k: string) => (k === "total" ? "var(--neutral)" : k === "down" ? "var(--s3)" : "var(--s2)");
+  const signed = (s: WStep) => (!s.total && s.value > 0 ? "+" : "") + fmt(s.value);
   return (
     <div tabIndex={0} className="overflow-x-auto">
     <div style={{ height }} className="min-w-[640px]">
       <ResponsiveContainer>
-        <BarChart data={data} margin={{ top: 24, left: 4, right: 8, bottom: 4 }}>
+        <BarChart accessibilityLayer aria-label="Waterfall chart" data={data} margin={{ top: 24, left: 4, right: 8, bottom: 4 }}>
           <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis dataKey="label" tick={icons ? <IconTick icons={icons} /> : { ...AXIS, fontSize: 11 }} interval={0} height={icons ? 72 : 56} tickLine={false} />
           <YAxis tick={AXIS} tickFormatter={(v) => fmt(v)} tickLine={false} axisLine={false} width={72} />
           <ReferenceLine y={0} stroke="var(--ink-3)" />
-          <Tooltip {...TIP} formatter={(_v, _n, p) => fmt((p.payload as WStep).value)} />
+          <Tooltip {...TIP} formatter={(_v, _n, p) => signed(p.payload as WStep)} />
           <Bar dataKey="range" radius={4} isAnimationActive={false}>
             {data.map((d) => <Cell key={d.label} fill={color(d.kind)} />)}
-            <LabelList dataKey="value" position="top" formatter={(v: number) => fmt(v)} style={{ fill: "var(--ink-2)", fontSize: 11 }} />
+            <LabelList dataKey={(s) => signed(s as WStep)} position="top" style={{ fill: "var(--ink-2)", fontSize: 11 }} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -134,14 +134,15 @@ export function SankeyChart({ nodes, links, height = 380, fmt = (v: number) => v
 // Treemap with category colouring and in-cell labels where they fit.
 export interface TItem { name: string; size: number; color: string; sub?: string }
 export function TreemapChart({ items, height = 360, fmt = (v: number) => String(v) }: { items: TItem[]; height?: number; fmt?: (v: number) => string }) {
+  const fit = (s: string, w: number) => (s.length * 6.8 > w - 14 ? `${s.slice(0, Math.floor((w - 14) / 6.8) - 1).trimEnd()}…` : s);
   const Cellx = (p: { x: number; y: number; width: number; height: number; name: string; size: number; color: string; sub?: string }) => (
     <g>
       <rect x={p.x} y={p.y} width={p.width} height={p.height} fill={p.color} stroke="var(--surface)" strokeWidth={2} rx={3} />
       {p.width > 70 && p.height > 34 && (
-        <text x={p.x + 8} y={p.y + 18} fontSize={12} fill="#fff" fontWeight={500}>{p.name}</text>
+        <text x={p.x + 8} y={p.y + 18} fontSize={12} fill="#fff" fontWeight={500}>{fit(p.name, p.width)}</text>
       )}
       {p.width > 70 && p.height > 52 && (
-        <text x={p.x + 8} y={p.y + 34} fontSize={11} fill="#fff" fillOpacity={0.85}>{fmt(p.size)}{p.sub ? ` · ${p.sub}` : ""}</text>
+        <text x={p.x + 8} y={p.y + 34} fontSize={11} fill="#fff" fillOpacity={0.85}>{fit(`${fmt(p.size)}${p.sub ? ` · ${p.sub}` : ""}`, p.width)}</text>
       )}
     </g>
   );
@@ -191,61 +192,8 @@ export function Gantt({ rows, weeks }: { rows: GRow[]; weeks: number }) {
   );
 }
 
-// Issue tree: key question → branches → sub-questions → analyses, collapsible.
+// Issue tree node: key question → branches → sub-questions → analyses.
 export interface INode { id: string; q: string; status?: "answered" | "partly" | "open"; finding?: string; href?: string; children?: INode[] }
-const STATUS: Record<string, string> = { answered: "Answered", partly: "Partly answered", open: "Open" };
-const STATUS_C: Record<string, string> = { answered: "border-s3 text-s3i", partly: "border-s2 text-s2i", open: "border-line text-ink-3" };
-export function IssueTree({ root }: { root: INode }) {
-  const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries((root.children ?? []).map((c) => [c.id, true])));
-  const node = (n: INode, depth: number) => {
-    const has = !!n.children?.length;
-    const isOpen = open[n.id] ?? false;
-    return (
-      <li key={n.id} className="relative">
-        <div className={`flex items-start gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 ${depth === 1 ? "border-l-4 border-l-ink" : ""}`}>
-          {has ? (
-            <button type="button" aria-expanded={isOpen} aria-label={isOpen ? "Collapse" : "Expand"} onClick={() => setOpen((o) => ({ ...o, [n.id]: !isOpen }))}
-              className="mt-0.5 h-5 w-5 shrink-0 rounded border border-line text-ink-2 text-xs leading-none">{isOpen ? "−" : "+"}</button>
-          ) : <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-3" aria-hidden />}
-          <div className="min-w-0 flex-1">
-            <p className={depth === 1 ? "font-semibold" : "text-sm"}>{n.q}</p>
-            {n.finding && <p className="text-sm text-ink-2 mt-1">{n.finding}</p>}
-            {n.href && <a href={n.href} className="text-xs text-s1i underline underline-offset-2 mt-1 inline-block">See the analysis</a>}
-          </div>
-          {n.status && <span className={`shrink-0 text-[11px] rounded-md border px-1.5 py-0.5 ${STATUS_C[n.status]}`}>{STATUS[n.status]}</span>}
-        </div>
-        {has && isOpen && (
-          <ul className="mt-2 ml-4 pl-4 border-l border-line space-y-2">{n.children!.map((c) => node(c, depth + 1))}</ul>
-        )}
-      </li>
-    );
-  };
-  return (
-    <div>
-      <div className="rounded-lg bg-ink text-bg px-4 py-3 mb-3">
-        <p className="text-xs opacity-70">Key question</p>
-        <p className="font-cond text-lg font-semibold leading-snug">{root.q}</p>
-      </div>
-      <ul className="space-y-2">{root.children?.map((c) => node(c, 1))}</ul>
-    </div>
-  );
-}
-
-// Simple horizontal bar list with direct labels (used for small rankings).
-export function BarList({ items, fmt = String, max }: { items: { label: string; value: number; color?: string; note?: string }[]; fmt?: (n: number) => string; max?: number }) {
-  const m = max ?? Math.max(...items.map((i) => Math.abs(i.value)), 1);
-  return (
-    <ul className="space-y-2">
-      {items.map((i) => (
-        <li key={i.label} className="grid grid-cols-[minmax(110px,180px)_1fr_auto] items-center gap-3 text-sm">
-          <span className="truncate" title={i.label}>{i.label}</span>
-          <span className="h-3 rounded-[3px] bg-sunken overflow-hidden"><span className="block h-full rounded-[3px]" style={{ width: `${(Math.abs(i.value) / m) * 100}%`, background: i.color ?? "var(--s1)" }} /></span>
-          <span className="tabular-nums text-ink-2">{fmt(i.value)}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 // Y-axis tick with a country flag before the label (for category axes).
 import { Flag, type FlagCode } from "@/components/visual/indicators";

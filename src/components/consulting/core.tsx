@@ -64,31 +64,6 @@ export function StoryPager({ path }: { path: string }) {
   );
 }
 
-// Section heading inside a page: a full-sentence action title.
-export function SectionTitle({ kicker, title, children }: { kicker?: string; title: string; children?: React.ReactNode }) {
-  return (
-    <div className="mb-4 mt-12 first:mt-0">
-      {kicker && <p className="text-sm text-ink-3 mb-1">{kicker}</p>}
-      <h2 className="font-cond text-2xl sm:text-[1.7rem] leading-tight font-semibold max-w-[40ch]">{title}</h2>
-      {children && <div className="text-ink-2 mt-2 max-w-[70ch]">{children}</div>}
-    </div>
-  );
-}
-
-export function SourceNote({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-ink-3 mt-3 leading-relaxed">Source: {children}</p>;
-}
-
 export function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`rounded-[10px] border border-line bg-surface ${className}`}>{children}</div>;
-}
-
-export function Stat({ value, label, tone }: { value: React.ReactNode; label: string; tone?: "cost" | "good" | "verified" }) {
-  const c = tone === "cost" ? "text-s2i" : tone === "good" ? "text-s3i" : tone === "verified" ? "text-s1i" : "text-ink";
-  return (
-    <div>
-      <p className={`font-cond text-3xl sm:text-4xl font-semibold leading-none ${c}`}>{value}</p>
-      <p className="text-sm text-ink-2 mt-2 max-w-[28ch]">{label}</p>
-    </div>
-  );
 }

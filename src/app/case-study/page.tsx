@@ -70,7 +70,7 @@ export default function CaseStudy() {
 
         <h2>What I built</h2>
         <p>
-          A Next.js site deployed on Vercel. The regulation and every exhibit come from one tested engine (33 unit tests). There is a Monte Carlo price model, a real-option valuation of hydrogen steelmaking, a trade-allocation optimiser, and an <a href="/cbam-india-model.xlsx" download>Excel version</a> with live formulas. Every page passes automated WCAG AA checks in light and dark mode.
+          A Next.js site deployed on Vercel. The regulation and every exhibit come from one unit-tested engine. There is a Monte Carlo price model, a real-option valuation of hydrogen steelmaking, a trade-allocation optimiser, and an <a href="/cbam-india-model.xlsx" download>Excel version</a> with live formulas. Every page passes automated WCAG AA checks in light and dark mode.
         </p>
         <p><Link href="/">Read the executive summary</Link> · <Link href="/deck">See the deck</Link> · <Link href="/model">Try the model</Link></p>
       </div>

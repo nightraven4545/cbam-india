@@ -53,7 +53,7 @@ export function RiskCard({ p, s }: { p: Producer; s: Scenario }) {
       <p className="text-sm font-medium mb-1">Certificate price fan, €/tCO₂ (P5–P95 band, median line)</p>
       <div className="h-56">
         <ResponsiveContainer>
-          <ComposedChart data={fan} margin={{ left: 0, right: 12 }}>
+          <ComposedChart accessibilityLayer aria-label="Certificate price range by year" data={fan} margin={{ left: 0, right: 12 }}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis dataKey="year" tick={AXIS} tickLine={false} />
             <YAxis tick={AXIS} tickFormatter={(v) => `€${v}`} tickLine={false} axisLine={false} />
@@ -78,7 +78,7 @@ export function CrossoverCard({ s }: { s: Scenario }) {
     <Card title={`Delivered cost into the EU, HR coil (${s.year}): when does India lose?`} sub="FOB + freight + carbon cost against the certificate price. Inputs are illustrative 2026 levels (grade D); the slopes come from the regulation.">
       <div className="h-72">
         <ResponsiveContainer>
-          <LineChart data={data} margin={{ left: 0, right: 12 }}>
+          <LineChart accessibilityLayer aria-label="Delivered cost by certificate price" data={data} margin={{ left: 0, right: 12 }}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis dataKey="price" tick={AXIS} tickFormatter={(v) => `€${v}`} tickLine={false} />
             <YAxis tick={AXIS} tickFormatter={(v) => `€${v}`} tickLine={false} axisLine={false} domain={["auto", "auto"]} />

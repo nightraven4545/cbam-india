@@ -97,6 +97,11 @@ body {
 }
 .font-cond { font-family: var(--font-cond); }
 input[type="range"] { accent-color: var(--s1); }
+/* Flags and logos inside SVG charts: show the 1px ring around the box, and start at its top. On the text baseline their lower half is cut off. */
+foreignObject { overflow: visible; }
+foreignObject > * { vertical-align: top; }
+/* Charts take keyboard focus only: a click or tap would jump the tooltip back to the first point. The ring sits inside, where scroll boxes cannot cut it off. */
+.recharts-surface[role="application"] { pointer-events: none; outline-offset: -2px; }
 
 /* Long-form text blocks */
 .prose-cbam { max-width: 72ch; }
