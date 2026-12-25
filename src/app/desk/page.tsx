@@ -6,6 +6,7 @@ import { Exhibit } from "@/components/consulting/Exhibit";
 import { KpiStrip } from "@/components/consulting/KpiStrip";
 import { DeskExplain, DeskHolding, DeskRisk } from "@/components/pages/Desk";
 import { atRisk, BOOK, deskPrice, holding, owed, valueAtRisk } from "@/lib/desk";
+import { PRODUCTS } from "@/lib/data";
 import { DEFAULT_SCENARIO } from "@/lib/model";
 
 export const metadata: Metadata = { title: "Carbon Desk", description: "CBAM certificates owed by an example Indian steel mill, the price risk before and after a hedge, the 2027 quarter-end holding rule, and a contract clause that says who pays." };
@@ -78,7 +79,7 @@ export default function Desk() {
           <h2 className="font-cond text-lg font-semibold text-ink">What this page does not do</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>It gives no live prices, no trades and no buy or sell calls.</li>
-            <li>It uses the EU benchmark for India&apos;s route, 1.370, for the free allocation. A real mill&apos;s figure depends on its own process and could be about 0.1 higher or lower.</li>
+            <li>It uses the EU benchmark for India&apos;s route, {PRODUCTS.steel.benchmarks[0].value.toFixed(3)}, for the free allocation. A real mill&apos;s figure depends on its own process and could be about 0.1 higher or lower.</li>
             <li>It stops at 2029, the last year with a futures price in our path.</li>
             <li>It treats the price of all three years as moving together, and prices the certificates as if bought today.</li>
           </ul>
