@@ -138,7 +138,7 @@ export default function Summary() {
           <h2 className="font-semibold text-lg">How we got here</h2>
           <p className="text-ink-2 mt-1">One question, four branches, and eight beliefs tested against a unit-tested model of the regulation.</p>
         </div>
-        <div className="flex gap-2 text-sm">
+        <div className="flex flex-wrap gap-2 text-sm">
           <Link href="/approach" className="btn btn-primary"><Compass aria-hidden size={15} />See the approach</Link>
           <Link href="/model" className="btn btn-secondary"><SlidersHorizontal aria-hidden size={15} />Open the model</Link>
           <a href="/CBAM-India-one-pager.pdf" className="btn btn-secondary"><FileText aria-hidden size={15} />One-page PDF</a>

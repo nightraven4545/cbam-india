@@ -30,7 +30,6 @@ export default function CliffChart({ bill, flat, start = "total" }: { bill: Bill
               <XAxis dataKey="year" tick={AXIS} tickLine={false} />
               <YAxis tick={AXIS} tickFormatter={eurM} tickLine={false} axisLine={false} width={64} />
               <Tooltip {...TIP} labelFormatter={(y, p) => `${y} · total ${eurM(Number(p?.[0]?.payload?.total ?? 0))}`} formatter={(v: number, n: string) => [eurM(v), n]} />
-              <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
               {names.map((n, i) => <Area key={n} type="linear" dataKey={n} stackId="1" stroke="var(--surface)" strokeWidth={1.5} fill={`var(--c${i + 1})`} fillOpacity={1} isAnimationActive={false} />)}
               <ReferenceLine x={2029} stroke="var(--ink)" strokeDasharray="4 3" label={{ value: "Last market price", position: "insideTopRight", fill: "var(--ink)", fontSize: 12 }} />
             </AreaChart>
@@ -41,13 +40,18 @@ export default function CliffChart({ bill, flat, start = "total" }: { bill: Bill
               <YAxis tick={AXIS} tickFormatter={(v) => `€${v}`} tickLine={false} axisLine={false} width={48} />
               <Tooltip {...TIP} formatter={(v: number, n: string) => [`€${Math.round(v)}/t`, n]} />
               <Legend wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
-              <ReferenceLine x={2030} stroke="var(--ink)" strokeDasharray="4 3" label={{ value: "Free allocation 77.5% → 51.5%", position: "insideTopRight", fill: "var(--ink)", fontSize: 12 }} />
+              <ReferenceLine x={2030} stroke="var(--ink)" strokeDasharray="4 3" label={{ value: "Free allocation drops", position: "insideTopRight", fill: "var(--ink)", fontSize: 12 }} />
               <Line dataKey="defaults" name="On default values" stroke="var(--s2)" strokeWidth={2} dot={{ r: 4 }} isAnimationActive={false} />
               <Line dataKey="verified" name="Verified data, average of five mills" stroke="var(--s1)" strokeWidth={2} dot={{ r: 4 }} isAnimationActive={false} />
             </LineChart>
           )}
         </ResponsiveContainer>
       </div>
+      {mode === "total" && (
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2 mt-2" aria-label="Legend, bottom to top">
+          {names.map((n, i) => <li key={n} className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-2.5 w-3.5 rounded-sm" style={{ background: `var(--c${i + 1})` }} />{n}</li>)}
+        </ul>
+      )}
     </div>
   );
 }

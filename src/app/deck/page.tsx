@@ -70,7 +70,7 @@ export default function Deck() {
         <CliffChart bill={bill} flat={f.flat} />
       </Slide>
 
-      <Slide n={4} section="Diagnosis" title={`${over} of India's ${quota.length} product quotas are smaller than its 2025 shipments`} source="Implementing Reg. (EU) 2026/2819; Eurostat Comext 2025. Percentages: CBAM on default values in 2027 as a share of the product's price.">
+      <Slide n={4} section="Diagnosis" title={`In ${over} of ${quota.length} product groups India shipped more in 2025 than its EU quota now allows`} source="Implementing Reg. (EU) 2026/2819; Eurostat Comext 2025. Percentages: CBAM on default values in 2027 as a share of the product's price.">
         <QuotaChart rows={quota} />
       </Slide>
 

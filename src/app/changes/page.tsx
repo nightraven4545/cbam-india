@@ -35,7 +35,7 @@ export default function Changes() {
       <PageHeader title={`What changed: from €14.7bn in October to about ${bn0(f.india.base)} now`}
         lede="The first edition came out on 31 October 2026. Since then the EU published new rules, India's quota began to bite, and we found errors of our own. This page shows each step." />
       <div className="grid gap-6">
-        <Exhibit n={1} title={`New data added ${bn(b[2].value)}, the EU quota removed ${bn(-quota.value)}, and fixing our own error took off ${bn(-b[1].value)}`}
+        <Exhibit n={1} title={`New data added €${bnV(b[2].value)}bn, the EU quota removed €${bnV(-quota.value)}bn, and fixing our own error took off €${bnV(-b[1].value)}bn`}
           subtitle="CBAM bill on default values, 2026–34, € billion. The two totals do not cover the same steel: October counted five mills, this edition counts every Indian tonne"
           source={`Computed by the model: October's result is frozen in the code and a test checks that the steps add up. Price: ${PRICE_BASIS}.`}
           table={{ columns: ["Step", "€ bn", "Type", "Why"], rows: b.map((s) => [s.label, bnV(s.value), s.cause ?? "Total", s.why ?? ""]) }}>
