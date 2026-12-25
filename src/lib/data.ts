@@ -14,7 +14,7 @@ const S = {
   bench: "Implementing Reg. (EU) 2025/2620 Annex, Column B (EUR-Lex OJ L 2025/2620)",
   alDefault: "Argus Media, 'EU lowers CBAM benchmarks for aluminium' (India 1.87 t), consistent with cbamguide.com",
   are: "Asia Research & Engagement, 'The CBAM Test: Indian Steel's Future in Europe' (1 Sep 2026)",
-  ccts: "CCTS draft GHG-intensity target schedule, FY2023-24 plant baselines (MoEFCC/BEE); direct share 0.85 assumed",
+  ccts: "Draft CCTS steel schedule G.S.R. 517(E), 26 Jun 2026: FY2023-24 plant baselines × 0.85 assumed direct share",
   jsw26: "JSW Steel Annual Report 2025-26: 30.14 Mt crude steel; consolidated EBITDA ₹29,821 cr = ₹10,080 per tonne sold (standalone ₹9,015)",
   sail26: "SAIL press release, 15 May 2026: 19.43 Mt crude steel; EBITDA ₹13,146 cr on 19.93 Mt sold = ₹6,596 per tonne sold",
   tata26: "Tata Steel FY26 production release (Apr 2026): India crude steel 23.48 Mt; FY26 India EBITDA ₹15,213 per tonne sold (FY26 results release)",
@@ -78,42 +78,42 @@ export const PRODUCERS: Producer[] = [
   {
     id: "jsw", name: "JSW Steel", sector: "steel", route: "BF-BOF + some Corex/DRI (Vijayanagar, Dolvi)", routeShares: [0.9, 0.1, 0],
     production: d(30.14, "C", S.jsw26), euVolume: d(1.3, "D", S.are),
-    actualDirect: d(2.23, "D", S.ccts + " (Vijayanagar 2.618)"), indirect: d(0.3, "D", S.est),
+    actualDirect: d(2.26, "D", S.ccts + ", weighted Vijayanagar 2.618 and Dolvi 2.722 (Sambalpur exports almost nothing to the EU)"), indirect: d(0.3, "D", S.est),
     ebitdaEUR: d(perT(10080, "inr"), "C", S.jsw26 + "; company average, export margin may differ"),
-    note: "Largest EU exposure in India; ARE puts its 2030 CBAM cost at €130–160m.",
-    plants: [{ name: "Vijayanagar", capacity: 12.5, intensity: 2.23, driShare: 0.1 }, { name: "Dolvi", capacity: 10, intensity: 2.05, driShare: 0.2 }, { name: "BPSL Sambalpur", capacity: 4.5, intensity: 2.6, driShare: 0.3 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
+    note: "The largest Indian exporter to Europe: up to 1.87 Mt in FY26 by its own report, not all of it to the EU.",
+    plants: [{ name: "Vijayanagar", capacity: 12.5, intensity: 2.23, driShare: 0.1 }, { name: "Dolvi", capacity: 10, intensity: 2.31, driShare: 0.2 }, { name: "BPSL Sambalpur", capacity: 4.5, intensity: 3.1, driShare: 0.3 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
   },
   {
     id: "tata", name: "Tata Steel (India)", sector: "steel", route: "BF-BOF (Jamshedpur, Kalinganagar)", routeShares: [1, 0, 0],
     production: d(23.48, "C", S.tata26), euVolume: d(0.9, "D", S.are + " (derived from €90–130m 2030 cost)"),
-    actualDirect: d(2.01, "D", S.ccts + " (Jamshedpur 2.363)"), indirect: d(0.3, "D", S.est),
+    actualDirect: d(2.14, "D", S.ccts + ", weighted Jamshedpur 2.363, Kalinganagar 2.489, Meramandali 2.840"), indirect: d(0.3, "D", S.est),
     ebitdaEUR: d(perT(15213, "inr"), "C", S.tata26 + "; India average, export margin may be lower"),
-    note: "Most efficient Indian BF-BOF, yet still about 0.65 t above the 2026 free allocation.",
-    plants: [{ name: "Jamshedpur", capacity: 11, intensity: 2.01, driShare: 0 }, { name: "Kalinganagar", capacity: 8, intensity: 1.9, driShare: 0 }, { name: "Meramandali", capacity: 5.6, intensity: 2.4, driShare: 0.3 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
+    note: "The lowest-carbon of the blast-furnace mills, yet still about 0.8 t above the 2026 free allocation.",
+    plants: [{ name: "Jamshedpur", capacity: 11, intensity: 2.01, driShare: 0 }, { name: "Kalinganagar", capacity: 8, intensity: 2.12, driShare: 0 }, { name: "Meramandali", capacity: 5.6, intensity: 2.41, driShare: 0.3 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
   },
   {
-    id: "amns", name: "AM/NS India", sector: "steel", route: "Gas/coal DRI-EAF + BF (Hazira)", routeShares: [0.5, 0.5, 0],
+    id: "amns", name: "AM/NS India", sector: "steel", route: "Gas DRI-EAF (about two-thirds) + BF-BOF (Hazira)", routeShares: [0.33, 0.67, 0],
     production: d(7.36, "C", S.amns), euVolume: d(0.7, "D", S.est),
-    actualDirect: d(2.2, "D", S.est), indirect: d(0.4, "D", S.est),
+    actualDirect: d(1.9, "D", "AM/NS India Sustainability Report 2025-26: Scope 1 14.23 Mt over about 7.5 Mt crude steel (derived); 2.16 with Scope 2 and part of Scope 3"), indirect: d(0.2, "D", "AM/NS India Sustainability Report 2025-26: Scope 2 1.55 Mt (derived)"),
     ebitdaEUR: d(perT(9370, "inr"), "D", S.amnsSR),
     note: "Its DRI share lowers the benchmark (0.481 vs 1.370), so it gets less free allocation than a BF-BOF peer with the same emissions.",
-    plants: [{ name: "Hazira (DRI-EAF)", capacity: 5, intensity: 1.9, driShare: 1 }, { name: "Hazira (BF-BOF)", capacity: 4, intensity: 2.5, driShare: 0 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
+    plants: [{ name: "Hazira", capacity: 9.6, intensity: 1.9, driShare: 0.67 }], // one site, so one average for all routes (Reg. (EU) 2025/2547 Art. 4(6))
   },
   {
     id: "jspl", name: "Jindal Steel (JSPL)", sector: "steel", route: "Coal-gas DRI + BF (Angul, Raigarh)", routeShares: [0.5, 0.5, 0],
     production: d(9.25, "C", S.jspl26), euVolume: d(0.5, "D", S.are + " (derived from €60–80m 2030 cost)"),
-    actualDirect: d(2.64, "D", S.ccts + " (Angul 2.95–3.21 range)"), indirect: d(0.4, "D", S.est),
+    actualDirect: d(2.64, "D", S.ccts + ", Angul 3.138. The company files 2.68 t in total, but its own totals imply more, so the high case is 3.1"), indirect: d(0.4, "D", S.est),
     ebitdaEUR: d(perT(10482, "inr"), "C", S.jspl26),
     note: "Coal-based DRI combines high intensity with a low route benchmark, giving the steepest unit exposure.",
-    plants: [{ name: "Angul", capacity: 9, intensity: 2.64, driShare: 0.5 }, { name: "Raigarh", capacity: 3.6, intensity: 2.85, driShare: 0.6 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
+    plants: [{ name: "Angul", capacity: 9, intensity: 2.67, driShare: 0.5 }, { name: "Raigarh", capacity: 3.6, intensity: 2.74, driShare: 0.6 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
   },
   {
     id: "sail", name: "SAIL", sector: "steel", route: "Integrated BF-BOF (>95%)", routeShares: [1, 0, 0],
     production: d(19.43, "C", S.sail26), euVolume: d(0.25, "D", S.est),
-    actualDirect: d(2.55, "D", S.ccts + " (SAIL plants 2.95–3.21)"), indirect: d(0.3, "D", S.est),
+    actualDirect: d(2.66, "D", S.ccts + ", weighted five plants 2.951–3.206"), indirect: d(0.3, "D", S.est),
     ebitdaEUR: d(perT(6596, "inr"), "C", S.sail26),
-    note: "Thin margins and high intensity: ARE calls its €80–120/t exposure potentially unviable.",
-    plants: [{ name: "Bhilai", capacity: 7, intensity: 2.55, driShare: 0 }, { name: "Bokaro", capacity: 4.5, intensity: 2.62, driShare: 0 }, { name: "Rourkela", capacity: 4.3, intensity: 2.48, driShare: 0 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
+    note: "The highest intensity and the thinnest margin of the five. All its exports in FY26 came to about 0.29 Mt.",
+    plants: [{ name: "Bhilai", capacity: 7, intensity: 2.68, driShare: 0 }, { name: "Bokaro", capacity: 4.5, intensity: 2.72, driShare: 0 }, { name: "Rourkela", capacity: 4.3, intensity: 2.51, driShare: 0 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
   },
   {
     id: "vedanta", name: "Vedanta Aluminium", sector: "aluminium", route: "Primary smelting on captive coal power (Jharsuguda, BALCO)", routeShares: [1, 0],
@@ -128,13 +128,6 @@ export const PRODUCERS: Producer[] = [
     actualDirect: d(1.7, "D", "Anode + PFC estimate"), indirect: d(14, "D", "Captive coal power estimate"),
     ebitdaEUR: d(perT(1583, "usd"), "C", S.hindalco26),
     note: "Downstream (Novelis) diversification softens the exposure; India primary metal is the CBAM-relevant part.",
-  },
-  {
-    id: "nalco", name: "NALCO", sector: "aluminium", route: "Integrated bauxite–alumina–smelter, captive coal (Angul)", routeShares: [1, 0],
-    production: d(0.46, "C", "NALCO annual report: ~0.46 Mt metal"), euVolume: d(0.06, "D", S.euAl),
-    actualDirect: d(1.75, "D", "Anode + PFC estimate"), indirect: d(14.5, "D", "Captive coal power estimate"),
-    ebitdaEUR: d(1100, "D", "Estimate between Vedanta and Hindalco FY26 margins"),
-    note: "A low-cost integrated PSU; the indirect-emissions risk dominates.",
   },
   {
     id: "ultratech", name: "UltraTech Cement", sector: "cement", route: "Dry-process kilns; OPC + PPC/PSC blends", routeShares: [1],
