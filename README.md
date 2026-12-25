@@ -13,11 +13,11 @@ An engagement-style analysis and interactive model of the **EU Carbon Border Adj
 
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white) [![CI](https://github.com/nightraven4545/cbam-india/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nightraven4545/cbam-india/actions/workflows/ci.yml) ![Accessibility](https://img.shields.io/badge/WCAG-AA_(axe--core)-1b8a5a) ![Data](https://img.shields.io/badge/sources-graded_A–E-8a96a3)
 
-<a href="https://cbam-india.vercel.app"><img src="docs/screenshots/hero.png" alt="CBAM India summary page: Europe's carbon border will cost India's five largest steel exporters €14.4bn by 2034 if they do nothing; 66% of it is a tax on missing data" width="100%"></a>
+<a href="https://cbam-india.vercel.app"><img src="docs/screenshots/hero.png" alt="CBAM India summary page: Europe's carbon border will cost India's five largest steel exporters €14.8bn by 2034 if they do nothing; 66% of it is a tax on missing data" width="100%"></a>
 
 </div>
 
-> **The answer in one line:** Europe's carbon border will cost India's five largest steel exporters **€14.4bn** over 2026–2034 if they do nothing, and **66%** of that is a tax on missing data. Verified emissions, efficiency and scrap cut the bill to **€3.4bn**.
+> **The answer in one line:** Europe's carbon border will cost India's five largest steel exporters **€14.8bn** over 2026–2034 if they do nothing, and **66%** of that is a tax on missing data. Verified emissions, efficiency and scrap cut the bill to **€3.4bn**.
 
 ## About
 
@@ -114,7 +114,7 @@ From 1 July 2026 the EU safeguard quota for Indian steel fell from 2.79 Mt to 1.
 </tr>
 <tr>
 <td><a href="https://cbam-india.vercel.app/industry#exhibit-3"><img src="docs/screenshots/risk-matrix.png" alt="Risk matrix: 2030 CBAM cost per tonne against EBITDA per tonne, with arrows from 2026"></a><br><b>Who is most at risk.</b> 2030 cost per tonne against margin, with each producer's move from 2026.</td>
-<td><a href="https://cbam-india.vercel.app/roadmap#exhibit-1"><img src="docs/screenshots/waterfall.png" alt="Value-at-stake waterfall from €14.4bn to €2.8bn"></a><br><b>Value at stake.</b> Five moves take the bill from €14.4bn to €2.8bn; verification alone removes €9.5bn.</td>
+<td><a href="https://cbam-india.vercel.app/roadmap#exhibit-1"><img src="docs/screenshots/waterfall.png" alt="Value-at-stake waterfall from €14.8bn to €2.8bn"></a><br><b>Value at stake.</b> Five moves take the bill from €14.8bn to €2.8bn; verification alone removes €9.7bn.</td>
 </tr>
 <tr>
 <td><a href="https://cbam-india.vercel.app/model"><img src="docs/screenshots/macc.png" alt="Marginal abatement cost curve for steel decarbonisation levers against the CBAM certificate price"></a><br><b>Abatement cost curve.</b> Which levers beat the certificate price, and which cut real emissions but not the CBAM bill.</td>
@@ -156,16 +156,16 @@ From 1 July 2026 the EU safeguard quota for Indian steel fell from 2.79 Mt to 1.
 These answers are generated from the model (`src/lib/faq.ts`). A test fails if this README drifts from it.
 
 ### How much will EU CBAM cost Indian steel exporters?
-The five largest Indian steel exporters (JSW Steel, Tata Steel, AM/NS India, Jindal Steel and SAIL) face about €14.4bn of CBAM cost on EU sales over 2026–2034 if they stay on EU default values, and about €3.5bn after verification, efficiency, scrap and plant routing. The cost steepens from 2030, when free allocation falls from 77.5% to 51.5%.
+The five largest Indian steel exporters (JSW Steel, Tata Steel, AM/NS India, Jindal Steel and SAIL) face about €14.8bn of CBAM cost on EU sales over 2026–2034 if they stay on EU default values, and about €3.6bn after verification, efficiency, scrap and plant routing. The cost steepens from 2030, when free allocation falls from 77.5% to 51.5%.
 
 ### What is India's CBAM default value for hot-rolled steel?
 4.28 tCO₂ per tonne for CN 7208 (and 7209/7210), set by Implementing Regulation (EU) 2026/1740, plus a mark-up of 10% in 2026, 20% in 2027 and 30% from 2028. Verified BF-BOF steel runs at roughly 2.0–2.6 t, so defaults overcharge most Indian mills.
 
 ### Is verified emissions data worth it for Indian exporters?
-Yes. On a tonne of Tata Steel hot-rolled coil in 2026, CBAM is €278 on default values but €56 with verified data. Across the five largest exporters, verification is worth €687m a year to EU buyers and removes 66% of the 2026–34 bill.
+Yes. On a tonne of Tata Steel hot-rolled coil in 2026, CBAM is €268 on default values but €54 with verified data. Across the five largest exporters, verification is worth €664m a year to EU buyers and removes 66% of the 2026–34 bill.
 
 ### How does India compare with Korea and Türkiye under CBAM?
-With verified data, India's 2030 CBAM cost on hot-rolled coil (€129/t) is close to South Korea's (€120/t). On default values India pays €321/t more, the largest default penalty of the major suppliers to the EU.
+With verified data, India's 2030 CBAM cost on hot-rolled coil (€133/t) is close to South Korea's (€124/t). On default values India pays €331/t more, the largest default penalty of the major suppliers to the EU.
 
 ### Do renewables reduce CBAM on Indian steel and aluminium?
 Not today. Iron, steel and aluminium are charged on direct emissions only (Annex II of Regulation (EU) 2023/956), so a renewable power contract cuts the real footprint but not the CBAM bill. Cement is different: its indirect emissions are charged, so renewables and waste-heat recovery reduce cement CBAM.

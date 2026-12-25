@@ -25,9 +25,17 @@ export function defaultMarkup(year: number): number {
   return year <= 2026 ? 0.1 : year === 2027 ? 0.2 : 0.3;
 }
 
-// Official quarterly CBAM certificate prices, €/tCO2e (European Commission, DG TAXUD).
-export const CERT_PRICES_2026 = { Q1: 75.36, Q2: 75.28, Q3: 82.32 } as const;
-// TODO: add Q4 2026 when the Commission publishes it (scheduled 4 Jan 2027); prices are weekly from 2027.
+// Quarterly CBAM certificate prices, €/tCO2e (European Commission, DG TAXUD).
+// Q4 is provisional: the EEX reference price, recomputed from 48 auctions. The Commission publishes the official figure on 4 Jan 2027.
+export const CERT_PRICES_2026 = { Q1: 75.36, Q2: 75.28, Q3: 82.32, Q4: 85.49 } as const;
+// Yearly reference price: the average of the year's published prices, to the cent (Reg. (EU) 2026/2498 Art. 7(3)).
+export const PRICE_2026 = Math.round((Object.values(CERT_PRICES_2026).reduce((a, b) => a + b, 0) / 4) * 100) / 100;
+// Annual averages from EEX allowance futures at 27 Nov 2026, as used in the ECB staff projections of December 2026.
+export const FUTURES_PATH: Record<number, number> = { 2027: 86.6, 2028: 89.6, 2029: 92.9 };
+// Published 2027 forecasts, €/t: ING 88, Reuters poll 89.13, Montel four-firm range 90–103 (highest: BloombergNEF).
+export const ANALYSTS_2027 = { low: 88, high: 103 };
+// The one-line price basis printed under exhibits.
+export const PRICE_BASIS = `€${PRICE_2026} in 2026 (average of four quarters, Q4 provisional), EEX futures to 2029, then +3% a year`;
 
 export type Mode = "default" | "actual";
 
@@ -64,9 +72,10 @@ export function cbamCostPerTonne(i: CostInput): CostResult {
   return { applied, freeAllocation, certificates, gross, originCredit, net: gross - originCredit };
 }
 
-// Certificate price in a future year, from a base price and an annual growth rate.
+// Certificate price in a year: `base` in 2026, then the futures path to 2029 moved in proportion to `base`, then `growth` a year.
 export function priceIn(year: number, base: number, growth: number): number {
-  return base * Math.pow(1 + growth, Math.max(0, year - 2026));
+  const path = FUTURES_PATH[Math.min(year, 2029)];
+  return path === undefined ? base : path * (base / PRICE_2026) * Math.pow(1 + growth, Math.max(0, year - 2029));
 }
 
 export function npv(rate: number, flows: number[]): number {

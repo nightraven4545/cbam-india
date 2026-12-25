@@ -13,7 +13,7 @@ import { Logo } from "./visual/Logo";
 import { CrossoverCard, RiskCard, TornadoCard } from "./Phase2Cards";
 import { H2OptionCard, OptimiserCard } from "./Phase3Cards";
 import { DEFAULT_SCENARIO, cumulativeExposure, leverEconomics, producerSummary, trajectory, type Scenario } from "@/lib/model";
-import { cbamFactor, defaultMarkup } from "@/lib/cbam";
+import { cbamFactor, defaultMarkup, priceIn } from "@/lib/cbam";
 import { Check, Download, FileSpreadsheet, Link2 } from "lucide-react";
 import { DriverTree, HarveyTable, Macc } from "./consulting/exhibits";
 import { driverTree, leverAssessment, macc } from "@/lib/exhibits";
@@ -127,7 +127,7 @@ export default function Dashboard() {
   const curve = macc(p, s, lopts);
   const assess = leverAssessment(p, s, lopts);
   const tree = driverTree(p, s);
-  const price = s.basePrice * Math.pow(1 + s.growth, s.year - 2026);
+  const price = priceIn(s.year, s.basePrice, s.growth);
 
   return (
     <div>

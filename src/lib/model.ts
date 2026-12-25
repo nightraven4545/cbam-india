@@ -1,10 +1,10 @@
-import { YEARS, cbamCostPerTonne, priceIn, npv, irr, paybackYears, type Mode, type Regime } from "./cbam";
+import { PRICE_2026, YEARS, cbamCostPerTonne, priceIn, npv, irr, paybackYears, type Mode, type Regime } from "./cbam";
 import { PRODUCTS, INDIRECT_IN_LAW, benchmarkFor, type Producer, type Lever, type Competitor, type Plant } from "./data";
 
 export interface Scenario {
   year: number;
   basePrice: number; // €/tCO2e in 2026
-  growth: number; // annual price growth
+  growth: number; // annual price growth after 2029, when the futures path ends
   passThrough: number; // share of the importer's CBAM cost borne by the Indian exporter
   originCarbonPrice: number; // €/tCO2e effectively paid in India
   regime: Regime;
@@ -13,7 +13,7 @@ export interface Scenario {
 }
 
 export const DEFAULT_SCENARIO: Scenario = {
-  year: 2026, basePrice: 82.32, growth: 0.03, passThrough: 0.5, originCarbonPrice: 0, regime: "law", fx: 100, includeIndirect: false,
+  year: 2026, basePrice: PRICE_2026, growth: 0.03, passThrough: 0.5, originCarbonPrice: 0, regime: "law", fx: 100, includeIndirect: false,
 };
 
 export interface CostOpts { year?: number; direct?: number; indirect?: number; price?: number }

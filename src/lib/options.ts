@@ -1,6 +1,6 @@
 // Real option to build a green H2-DRI line any year 2026–2034 (American-style), on a binomial carbon-price lattice.
 // The project's value at exercise uses the then-current price growing at g, and an H2 cost that falls each year.
-import { cbamCostPerTonne } from "./cbam";
+import { cbamCostPerTonne, priceIn } from "./cbam";
 import type { Scenario } from "./model";
 
 export interface H2Opts {
@@ -34,8 +34,8 @@ export function projectValue(start: number, p0: number, s: Scenario, o: H2Opts) 
 export function h2Option(s: Scenario, o: H2Opts, first = 2026, last = 2034) {
   const n = last - first;
   const u = Math.exp(Math.max(o.sigma, 1e-9)), d = 1 / u;
-  const q = Math.min(1, Math.max(0, (1 + s.growth - d) / (u - d)));
-  const priceAt = (t: number, j: number) => s.basePrice * Math.pow(u, j) * Math.pow(d, t - j);
+  const q = Math.min(1, Math.max(0, (1 - d) / (u - d)));
+  const priceAt = (t: number, j: number) => priceIn(first + t, s.basePrice, s.growth) * Math.pow(u, j) * Math.pow(d, t - j);
   let vals = Array.from({ length: n + 1 }, (_, j) => Math.max(0, projectValue(last, priceAt(n, j), s, o)));
   const thresholds: { year: number; price: number | null }[] = [{ year: last, price: null }];
   thresholds[0].price = minExercisePrice(n, (j) => projectValue(last, priceAt(n, j), s, o) > 0, priceAt);
