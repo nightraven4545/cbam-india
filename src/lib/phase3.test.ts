@@ -3,6 +3,7 @@ import { PRODUCERS, LEVERS } from "./data";
 import { DEFAULT_SCENARIO as S, leverEconomics, optimiseAllocation, producerCost } from "./model";
 import { article9, carbonPriceDesign, clusterExposure, downstreamCostPerUnit, downstreamRows, paidPerTonne, policyOptions } from "./policy";
 import { DEFAULT_H2, h2Option, projectValue } from "./options";
+import { priceIn } from "./cbam";
 
 const tata = PRODUCERS.find((p) => p.id === "tata")!;
 const ultra = PRODUCERS.find((p) => p.id === "ultratech")!;
@@ -82,7 +83,7 @@ describe("H2 real option", () => {
     const o = { ...DEFAULT_H2, sigma: 1e-9, greenPremium: 300 };
     const s = { ...S, growth: 0 };
     let best = 0;
-    for (let y = 2026; y <= 2034; y++) best = Math.max(best, projectValue(y, s.basePrice, s, o) / Math.pow(1 + o.discount, y - 2026));
+    for (let y = 2026; y <= 2034; y++) best = Math.max(best, projectValue(y, priceIn(y, s.basePrice, s.growth), s, o) / Math.pow(1 + o.discount, y - 2026));
     expect(h2Option(s, o).optionValue).toBeCloseTo(best, 3);
   });
 });

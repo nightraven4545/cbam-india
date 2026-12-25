@@ -76,3 +76,23 @@ export const indiaBill = (o: BillOpts = {}) => billByYear(o).reduce((a, r) => a 
 
 // Tonnes before and after the quota, kt a year from 2027.
 export const quotaFill = () => ({ before: LINES.reduce((a, l) => a + l.kt[2], 0), after: LINES.reduce((a, l) => a + lineKt(l, 2027), 0) });
+
+const EU_QUOTA_MT = 18.346; // Union total today; a delegated act may set it between 14.4 and 22.2 Mt (Reg. (EU) 2026/1384 Art. 8)
+// The headline and the tests behind its range. Every test changes one thing.
+export function headline() {
+  const base = indiaBill(), from2030 = (f: (y: number) => number) => (y: number) => (y < 2030 ? defaultPrice(y) : f(y));
+  const tests = [
+    { label: "EU cuts its total steel quota to the legal minimum (14.4 Mt)", value: indiaBill({ quota: 14.4 / EU_QUOTA_MT }) },
+    { label: "Carbon price €91 in 2030, flat after (ABN AMRO, reform case)", value: indiaBill({ price: from2030(() => 91) }) },
+    { label: "2024 trade volumes instead of 2025", value: indiaBill({ vintage: 2024 }) },
+    { label: "2023 trade volumes instead of 2025", value: indiaBill({ vintage: 2023 }) },
+    { label: "EU raises its total steel quota to the legal maximum (22.2 Mt)", value: indiaBill({ quota: 22.2 / EU_QUOTA_MT }) },
+    { label: "Carbon price €120 in 2030, rising to €150 in 2034 (Materia)", value: indiaBill({ price: from2030((y) => 120 * Math.pow(1.25, (y - 2030) / 4)) }) },
+    { label: "Quota never binds: India wins enough of the shared quota", value: indiaBill({ quota: false }) },
+  ].sort((a, b) => a.value - b.value);
+  return {
+    base, tests, low: tests[0].value, high: tests[tests.length - 1].value,
+    exporters: base * S.passThrough,
+    discounted: billByYear().reduce((a, r, t) => a + r.total / Math.pow(1.1, t), 0), // at 10%
+  };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cbamCostPerTonne, cbamFactor, irr, npv, paybackYears } from "./cbam";
+import { PRICE_2026, cbamCostPerTonne, cbamFactor, irr, npv, paybackYears, priceIn } from "./cbam";
 import { PRODUCERS, LEVERS } from "./data";
 import { DEFAULT_SCENARIO, leverEconomics, producerCost, producerSummary } from "./model";
 
@@ -38,6 +38,18 @@ describe("CBAM rules", () => {
     expect(cbamFactor(2028, "proposal")).toBeCloseTo(0.915, 6);
     expect(cbamFactor(2034, "proposal")).toBeCloseTo(0.15, 6);
     expect(cbamFactor(2034, "law")).toBe(0);
+  });
+});
+
+describe("price path", () => {
+  it("2026 is the average of the four quarterly prices, 2027–29 the ECB futures path, then the growth rate", () => {
+    expect(PRICE_2026).toBe(79.61);
+    expect([2026, 2027, 2028, 2029].map((y) => priceIn(y, PRICE_2026, 0.03))).toEqual([79.61, 86.6, 89.6, 92.9]);
+    expect(priceIn(2030, PRICE_2026, 0.03)).toBeCloseTo(92.9 * 1.03, 9);
+    expect(priceIn(2034, PRICE_2026, 0)).toBeCloseTo(92.9, 9);
+  });
+  it("a different 2026 price shifts the whole path in proportion", () => {
+    expect(priceIn(2028, PRICE_2026 * 1.1, 0.03)).toBeCloseTo(89.6 * 1.1, 9);
   });
 });
 

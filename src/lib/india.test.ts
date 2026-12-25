@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LINES, billByYear, indiaBill, lineCost, quotaFill } from "./india";
-
-// 2026 quarterly average, then the ECB futures path, then +3% a year.
-const PATH: Record<number, number> = { 2026: 79.61, 2027: 86.6, 2028: 89.6, 2029: 92.9 };
-const price = (y: number) => PATH[y] ?? 92.9 * Math.pow(1.03, y - 2029);
+import { LINES, billByYear, headline, indiaBill, lineCost, quotaFill } from "./india";
 
 describe("all Indian steel", () => {
   it("2025 volumes match Eurostat: about 4.06 Mt of CBAM iron and steel", () => {
@@ -14,12 +10,21 @@ describe("all Indian steel", () => {
   });
   // Reference values come from a separate 8-digit calculation in Python on the Official Journal tables and Eurostat DS-045409.
   it("reproduces the independent 8-digit bill with and without the quota", () => {
-    expect(indiaBill({ price }) / 1e9).toBeCloseTo(13.03, 1);
-    expect(indiaBill({ price, quota: false }) / 1e9).toBeCloseTo(16.91, 1);
+    expect(indiaBill() / 1e9).toBeCloseTo(13.03, 1);
+    expect(indiaBill({ quota: false }) / 1e9).toBeCloseTo(16.91, 1);
   });
   it("with the quota in, the base year hardly matters", () => {
-    expect(indiaBill({ price, vintage: 2023 }) / 1e9).toBeCloseTo(13.1, 0);
-    expect(indiaBill({ price, vintage: 2024 }) / 1e9).toBeCloseTo(12.8, 0);
+    expect(indiaBill({ vintage: 2023 }) / 1e9).toBeCloseTo(13.1, 0);
+    expect(indiaBill({ vintage: 2024 }) / 1e9).toBeCloseTo(12.8, 0);
+  });
+  it("the published range brackets the base: about €13bn, tests from about €11bn to €17bn", () => {
+    const h = headline();
+    expect(Math.round(h.base / 1e9)).toBe(13);
+    expect(Math.round(h.high / 1e9)).toBe(17);
+    expect(h.low).toBe(Math.min(...h.tests.map((t) => t.value)));
+    expect(h.low).toBeLessThan(h.base);
+    expect(h.exporters).toBeCloseTo(h.base / 2, 0);
+    expect(h.discounted).toBeLessThan(h.base);
   });
   it("a hot-rolled line costs the legal €277.60 at €82.32", () => {
     expect(lineCost({ ...LINES[0], defaultValue: 4.28, bench: [1.37, 1.37] }, 2026, 82.32)).toBeCloseTo(277.6, 1);
@@ -28,8 +33,8 @@ describe("all Indian steel", () => {
     const f = quotaFill();
     expect(f.before).toBeGreaterThan(f.after);
     expect(1 - f.after / f.before).toBeCloseTo(0.22, 2);
-    const y = billByYear({ price });
-    expect(y.reduce((a, r) => a + r.total, 0)).toBeCloseTo(indiaBill({ price }), 0);
+    const y = billByYear();
+    expect(y.reduce((a, r) => a + r.total, 0)).toBeCloseTo(indiaBill(), 0);
     for (const r of y) expect(Object.values(r.groups).reduce((a, b) => a + b, 0)).toBeCloseTo(r.total, 0);
   });
 });
