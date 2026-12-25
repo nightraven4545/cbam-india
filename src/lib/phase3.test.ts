@@ -4,6 +4,7 @@ import { DEFAULT_SCENARIO as S, leverEconomics, optimiseAllocation, producerCost
 import { article9, carbonPriceDesign, clusterExposure, downstreamCostPerUnit, downstreamRows, paidPerTonne, policyOptions } from "./policy";
 import { DEFAULT_H2, h2Option, projectValue } from "./options";
 import { priceIn } from "./cbam";
+import { DEFAULT_RISK } from "./risk";
 
 const tata = PRODUCERS.find((p) => p.id === "tata")!;
 const ultra = PRODUCERS.find((p) => p.id === "ultratech")!;
@@ -78,6 +79,16 @@ describe("H2 real option", () => {
   it("option value ≥ max(0, invest-now NPV)", () => {
     const r = h2Option(S, DEFAULT_H2);
     expect(r.optionValue).toBeGreaterThanOrEqual(Math.max(0, r.npvNow) - 1e-9);
+  });
+  it("the break-even certificate price makes the project worth exactly zero", () => {
+    const r = h2Option(S, DEFAULT_H2), last = r.breakEven[r.breakEven.length - 1];
+    expect(last.year).toBe(2034);
+    expect(projectValue(2034, last.price, S, DEFAULT_H2)).toBeCloseTo(0, 6);
+    expect(last.price).toBeGreaterThan(115);
+    expect(last.price).toBeLessThan(135);
+  });
+  it("uses the same 30% volatility as the Monte Carlo", () => {
+    expect(DEFAULT_H2.sigma).toBe(DEFAULT_RISK.sigma);
   });
   it("with ~zero volatility equals the best discounted deterministic start", () => {
     const o = { ...DEFAULT_H2, sigma: 1e-9, greenPremium: 300 };

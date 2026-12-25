@@ -1,5 +1,5 @@
 // Carbon-price risk: Monte Carlo of mean-reverting log-price deviations around the scenario's deterministic path.
-// ln P_t = ln(path_t) + y_t, with y_{t+1} = (1 − κ) y_t + σ ε, y_2026 = 0 (2026 prices are largely published).
+// ln P_t = ln(path_t) + y_t − var(y_t)/2, with y_{t+1} = (1 − κ) y_t + σ ε, y_2026 = 0 (2026 prices are largely published).
 import { YEARS, priceIn } from "./cbam";
 import type { Producer } from "./data";
 import { cumulativeExposure, type Scenario } from "./model";
@@ -24,10 +24,10 @@ export function pricePaths(s: Scenario, o: RiskOpts): number[][] {
   const r = rng(o.seed);
   const normal = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
   return Array.from({ length: o.n }, () => {
-    let y = 0;
+    let y = 0, v = 0; // v = variance of y; exp(−v/2) keeps the average price on the path
     return YEARS.map((yr, i) => {
-      if (i > 0) y = (1 - o.kappa) * y + o.sigma * normal();
-      return priceIn(yr, s.basePrice, s.growth) * Math.exp(y);
+      if (i > 0) { y = (1 - o.kappa) * y + o.sigma * normal(); v = (1 - o.kappa) ** 2 * v + o.sigma ** 2; }
+      return priceIn(yr, s.basePrice, s.growth) * Math.exp(y - v / 2);
     });
   });
 }
