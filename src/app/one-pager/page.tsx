@@ -196,7 +196,7 @@ export default async function OnePager() {
                 <Users aria-hidden size={18} className="text-s3i shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold">For MSMEs: CBAM is already here</p>
-                  <p className="text-ink-2 mt-0.5">Fasteners, tubes and structures worth <strong className="text-ink">${f.dsIn.toFixed(1)}bn</strong> of EU imports are in scope today; the 2028 proposal adds ${f.dsProp.toFixed(1)}bn.</p>
+                  <p className="text-ink-2 mt-0.5">Fasteners, tubes and structures worth <strong className="text-ink">€{f.dsIn.toFixed(1)}bn</strong> of EU imports are in scope today; the 2028 proposal adds €{f.dsAgreed.toFixed(1)}bn.</p>
                 </div>
               </div>
             </div>

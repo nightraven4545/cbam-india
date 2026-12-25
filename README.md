@@ -174,7 +174,7 @@ Not today. Iron, steel and aluminium are charged on direct emissions only (Annex
 Not yet for steel. Since 16 November 2026 the EU lists India's Carbon Credit Trading Scheme (CCTS) as a scheme it can credit, but the steel targets are still a draft and no credit has traded, so the deduction is zero today. A levy charged only on exports earns no credit at all (Implementing Regulation (EU) 2026/2498, recital 13). A €20/t price on all covered steel output would cost Indian industry about €7.2bn a year, against about €0.2bn the EU would credit.
 
 ### Which Indian MSME exports are already covered by CBAM?
-Screws, bolts and nuts, tubes and pipes, structures and other articles of iron, steel and aluminium are already in scope: about $1.2bn of 2024 EU imports from India. The 2028 downstream proposal would add about $2.9bn more, mainly vehicle parts, transmission shafts, valves and machinery parts.
+Screws, bolts and nuts, tubes and pipes, structures and other articles of iron, steel and aluminium are already in scope: about €1.1bn of EU imports from India in 2025. From 1 January 2028 an extension to 417 more tariff lines would follow. It was provisionally agreed on 30 November 2026 but is not yet law. The headings it touches were worth up to €3.6bn in 2025, mainly vehicle parts, transmission shafts, transformers and castings.
 
 ### Does any Indian steelmaker qualify as green steel?
 Not among those that disclose an intensity. India's Green Steel Taxonomy (Ministry of Steel, Dec 2024) sets 2.2 tCO₂e per tonne as the green threshold; the disclosed Scope 1+2 intensities are Tata Steel (India) 2.46, JSW Steel 2.36, Jindal Steel (JSPL) 2.79.

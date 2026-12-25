@@ -1,17 +1,14 @@
 // ESG & carbon-markets module: carbon-price ladder, disclosure-framework map, producer ESG scorecard,
 // net-zero arithmetic and greenwashing tests. Every figure carries a source and a grade; gaps stay "Not disclosed".
 import { CERT_PRICES_2026 } from "./cbam";
-import type { Confidence } from "./data";
-
-// shortcut: one FX rate for converting USD-quoted prices; refine with a dated ECB reference rate if prices are compared over time.
-export const USD_PER_EUR = 1.16;
+import { FX, type Confidence } from "./data";
 
 export interface PricePoint { id: string; name: string; flag: "EU" | "CN" | "KR" | "IN"; eur: number | null; native: string; kind: "Compliance" | "Border" | "Baseline-and-credit"; source: string; grade: Confidence }
 export const PRICE_LADDER: PricePoint[] = [
   { id: "eua", name: "EU ETS allowance (spot, 30 Oct 2026)", flag: "EU", eur: 89.19, native: "€89.19", kind: "Compliance", source: "Trading Economics EU Carbon Permits, 30 Oct 2026", grade: "C" },
   { id: "cbam", name: "CBAM certificate (Q3 2026)", flag: "EU", eur: CERT_PRICES_2026.Q3, native: `€${CERT_PRICES_2026.Q3}`, kind: "Border", source: "European Commission, DG TAXUD", grade: "B" },
-  { id: "cn", name: "China national ETS", flag: "CN", eur: 9.85 / USD_PER_EUR, native: "¥70.78 ($9.85)", kind: "Compliance", source: "ICAP, China National ETS factsheet", grade: "C" },
-  { id: "kr", name: "Korea ETS (auction average)", flag: "KR", eur: 6.99 / USD_PER_EUR, native: "₩9,956 ($6.99)", kind: "Compliance", source: "ICAP, Korea ETS factsheet", grade: "C" },
+  { id: "cn", name: "China national ETS", flag: "CN", eur: 9.85 / FX.y2026.usd, native: "¥70.78 ($9.85)", kind: "Compliance", source: "ICAP, China National ETS factsheet", grade: "C" },
+  { id: "kr", name: "Korea ETS (auction average)", flag: "KR", eur: 6.99 / FX.y2026.usd, native: "₩9,956 ($6.99)", kind: "Compliance", source: "ICAP, Korea ETS factsheet", grade: "C" },
   { id: "in", name: "India CCTS (credits not yet traded)", flag: "IN", eur: null, native: "No price discovered", kind: "Baseline-and-credit", source: "MoEFCC/BEE CCTS notifications; ICAP", grade: "C" },
 ];
 // The border gap: what CBAM still collects per chargeable tonne after crediting the origin price (Article 9).

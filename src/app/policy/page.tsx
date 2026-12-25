@@ -43,7 +43,7 @@ export default function Policy() {
       <KpiStrip items={[
           { icon: Landmark, value: bn(f.polExplicit), label: "kept in India 2026–34 with an explicit €20/t price", tone: "s1" },
           { icon: Layers, value: m(f.polCcts), label: "kept under CCTS as designed (same price)", tone: "ink" },
-          { icon: Ship, value: `$${f.dsIn.toFixed(1)}bn`, label: `of EU engineering imports from India already in CBAM; $${f.dsProp.toFixed(1)}bn more proposed`, tone: "s2" },
+          { icon: Ship, value: `€${f.dsIn.toFixed(1)}bn`, label: `of EU engineering imports from India already in CBAM; €${f.dsAgreed.toFixed(1)}bn more proposed`, tone: "s2" },
           { icon: Users, value: `€${unitD.toFixed(2)}`, label: `CBAM per 2.5 kg steel part on defaults in 2028 (€${unitV.toFixed(2)} verified)`, tone: "s3" },
         ]} />
       </PageHeader>

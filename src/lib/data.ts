@@ -4,19 +4,25 @@ export type Confidence = "A" | "B" | "C" | "D" | "E";
 export interface Sourced { value: number; confidence: Confidence; source: string }
 const d = (value: number, confidence: Confidence, source: string): Sourced => ({ value, confidence, source });
 
+// ECB euro reference rates (data-api.ecb.europa.eu, EXR). The only exchange rates in the model.
+// `inr`/`usd` = 24 Dec 2026; fy26 = April 2025 to March 2026 average, for company results; y2026 = calendar 2026 to date, for prices.
+export const FX = { date: "24 Dec 2026", inr: 99.35, usd: 1.0695, fy26: { inr: 102.47, usd: 1.159 }, y2026: { inr: 107.8, usd: 1.147 } };
+const perT = (value: number, ccy: "inr" | "usd") => Math.round(value / FX.fy26[ccy]); // FY26 margin per tonne sold → €
+
 const S = {
   defaults: "Implementing Reg. (EU) 2026/1740 Annex (EUR-Lex OJ L 2026/1740), India: 7207 4.270, 7208/7209/7210 4.280",
   bench: "Implementing Reg. (EU) 2025/2620 Annex, Column B (EUR-Lex OJ L 2025/2620)",
   alDefault: "Argus Media, 'EU lowers CBAM benchmarks for aluminium' (India 1.87 t), consistent with cbamguide.com",
   are: "Asia Research & Engagement, 'The CBAM Test: Indian Steel's Future in Europe' (1 Sep 2026)",
   ccts: "CCTS draft GHG-intensity target schedule, FY2023-24 plant baselines (MoEFCC/BEE); direct share 0.85 assumed",
-  jsw26: "JSW Steel Q4FY26 press release (14 May 2026): 30.14 Mt crude steel, reported EBITDA ₹29,821 cr (≈₹9,900/t)",
-  sail26: "SAIL FY26 results: 19.43 Mt crude steel, EBITDA ₹13,146 cr (≈₹6,765/t)",
-  tata26: "Tata Steel FY26 production release (Apr 2026): India crude steel 23.48 Mt; India EBITDA/t ₹15,907 (4QFY26), ₹19,162 (1QFY27)",
-  jspl26: "Jindal Steel Q4FY26 earnings presentation: FY26 production 9.25 Mt; adjusted EBITDA ₹10,482/t",
+  jsw26: "JSW Steel Annual Report 2025-26: 30.14 Mt crude steel; consolidated EBITDA ₹29,821 cr = ₹10,080 per tonne sold (standalone ₹9,015)",
+  sail26: "SAIL press release, 15 May 2026: 19.43 Mt crude steel; EBITDA ₹13,146 cr on 19.93 Mt sold = ₹6,596 per tonne sold",
+  tata26: "Tata Steel FY26 production release (Apr 2026): India crude steel 23.48 Mt; FY26 India EBITDA ₹15,213 per tonne sold (FY26 results release)",
+  jspl26: "Jindal Steel Q4FY26 earnings presentation: FY26 production 9.25 Mt; adjusted EBITDA ₹10,482 per tonne sold (8.68 Mt)",
+  amnsSR: "AM/NS India Sustainability Report 2025-26: EBITDA ₹7,024.72 cr, about ₹9,370 per tonne of crude steel (derived)",
   amns: "Ministry of Steel Annual Report 2025-26: AM/NS 2024-25 production 7.36 Mt; Hazira capacity 9.6 Mtpa (expanding to 15 Mtpa, 2H 2026)",
-  hindalco26: "Hindalco Q4FY26 results: Aluminium Upstream EBITDA $1,583/t (FY26)",
-  vedanta26: "Vedanta Aluminium FY26: production 2.45 Mt; EBITDA $1,171/t",
+  hindalco26: "Hindalco Q4FY26 results: Aluminium Upstream EBITDA $1,583 per tonne (FY26)",
+  vedanta26: "Vedanta Aluminium FY26: production 2.45 Mt; EBITDA $1,154 per tonne (H2FY26 investor presentation)",
   euAl: "Eurostat Comext 2025: 313 kt Indian aluminium to EU (via cbamguide.com); split by producer estimated",
   est: "Analyst estimate from FY26 results/annual reports; illustrative, edit before relying on it",
 };
@@ -73,7 +79,7 @@ export const PRODUCERS: Producer[] = [
     id: "jsw", name: "JSW Steel", sector: "steel", route: "BF-BOF + some Corex/DRI (Vijayanagar, Dolvi)", routeShares: [0.9, 0.1, 0],
     production: d(30.14, "C", S.jsw26), euVolume: d(1.3, "D", S.are),
     actualDirect: d(2.23, "D", S.ccts + " (Vijayanagar 2.618)"), indirect: d(0.3, "D", S.est),
-    ebitdaEUR: d(99, "C", S.jsw26 + "; group average, export margin may differ"),
+    ebitdaEUR: d(perT(10080, "inr"), "C", S.jsw26 + "; company average, export margin may differ"),
     note: "Largest EU exposure in India; ARE puts its 2030 CBAM cost at €130–160m.",
     plants: [{ name: "Vijayanagar", capacity: 12.5, intensity: 2.23, driShare: 0.1 }, { name: "Dolvi", capacity: 10, intensity: 2.05, driShare: 0.2 }, { name: "BPSL Sambalpur", capacity: 4.5, intensity: 2.6, driShare: 0.3 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
   },
@@ -81,7 +87,7 @@ export const PRODUCERS: Producer[] = [
     id: "tata", name: "Tata Steel (India)", sector: "steel", route: "BF-BOF (Jamshedpur, Kalinganagar)", routeShares: [1, 0, 0],
     production: d(23.48, "C", S.tata26), euVolume: d(0.9, "D", S.are + " (derived from €90–130m 2030 cost)"),
     actualDirect: d(2.01, "D", S.ccts + " (Jamshedpur 2.363)"), indirect: d(0.3, "D", S.est),
-    ebitdaEUR: d(150, "C", S.tata26 + "; ≈₹15,000/t used (India average; export margin may be lower)"),
+    ebitdaEUR: d(perT(15213, "inr"), "C", S.tata26 + "; India average, export margin may be lower"),
     note: "Most efficient Indian BF-BOF, yet still about 0.65 t above the 2026 free allocation.",
     plants: [{ name: "Jamshedpur", capacity: 11, intensity: 2.01, driShare: 0 }, { name: "Kalinganagar", capacity: 8, intensity: 1.9, driShare: 0 }, { name: "Meramandali", capacity: 5.6, intensity: 2.4, driShare: 0.3 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
   },
@@ -89,7 +95,7 @@ export const PRODUCERS: Producer[] = [
     id: "amns", name: "AM/NS India", sector: "steel", route: "Gas/coal DRI-EAF + BF (Hazira)", routeShares: [0.5, 0.5, 0],
     production: d(7.36, "C", S.amns), euVolume: d(0.7, "D", S.est),
     actualDirect: d(2.2, "D", S.est), indirect: d(0.4, "D", S.est),
-    ebitdaEUR: d(90, "D", S.est),
+    ebitdaEUR: d(perT(9370, "inr"), "D", S.amnsSR),
     note: "Its DRI share lowers the benchmark (0.481 vs 1.370), so it gets less free allocation than a BF-BOF peer with the same emissions.",
     plants: [{ name: "Hazira (DRI-EAF)", capacity: 5, intensity: 1.9, driShare: 1 }, { name: "Hazira (BF-BOF)", capacity: 4, intensity: 2.5, driShare: 0 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
   },
@@ -97,7 +103,7 @@ export const PRODUCERS: Producer[] = [
     id: "jspl", name: "Jindal Steel (JSPL)", sector: "steel", route: "Coal-gas DRI + BF (Angul, Raigarh)", routeShares: [0.5, 0.5, 0],
     production: d(9.25, "C", S.jspl26), euVolume: d(0.5, "D", S.are + " (derived from €60–80m 2030 cost)"),
     actualDirect: d(2.64, "D", S.ccts + " (Angul 2.95–3.21 range)"), indirect: d(0.4, "D", S.est),
-    ebitdaEUR: d(105, "C", S.jspl26 + " (₹100/€)"),
+    ebitdaEUR: d(perT(10482, "inr"), "C", S.jspl26),
     note: "Coal-based DRI combines high intensity with a low route benchmark, giving the steepest unit exposure.",
     plants: [{ name: "Angul", capacity: 9, intensity: 2.64, driShare: 0.5 }, { name: "Raigarh", capacity: 3.6, intensity: 2.85, driShare: 0.6 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
   },
@@ -105,7 +111,7 @@ export const PRODUCERS: Producer[] = [
     id: "sail", name: "SAIL", sector: "steel", route: "Integrated BF-BOF (>95%)", routeShares: [1, 0, 0],
     production: d(19.43, "C", S.sail26), euVolume: d(0.25, "D", S.est),
     actualDirect: d(2.55, "D", S.ccts + " (SAIL plants 2.95–3.21)"), indirect: d(0.3, "D", S.est),
-    ebitdaEUR: d(68, "C", S.sail26),
+    ebitdaEUR: d(perT(6596, "inr"), "C", S.sail26),
     note: "Thin margins and high intensity: ARE calls its €80–120/t exposure potentially unviable.",
     plants: [{ name: "Bhilai", capacity: 7, intensity: 2.55, driShare: 0 }, { name: "Bokaro", capacity: 4.5, intensity: 2.62, driShare: 0 }, { name: "Rourkela", capacity: 4.3, intensity: 2.48, driShare: 0 }], // D: CCTS plant baselines × 0.85; capacities from company reports, rounded
   },
@@ -113,14 +119,14 @@ export const PRODUCERS: Producer[] = [
     id: "vedanta", name: "Vedanta Aluminium", sector: "aluminium", route: "Primary smelting on captive coal power (Jharsuguda, BALCO)", routeShares: [1, 0],
     production: d(2.45, "C", S.vedanta26), euVolume: d(0.15, "D", S.euAl),
     actualDirect: d(1.8, "D", "Anode consumption + PFC; IAI global direct average ≈1.6–2.0 t"), indirect: d(14.5, "D", "≈14.5 MWh/t × captive coal ≈1.0 t/MWh"),
-    ebitdaEUR: d(1084, "C", S.vedanta26 + " ($1.08/€)"),
+    ebitdaEUR: d(perT(1154, "usd"), "C", S.vedanta26),
     note: "About 20 t CO₂/t corporate footprint, of which only about 1.8 t (anode/PFC) is CBAM-priced today.",
   },
   {
     id: "hindalco", name: "Hindalco (India Al)", sector: "aluminium", route: "Primary smelting on captive coal (Renukoot, Mahan, Aditya)", routeShares: [1, 0],
     production: d(1.35, "C", "Hindalco annual report: ~1.3–1.4 Mt primary aluminium"), euVolume: d(0.1, "D", S.euAl),
     actualDirect: d(1.7, "D", "Anode + PFC estimate"), indirect: d(14, "D", "Captive coal power estimate"),
-    ebitdaEUR: d(1466, "C", S.hindalco26 + " ($1.08/€)"),
+    ebitdaEUR: d(perT(1583, "usd"), "C", S.hindalco26),
     note: "Downstream (Novelis) diversification softens the exposure; India primary metal is the CBAM-relevant part.",
   },
   {
@@ -224,24 +230,29 @@ LEVERS.push(
   { id: "cccs", sector: "cement", name: "CCUS on kiln flue gas", abatement: 0.45, scope2Cut: -0.05, capex: 150, opexDelta: 45, life: 20, trl: 7, note: "The only route to deep cuts in process (calcination) CO₂." },
 );
 
-// EU imports from India, 2024 (UN Comtrade, reporter EU-27 = 97, partner India = 699, CIF US$, net kt).
-// status: "inScope" = already in CBAM Annex I since 2026; "proposed" = in the 2028 downstream proposal (COM(2025) 989, partial lines).
-export interface Downstream { hs: string; product: string; usdM: number; kt: number; metal: "steel" | "aluminium"; metalShare: number; status: "inScope" | "proposed"; cluster: string }
+// EU imports from India, 2025 (Eurostat Comext DS-045409: CIF value in € m, net kt).
+// inScope: already in CBAM Annex I. Defaults and benchmarks are the official values, weighted by the 8-digit codes India ships.
+// agreed: in the provisional deal of 30 Nov 2026 (Council doc. 16912/26, 417 tariff lines from 1 Jan 2028), not adopted. Only some lines of
+// each heading are covered and no default exists yet, so the whole heading is priced at hot-rolled steel's values: an upper bound.
+export interface Downstream { hs: string; product: string; eurM: number; kt: number; metal: "steel" | "aluminium"; metalShare: number; defaultValue: number; bench: number; status: "inScope" | "agreed"; cluster: string }
+const agreed = { metal: "steel", defaultValue: 4.28, bench: 1.37, status: "agreed" } as const;
 export const DOWNSTREAM: Downstream[] = [
-  { hs: "8708", product: "Motor-vehicle parts (wheels, gearboxes, body parts)", usdM: 1414.2, kt: 258.0, metal: "steel", metalShare: 0.7, status: "proposed", cluster: "Chennai, Pune, NCR" },
-  { hs: "8483", product: "Transmission shafts, bearings housings, gears", usdM: 788.0, kt: 114.5, metal: "steel", metalShare: 0.85, status: "proposed", cluster: "Rajkot, Coimbatore, Pune" },
-  { hs: "8481", product: "Taps, valves and similar appliances", usdM: 488.4, kt: 36.8, metal: "steel", metalShare: 0.7, status: "proposed", cluster: "Coimbatore, Ahmedabad" },
-  { hs: "8431", product: "Parts for cranes, earth-moving, lifting machinery", usdM: 158.4, kt: 36.7, metal: "steel", metalShare: 0.85, status: "proposed", cluster: "Pune, Chennai" },
-  { hs: "7320", product: "Springs", usdM: 31.4, kt: 11.7, metal: "steel", metalShare: 0.95, status: "proposed", cluster: "Pune, Chennai" },
-  { hs: "7315", product: "Chains", usdM: 14.1, kt: 3.6, metal: "steel", metalShare: 0.95, status: "proposed", cluster: "Ludhiana" },
-  { hs: "7318", product: "Screws, bolts, nuts, washers", usdM: 305.9, kt: 88.2, metal: "steel", metalShare: 0.95, status: "inScope", cluster: "Ludhiana, Jalandhar, Rajkot" },
-  { hs: "7326", product: "Other articles of iron or steel", usdM: 294.3, kt: 70.9, metal: "steel", metalShare: 0.95, status: "inScope", cluster: "Moradabad, Ludhiana" },
-  { hs: "7304", product: "Seamless tubes and pipes", usdM: 222.6, kt: 30.3, metal: "steel", metalShare: 1, status: "inScope", cluster: "Gujarat, Maharashtra" },
-  { hs: "7308", product: "Structures and parts of structures", usdM: 144.0, kt: 67.1, metal: "steel", metalShare: 0.95, status: "inScope", cluster: "Gujarat, Tamil Nadu" },
-  { hs: "7306", product: "Welded tubes and pipes", usdM: 138.1, kt: 113.0, metal: "steel", metalShare: 1, status: "inScope", cluster: "Gujarat, Maharashtra" },
-  { hs: "7616", product: "Other articles of aluminium", usdM: 77.3, kt: 5.5, metal: "aluminium", metalShare: 0.95, status: "inScope", cluster: "Moradabad" },
-  { hs: "7610", product: "Aluminium structures", usdM: 9.5, kt: 1.3, metal: "aluminium", metalShare: 0.95, status: "inScope", cluster: "Gujarat" },
-  { hs: "7217", product: "Wire of iron or non-alloy steel", usdM: 2.4, kt: 1.8, metal: "steel", metalShare: 1, status: "inScope", cluster: "Gujarat, Punjab" },
+  { hs: "8708", product: "Motor-vehicle parts", eurM: 1445.1, kt: 285.8, metalShare: 0.7, cluster: "Chennai, Pune, NCR", ...agreed },
+  { hs: "8483", product: "Transmission shafts, gears and housings", eurM: 713.8, kt: 117.1, metalShare: 0.85, cluster: "Rajkot, Coimbatore, Pune", ...agreed },
+  { hs: "8504", product: "Transformers and converters", eurM: 587.0, kt: 47.8, metalShare: 0.5, cluster: "Vadodara, Bengaluru", ...agreed },
+  { hs: "8503", product: "Parts of motors and generators", eurM: 266.3, kt: 62.6, metalShare: 0.7, cluster: "Bengaluru, Pune", ...agreed },
+  { hs: "7325", product: "Cast articles of iron or steel", eurM: 250.4, kt: 144.9, metalShare: 1, cluster: "Kolkata–Howrah, Rajkot, Coimbatore", ...agreed },
+  { hs: "8431", product: "Parts for cranes and earth-moving machines", eurM: 159.4, kt: 40.3, metalShare: 0.85, cluster: "Pune, Chennai", ...agreed },
+  { hs: "7323", product: "Kitchen and household articles", eurM: 97.5, kt: 18.4, metalShare: 0.95, cluster: "Moradabad, NCR", ...agreed },
+  { hs: "7320", product: "Springs", eurM: 33.3, kt: 13.4, metalShare: 0.95, cluster: "Pune, Chennai", ...agreed },
+  { hs: "7318", product: "Screws, bolts, nuts, washers", eurM: 314.3, kt: 96.8, metal: "steel", metalShare: 1, defaultValue: 5.375, bench: 1.304, status: "inScope", cluster: "Ludhiana, Jalandhar, Rajkot" },
+  { hs: "7326", product: "Other articles of iron or steel", eurM: 282.7, kt: 70.6, metal: "steel", metalShare: 1, defaultValue: 4.91, bench: 1.488, status: "inScope", cluster: "Moradabad, Ludhiana" },
+  { hs: "7304", product: "Seamless tubes and pipes", eurM: 195.5, kt: 33.3, metal: "steel", metalShare: 1, defaultValue: 6.047, bench: 1.221, status: "inScope", cluster: "Gujarat, Maharashtra" },
+  { hs: "7308", product: "Structures and parts of structures", eurM: 133.7, kt: 65.9, metal: "steel", metalShare: 1, defaultValue: 5.93, bench: 1.491, status: "inScope", cluster: "Gujarat, Tamil Nadu" },
+  { hs: "7306", product: "Welded tubes and pipes", eurM: 124.6, kt: 127.5, metal: "steel", metalShare: 1, defaultValue: 4.349, bench: 1.478, status: "inScope", cluster: "Gujarat, Maharashtra" },
+  { hs: "7616", product: "Other articles of aluminium", eurM: 76.5, kt: 6.0, metal: "aluminium", metalShare: 1, defaultValue: 4.126, bench: 1.485, status: "inScope", cluster: "Moradabad" },
+  { hs: "7610", product: "Aluminium structures", eurM: 9.2, kt: 1.4, metal: "aluminium", metalShare: 1, defaultValue: 3.444, bench: 1.493, status: "inScope", cluster: "Gujarat" },
+  { hs: "7217", product: "Wire of iron or non-alloy steel", eurM: 2.1, kt: 1.8, metal: "steel", metalShare: 1, defaultValue: 4.27, bench: 1.378, status: "inScope", cluster: "Gujarat, Punjab" },
 ];
 
 // EU imports of CBAM iron & steel from India by CN heading, 2025, kt (Eurostat Comext DS-045409 via cbamguide.com/countries/india).
