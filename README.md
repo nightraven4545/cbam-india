@@ -11,7 +11,7 @@ An engagement-style analysis and interactive model of the **EU Carbon Border Adj
 [![One-page PDF](https://img.shields.io/badge/One--page_PDF-download-1d62b5?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://cbam-india.vercel.app/CBAM-India-one-pager.pdf)
 [![Slide deck PDF](https://img.shields.io/badge/Slide_deck_PDF-download-1d62b5?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://github.com/nightraven4545/cbam-india/blob/main/docs/CBAM-India-deck.pdf)
 
-![Next.js 15](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white) ![Tests](https://img.shields.io/badge/tests-49_passing-1b8a5a) ![Accessibility](https://img.shields.io/badge/WCAG-AA_(axe--core)-1b8a5a) ![Data](https://img.shields.io/badge/sources-graded_A–E-8a96a3)
+![Next.js 15](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white) [![CI](https://github.com/nightraven4545/cbam-india/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nightraven4545/cbam-india/actions/workflows/ci.yml) ![Accessibility](https://img.shields.io/badge/WCAG-AA_(axe--core)-1b8a5a) ![Data](https://img.shields.io/badge/sources-graded_A–E-8a96a3)
 
 <a href="https://cbam-india.vercel.app"><img src="docs/screenshots/hero.png" alt="CBAM India summary page: Europe's carbon border will cost India's five largest steel exporters €14.7bn by 2034 if they do nothing; 66% of it is a tax on missing data" width="100%"></a>
 
