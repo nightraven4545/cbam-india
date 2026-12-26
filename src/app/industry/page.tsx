@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader, Panel } from "@/components/consulting/core";
+import { PageHeader, Panel, Question } from "@/components/consulting/core";
 import { Wordmark } from "@/components/visual/Logo";
 import { Exhibit, MoreEvidence } from "@/components/consulting/Exhibit";
 import { Footprint, RouteMix, Spark } from "@/components/pages/IndustryCharts";
@@ -16,19 +16,6 @@ export const metadata: Metadata = { title: "Industry & players", description: "W
 
 const eur = (n: number) => `€${Math.round(n).toLocaleString("en-IN")}`;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
-
-// One question a mill would ask, its answer in a line or two, then the exhibits that support it.
-function Question({ id, q, a, children }: { id: string; q: string; a: string; children: React.ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="grid gap-5">
-      <div>
-        <h2 id={id} className="font-cond text-[1.7rem] font-semibold leading-tight scroll-mt-20 sm:text-[2rem]">{q}</h2>
-        <p className="mt-2 max-w-[68ch] text-lg text-ink-2">{a}</p>
-      </div>
-      {children}
-    </section>
-  );
-}
 
 export default function Industry() {
   const full = { ...S, passThrough: 1 };
@@ -81,7 +68,7 @@ export default function Industry() {
         <Question id="product" q="Which product should ship first?" a={`Stainless. CBAM takes ${pct(cheap.share)} of the price of ${cheap.name.toLowerCase()} and ${pct(dear.share)} of ${dear.name.toLowerCase()}.`}>
           <Exhibit level={3} n={1} title="How much of the price CBAM takes, by product" so={`India shipped more than its quota now allows in ${over} of ${quota.length} product groups. Use each quarterly opening for the products at the top of this list.`}
           subtitle="CBAM on default values in 2027 as a share of the 2025 import price, and whether 2025 shipments fit the EU quota"
-          source={<>Implementing Reg. (EU) 2026/2819, Annex I (1,943,527 t a year, 51% of it listed as the trade-partner part); Eurostat Comext DS-045409, 2025, by 8-digit code. The 16 quotas are shown as 15 groups because customs data cannot separate two coated-sheet quotas. Both parts run as one quota and both are open to India today. Rod, sections, hollow sections and ordinary seamless tube have no Indian quota of their own and use a shared one. {`A separate 9.5% anti-dumping duty applies to cold-rolled steel (Reg. (EU) 2026/2547).`}</>}
+          source={<>Implementing Reg. (EU) 2026/2819, Annex I (1,943,527 t a year, 51% of it listed as the trade-partner part); Eurostat Comext DS-045409, 2025, by 8-digit code. The 16 quotas are shown as 15 groups because customs data cannot separate two coated-sheet quotas. Both parts run as one quota and both are open to India today. Rod, sections, hollow sections and ordinary seamless tube have no Indian quota of their own and use a shared one. {`A separate 9.5% anti-dumping duty applies to cold-rolled steel (Reg. (EU) 2026/2547). Semi-finished steel and ingots have no quota, so they are not listed, but they still pay CBAM.`}</>}
           table={{ columns: ["Product", "2025 kt", "Quota kt", "of which trade-partner part", "Price €/t", "CBAM 2027 €/t", "Share of price"], rows: quota.map((r) => [r.name, r.kt[2], +(r.quota[0] + r.quota[1]).toFixed(1), r.quota[1], Math.round(r.priceT), Math.round(r.cbam), pct(r.share)]) }}>
           <ProductRank rows={quota} />
         </Exhibit>

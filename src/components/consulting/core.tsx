@@ -46,7 +46,7 @@ export function PageHeader({ step, title, lede, photo, children }: { step?: Step
       <h1 className="font-cond text-[2rem] sm:text-[2.6rem] leading-[1.05] font-semibold tracking-tight lg:text-[3.1rem] text-balance max-w-[20ch] sm:max-w-[24ch]">{title}</h1>
       {lede && <div className="text-on-dark-2 text-base max-w-[68ch]">{lede}</div>}
       {children && <div className="text-ink pt-2">{children}</div>}
-      {p && <p className="absolute right-0 top-3 hidden rounded bg-masthead/80 px-2 py-0.5 text-[11px] text-on-dark-2 lg:block print:hidden">{p.caption}</p>}
+      {p && <p className="absolute right-0 top-3 hidden rounded bg-masthead/80 px-2 py-0.5 text-xs text-on-dark-2 lg:block print:hidden">{p.caption}</p>}
     </header>
   );
 }
@@ -76,4 +76,17 @@ export function StoryPager({ path }: { path: string }) {
 
 export function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`rounded-[10px] border border-line bg-surface ${className}`}>{children}</div>;
+}
+
+// One question a mill would ask, its answer in a line or two, then the exhibits that support it.
+export function Question({ id, q, a, children }: { id: string; q: string; a: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="grid gap-5">
+      <div>
+        <h2 id={id} className="font-cond text-[1.7rem] font-semibold leading-tight scroll-mt-20 sm:text-[2rem]">{q}</h2>
+        <p className="mt-2 max-w-[68ch] text-lg text-ink-2">{a}</p>
+      </div>
+      {children}
+    </section>
+  );
 }
