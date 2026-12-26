@@ -31,7 +31,7 @@ const LD = {
     {
       "@type": "Report", "@id": "https://cbam-india.vercel.app/#report", url: "https://cbam-india.vercel.app",
       name: "CBAM India: what Europe's carbon border costs Indian steel, aluminium and cement",
-      description: DESC, datePublished: "2026-10-31", dateModified: "2027-01-04", inLanguage: "en", isPartOf: { "@id": "https://cbam-india.vercel.app/#site" },
+      description: DESC, datePublished: "2026-10-31", dateModified: "2026-12-26", inLanguage: "en", isPartOf: { "@id": "https://cbam-india.vercel.app/#site" },
       author: AUTHORS.map((a) => ({ "@type": "Person", ...a })),
       about: ["EU Carbon Border Adjustment Mechanism", "CBAM", "Indian steel industry", "carbon pricing", "Article 9 CBAM", "CCTS India", "green steel"],
       keywords: "CBAM India, carbon border adjustment mechanism, Indian steel exports, CBAM default values India, CBAM cost calculator, EU ETS, CCTS, Article 9, green steel taxonomy, decarbonisation",

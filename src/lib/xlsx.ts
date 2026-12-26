@@ -14,7 +14,7 @@ const INPUT_FILL = { type: "pattern" as const, pattern: "solid" as const, fgColo
 export async function buildWorkbook(): Promise<ExcelJS.Workbook> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "Shreshtha and DogInfantry";
-  wb.created = new Date("2027-01-04");
+  wb.created = new Date("2026-12-26");
 
   const readme = wb.addWorksheet("Read me");
   readme.columns = [{ width: 110 }];
