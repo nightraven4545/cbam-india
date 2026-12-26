@@ -44,7 +44,7 @@ chrome --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-
 - Monte Carlo: OU deviation on log price around the scenario path, y_2026 = 0, κ 0.3, σ 30%, seed 42.
 
 ## Gotchas
-- Server pages cannot pass functions to client components (use primitive props, e.g. Ticker prefix/suffix).
+- Server pages cannot pass functions to client components (use primitive props).
 - Wide exhibits (Gantt, swimlane, waterfall) scroll inside their frame on mobile; Exhibit has min-w-0.
 - Many sites are blocked by the session network; fetch them via firecrawl.
 - Producer intensities are D-grade (CCTS plant baselines × 0.85 direct share); see Methodology.
