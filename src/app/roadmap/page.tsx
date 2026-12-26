@@ -52,7 +52,7 @@ export default function Roadmap() {
 
   return (
     <div>
-      <PageHeader step="answer" title={`Verify first, cut second, hedge third: twelve moves, of which ${quickIds.length} are worth starting this quarter`}
+      <PageHeader step="answer" photo="furnace" title="Verify first, cut second, hedge third"
         lede={`On one tonne of coil, verified data and plant work cut the average 2026–34 cost from ${eur(f.vas.onDefaults)} to ${eur(f.vas.residual)}. This page says who does what, when, and what could break the plan.`} >
       <KpiStrip items={[
           { icon: TriangleAlert, value: `${eur(f.vas.onDefaults)}/t`, label: "average 2026–34 cost on default values", tone: "s2" },

@@ -1,21 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { ChartColumn, Table2 } from "lucide-react";
+import { ChartColumn, ChevronDown, Plus, Table2 } from "lucide-react";
 
 export interface TableData { columns: string[]; rows: (string | number)[][] }
 
-// A numbered exhibit: action title, chart, source line and an accessible table view.
-export function Exhibit({ n, title, subtitle, source, table, children, controls }: {
-  n?: number; title: string; subtitle?: string; source?: React.ReactNode; table?: TableData; children: React.ReactNode; controls?: React.ReactNode;
+// A numbered exhibit: short title, chart, what it means for a mill, then the source folded away. The table view is the accessible twin.
+export function Exhibit({ n, level = 2, title, subtitle, so, source, table, children, controls }: {
+  n?: number; level?: 2 | 3; title: string; subtitle?: string; so?: React.ReactNode; source?: React.ReactNode; table?: TableData; children: React.ReactNode; controls?: React.ReactNode;
 }) {
   const [asTable, setAsTable] = useState(false);
+  const H = level === 3 ? "h3" : "h2"; // 3 when a section heading sits above the exhibit
   return (
     <figure id={n !== undefined ? `exhibit-${n}` : undefined} className="min-w-0 scroll-mt-20 rounded-xl border border-line bg-surface p-4 sm:p-6 shadow-[0_1px_2px_rgb(11_31_54/0.04)]">
       <figcaption className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-[70ch]">
-          {n !== undefined && <p className="mb-2"><a href={`#exhibit-${n}`} className="inline-flex items-center rounded-md bg-masthead px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-on-dark hover:bg-masthead-3">Exhibit {n}</a></p>}
-          <h3 className="font-cond text-lg sm:text-xl font-semibold leading-snug">{title}</h3>
+          <H className="font-cond text-xl sm:text-2xl font-semibold leading-tight text-balance">{title}</H>
           {subtitle && <p className="text-sm text-ink-2 mt-1">{subtitle}</p>}
         </div>
         {table && (
@@ -35,7 +35,30 @@ export function Exhibit({ n, title, subtitle, source, table, children, controls 
           </div>
         ) : children}
       </div>
-      {source && <p className="text-xs text-ink-3 mt-4 leading-relaxed">Source: {source}</p>}
+      {so && <p className="mt-5 rounded-lg bg-sunken px-4 py-3 text-[15px]"><span className="font-semibold">What this means for you: </span>{so}</p>}
+      {(source || n !== undefined) && (
+        <div className="mt-4 flex items-start justify-between gap-4 text-xs text-ink-3">
+          {source ? (
+            <details className="fold group min-w-0">
+              <summary className="inline-flex items-center gap-1 rounded font-medium text-ink-2 hover:text-ink">Source and method<ChevronDown aria-hidden size={13} className="transition-transform group-open:rotate-180" /></summary>
+              <p className="mt-2 max-w-[95ch] leading-relaxed"><span className="hidden print:inline">Source: </span>{source}</p>
+            </details>
+          ) : <span />}
+          {n !== undefined && <a href={`#exhibit-${n}`} className="shrink-0 hover:text-ink hover:underline">Exhibit {n}</a>}
+        </div>
+      )}
     </figure>
+  );
+}
+
+// Supporting exhibits, one click away. Browsers open the fold by themselves when a link points at something inside it.
+export function MoreEvidence({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <details className="fold group">
+      <summary className="flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-3 text-sm font-medium hover:border-ink-3">
+        <Plus aria-hidden size={16} className="shrink-0 text-s1i transition-transform group-open:rotate-45" />{label}
+      </summary>
+      <div className="mt-4 grid gap-6">{children}</div>
+    </details>
   );
 }

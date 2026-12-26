@@ -60,7 +60,7 @@ export default function Industry() {
 
   return (
     <div>
-      <PageHeader step="diagnosis" title="What India ships decides the total bill; which mill makes it decides the cost per tonne"
+      <PageHeader step="diagnosis" photo="melt" title="Your product sets the bill. Your mill sets the cost per tonne."
         lede={`India sent ${(f.before / 1000).toFixed(1)} million tonnes of CBAM steel to the EU in 2025. The EU quota now leaves room for about ${(f.after / 1000).toFixed(1)} million. This page shows which products carry the bill, how India's default value compares, and which mills can absorb the cost.`} />
 
       <div className="grid gap-6">

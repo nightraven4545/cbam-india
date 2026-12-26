@@ -66,7 +66,7 @@ export function Workflow() {
 
 export function Takeaway({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex gap-2 rounded-lg border-l-4 border-s1 bg-surface px-4 py-3 text-[15px]">
+    <p className="flex gap-2 rounded-lg border border-line bg-surface px-4 py-3 text-[15px]">
       <TakeawayIcon aria-hidden size={18} className="mt-0.5 shrink-0 text-s1i" /><span><span className="font-semibold">Takeaway: </span>{children}</span>
     </p>
   );

@@ -11,7 +11,7 @@ export default function FormulaFlow() {
   return (
     <ol className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
       {STEPS.map((s, i) => (
-        <li key={s.k} className={`relative rounded-lg border border-line border-t-4 ${s.c} bg-surface p-3`}>
+        <li key={s.k} className={`relative rounded-lg border-2 ${s.c} bg-surface p-3`}>
           <p className="text-xs text-ink-3">Step {i + 1}</p>
           <p className="font-semibold leading-snug mt-0.5">{s.k}</p>
           <p className="text-sm text-ink-2 mt-1">{s.v}</p>

@@ -19,7 +19,7 @@ export default function Methodology() {
   const at80 = steel.reduce((a, p) => a + producerCost(p, DEFAULT_SCENARIO, "actual", { year: 2034, price: 80 }).net * p.euVolume.value, 0) / vol;
   return (
     <div>
-    <div className="mb-10"><PageHeader title="Methodology: one formula from the regulation, unit-tested, with every input graded for confidence" /><FormulaFlow /><p className="text-sm text-ink-2 mt-4">The same formula in a spreadsheet you can audit: <a href="/cbam-india-model.xlsx" download className="text-s1i underline underline-offset-2">download the Excel model</a> (Inputs, Rules, Calc with live formulas, Outputs).</p></div>
+    <div className="mb-10"><PageHeader title="Methodology: one formula, tested, with every input graded" lede="The legal formula, the inputs behind it, and what we are not sure about." /><FormulaFlow /><p className="text-sm text-ink-2 mt-4">The same formula in a spreadsheet you can audit: <a href="/cbam-india-model.xlsx" download className="text-s1i underline underline-offset-2">download the Excel model</a> (Inputs, Rules, Calc with live formulas, Outputs).</p></div>
     <article className="prose-cbam max-w-3xl">
 
       <h2>Core formula (definitive period)</h2>

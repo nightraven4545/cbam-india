@@ -41,7 +41,7 @@ export default function Approach() {
   ];
   return (
     <div>
-      <PageHeader step="question" title="One client question, four branches, eight hypotheses tested against a model of the regulation"
+      <PageHeader step="question" photo="coils" title="How we take a mill from question to decision"
         lede={<span className="inline-flex items-center gap-2 text-sm"><TimeIcon aria-hidden size={15} />3-minute read. Select any box in the issue tree to see what we found.</span>} />
     <div className="xl:grid xl:grid-cols-[1fr_190px] xl:gap-10">
       <div className="min-w-0">

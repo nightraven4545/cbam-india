@@ -132,9 +132,9 @@ export default function Dashboard() {
 
   return (
     <div>
-      <PageHeader step="model" title="Scenario model: test any producer, price path or policy, and every exhibit updates"
+      <PageHeader step="model" photo="coils" title="Test any producer, price or policy"
         lede={sector === "steel"
-          ? <>Unverified steel is charged on India&apos;s default of {product.defaultValue.value} tCO₂/t plus a mark-up; we estimate the five large mills at 1.9 to 2.7. Every number below is computed live from the regulation&apos;s formula.</>
+          ? <>Unverified steel is charged on India&apos;s default of {product.defaultValue.value} tCO₂/t plus a mark-up; we estimate the five large mills at 1.9 to 2.7. Every number updates as you change the inputs.</>
           : sector === "cement"
           ? <>Cement is the contrast case: India barely exports it to the EU, but electricity emissions are charged by law, so renewables and waste-heat recovery cut CBAM directly.</>
           : <>For aluminium, only anode and PFC emissions (about 1.7–1.8 t) are charged today, not the 14–15 t from captive coal power. Use the indirect-emissions stress test to see what changes if that rule moves.</>} />

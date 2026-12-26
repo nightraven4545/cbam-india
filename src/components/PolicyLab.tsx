@@ -9,7 +9,6 @@ import { cbamFactor, defaultMarkup, priceIn } from "@/lib/cbam";
 import { Slider, eur, m, pct } from "./ui";
 import { TreemapChart } from "./consulting/charts";
 import { Exhibit } from "./consulting/Exhibit";
-import { Takeaway } from "./consulting/ApproachParts";
 import { LawBadge } from "./visual/indicators";
 
 const S = DEFAULT_SCENARIO;
@@ -28,7 +27,7 @@ export function CarbonPrice() {
   const big = (n: number) => (n >= 1e9 ? `€${(n / 1e9).toFixed(1)}bn` : m(n));
   const all = rows[2], ccts = rows[1];
   return (
-    <Exhibit n={1} title={price === 0 ? "With no carbon price in India there is nothing to credit" : `At ${eur(price)} a tonne an export levy earns no EU credit, CCTS earns about ${m(ccts.credited)} a year, and a price on all steel costs ${big(all.paid)} to earn ${m(all.credited)}`}
+    <Exhibit n={1} title={price === 0 ? "With no carbon price in India there is nothing to credit" : `A levy on exports earns nothing; a price on all steel costs ${big(all.paid)} to earn ${m(all.credited)}`} so={price === 0 ? undefined : `At ${eur(price)} a tonne, CCTS earns about ${m(ccts.credited)} a year. No design lets India keep most of the CBAM money.`}
       subtitle="Three designs at the same carbon price, in 2027: what Indian industry would pay at home, and what the EU would take off the CBAM bill"
       source={<>Implementing Reg. (EU) 2026/2498, Arts. 7 and 9 and recital 13; draft CCTS steel notification G.S.R. 517(E), 26 June 2026 ({CCTS_DRAFT.units} units, {CCTS_DRAFT.mtCO2} MtCO₂e, average cut {(CCTS_DRAFT.cut * 100).toFixed(1)}%). EU credit is an upper bound: it covers the steel India can ship inside the quota at the five mills&apos; average verified intensity. All designs are zero in 2026. We cap the credit at the CBAM cost; that cap is our choice, not a rule in the act.</>}
       table={{ columns: ["Design", "Paid in India 2027 € m", "EU credit 2027 € m", "EU credit 2027–34 € m", "Status"], rows: rows.map((r) => [r.name, Math.round(r.paid / 1e6), Math.round(r.credited / 1e6), Math.round(r.total / 1e6), r.statusText]) }}
@@ -73,7 +72,7 @@ export function Radar() {
   );
   return (
     <>
-      <Exhibit n={2} title={`In ${year}, engineering goods already in CBAM cost ${m(tot("df", "inScope"))} a year on defaults (${m(tot("v", "inScope"))} verified)${adopted && year >= 2028 ? `; the agreed 2028 extension would add up to ${m(tot("df", "agreed"))}` : ""}`}
+      <Exhibit n={2} title={`Engineering goods already owe ${m(tot("df", "inScope"))} a year on defaults`} so={`With verified data the ${year} bill is ${m(tot("v", "inScope"))}.${adopted && year >= 2028 ? ` The agreed 2028 extension would add up to ${m(tot("df", "agreed"))} on defaults.` : ""}`}
         subtitle="Downstream radar: EU imports from India in 2025 by heading, with the yearly CBAM cost before pass-through. The agreed extension is not adopted, so its figures are an upper bound"
         source="Eurostat Comext DS-045409, 2025; official defaults and benchmarks per heading (Implementing Regs. (EU) 2026/1740 and 2025/2620). Verified intensities (steel 2.2, aluminium 1.8) and metal shares are grade D. The extension covers 417 tariff lines (Council doc. 16912/26), often only part of a heading, and has no default values yet, so whole headings are priced at hot-rolled steel's values."
         table={{ columns: ["HS", "Product", "EU imports € m", "Status", "Cluster", "CBAM/yr verified €", "CBAM/yr defaults €", "% of value"], rows: rows.map((r) => [r.hs, r.product, Math.round(r.eurM), r.status === "inScope" ? "In scope (law)" : "Agreed for 2028", r.cluster, Math.round(r.v), Math.round(r.df), `${(r.pctValue * 100).toFixed(1)}%`]) }}
@@ -103,8 +102,7 @@ export function Radar() {
         </div>
       </Exhibit>
 
-      <Takeaway>{`${clusters[0]?.cluster} and ${clusters[1]?.cluster} carry the most CBAM on defaults in ${year}: shared verification desks and mill data should start there.`}</Takeaway>
-      <Exhibit n={3} title={`${clusters.slice(0, 3).map((c) => c.cluster).join(", ")} are the most exposed engineering hubs in ${year}`}
+      <Exhibit n={3} title={`${clusters.slice(0, 3).map((c) => c.cluster).join(", ")} are the most exposed hubs`} so={`Shared verification desks and mill data should start in ${clusters[0]?.cluster} and ${clusters[1]?.cluster}.`}
         subtitle="Annual CBAM on India's default values by engineering hub (MSME clusters and states as listed in the trade data), € million; each heading's cost is split equally across the hubs it lists"
         source="Downstream radar above; cluster attribution is an analyst mapping of HS headings to known MSME clusters (grade D)."
         table={{ columns: ["Cluster", "In scope € m", "Agreed € m", "Headings"], rows: clusters.map((c) => [c.cluster, +(c.inScope / 1e6).toFixed(1), +(c.agreed / 1e6).toFixed(1), c.headings.join(", ")]) }}>
@@ -158,7 +156,7 @@ export function MsmeCalc() {
   const certsV = Math.max(0, intensity - F * B), certsD = Math.max(0, PRODUCTS.steel.defaultValue.value * (1 + defaultMarkup(year)) - F * B);
   const v = downstreamCostPerUnit(weight, share, certsV, P), d = downstreamCostPerUnit(weight, share, certsD, P);
   return (
-    <Exhibit n={4} title={`A ${weight.toFixed(1)} kg steel part costs ${eur(v, 2)} in CBAM with verified mill data and ${eur(d, 2)} on India's default: ${(d / Math.max(v, 1e-9)).toFixed(1)}× more`}
+    <Exhibit n={4} title={`Verified mill data makes a small part ${(d / Math.max(v, 1e-9)).toFixed(1)}× cheaper to ship`} so={`A ${weight.toFixed(1)} kg steel part costs ${eur(v, 2)} in CBAM with verified mill data and ${eur(d, 2)} on India's default value.`}
       subtitle="MSME calculator: for a Ludhiana fastener maker or a Rajkot casting shop, the steel content priced at your mill's verified intensity vs India's default value"
       source="Free-allocation benchmark: BF-BOF hot-rolled value as a proxy (downstream benchmarks will be set per good if the extension is adopted). Default 4.28 tCO₂/t plus the year's mark-up."
       controls={
@@ -174,7 +172,7 @@ export function MsmeCalc() {
         <p className="text-xs text-ink-3 inline-flex items-center gap-1.5"><Package aria-hidden size={14} />Per unit exported to the EU, {year}</p>
         <FormulaRow I={ShieldCheck} label="With your mill's verified data" tone="s1" kg={weight * share} certs={certsV} price={P} perUnit={v} unitPrice={unitPrice} />
         <FormulaRow I={TriangleAlert} label="On India's default value + mark-up" tone="s2" kg={weight * share} certs={certsD} price={P} perUnit={d} unitPrice={unitPrice} />
-        <p className="rounded-lg border-l-4 border-s3 bg-sunken px-3 py-2 text-sm inline-flex items-start gap-2"><ShieldCheck aria-hidden size={16} className="mt-0.5 text-s3i shrink-0" />Ask your steel supplier for its verified CBAM emissions per tonne. It is the single cheapest way for an MSME to cut this cost.</p>
+        <p className="rounded-lg bg-sunken px-3 py-2 text-sm inline-flex items-start gap-2"><ShieldCheck aria-hidden size={16} className="mt-0.5 text-s3i shrink-0" />Ask your steel supplier for its verified CBAM emissions per tonne. It is the single cheapest way for an MSME to cut this cost.</p>
       </div>
     </Exhibit>
   );
