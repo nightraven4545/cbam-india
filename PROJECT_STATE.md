@@ -3,9 +3,9 @@
 Last updated: 26 December 2026, January 2027 edition. Older history is in Git.
 
 ## Status
-- Live: https://cbam-india.vercel.app, October edition with the December clean-up. Vercel deploys `main` automatically.
-- The January edition is on `release/2027-q1` (draft PR 3 on GitHub). It merges after the Commission publishes the official Q4 2026 certificate price, due 4 January 2027.
-- 100 tests. CI runs lint, tests and build on every pull request.
+- Live: https://cbam-india.vercel.app, January 2027 edition (`v2027.1`, released 26 December 2026). Vercel deploys `main` automatically.
+- The Q4 2026 certificate price, €85.49, is provisional. The Commission publishes the official one on 4 January 2027.
+- 103 tests. CI runs lint, tests and build on every pull request.
 
 ## Where things are
 - `src/lib/cbam.ts`: every rule and price. `india.ts`: the headline bill and the CSV. `desk.ts`: the Carbon Desk. `vintage.ts`: October's result, frozen. `xlsx.ts`: the workbook.
@@ -25,10 +25,10 @@ chrome --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-
 chrome --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf=public/CBAM-India-what-changed.pdf http://localhost:3000/changes
 ```
 
-## Release checklist
+## Update after 4 January 2027
 - Put the official Q4 price in `CERT_PRICES_2026` and drop "Q4 provisional" from `PRICE_BASIS`, the ESG price ladder, `sources.ts` and the README. Print the PDFs and take the screenshots again.
 - Recheck: 2027 benchmarks, the Egypt and Türkiye default values, the certificate-sales act (objection period to about 26 January).
-- If the date moves, change 4 January 2027 in `sitemap.ts`, `layout.tsx`, `xlsx.ts` and `CITATION.cff`.
+- Set the new date in `sitemap.ts`, `layout.tsx`, `xlsx.ts` and `CITATION.cff`.
 
 ## Known gaps
 - Mill intensities and EU volumes are estimates (grade D). Benchmarks after 2026 are provisional.
