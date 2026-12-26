@@ -269,7 +269,7 @@ export default function Dashboard() {
                         <XAxis dataKey="year" tick={AXIS} tickLine={false} />
                         <YAxis tick={AXIS} tickFormatter={(v) => `€${v}`} tickLine={false} axisLine={false} />
                         <Tooltip {...TIP} formatter={(v: number) => eur(v)} />
-                        <Legend wrapperStyle={{ fontSize: 12 }} />
+                        <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v: string) => <span style={{ color: "var(--ink-2)" }}>{v}</span>} />
                         <ReferenceLine x={s.year} stroke="var(--ink-3)" strokeDasharray="3 3" />
                         <Line dataKey="default" name="EU default + mark-up" stroke="var(--s2)" strokeWidth={2} dot={{ r: 4 }} isAnimationActive={false} />
                         <Line dataKey="actual" name="Verified actual" stroke="var(--s1)" strokeWidth={2} dot={{ r: 4 }} isAnimationActive={false} />

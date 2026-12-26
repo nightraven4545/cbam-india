@@ -29,7 +29,7 @@ export function RoadmapGantt({ items, num }: { items: Initiative[]; num: Map<str
     <div tabIndex={0} role="region" aria-label="Roadmap timeline 2026 to 2034" className="relative overflow-x-auto">
       <div className="min-w-[860px] grid grid-cols-[260px_repeat(9,minmax(0,1fr))] text-sm">
         <div />
-        {YRS.map((y) => <div key={y} className={`text-center text-xs pb-2 font-medium ${y === 2030 ? "text-s2i" : "text-ink-3"}`}>{y}{y === 2030 && <span className="block text-[10px] font-normal">allocation step</span>}</div>)}
+        {YRS.map((y) => <div key={y} className={`text-center text-xs pb-2 font-medium ${y === 2030 ? "text-s2i" : "text-ink-3"}`}>{y}{y === 2030 && <span className="block text-[11px] font-normal">allocation step</span>}</div>)}
 
         <div className="flex items-center gap-1.5 py-2 pr-3 border-t border-line font-semibold"><Scale aria-hidden size={15} className="text-ink-3" />EU regulation</div>
         {YRS.map((y) => {

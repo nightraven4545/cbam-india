@@ -56,7 +56,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}" }} />
       </head>
       <body className="antialiased min-h-screen">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-bg">Skip to content</a>
+        <a href="#main" className="fixed left-3 top-3 z-50 -translate-y-20 rounded-md bg-ink px-3 py-2 text-bg focus:translate-y-0">Skip to content</a>
         <Nav />
         <main id="main" className="mx-auto max-w-[1240px] px-4 py-8 sm:py-10">{children}<PageExtras /></main>
         <footer className="on-dark bg-masthead text-on-dark-2 print:hidden">

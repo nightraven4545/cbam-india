@@ -12,7 +12,7 @@ export function RouteMix({ data }: { data: { name: string; "BF-BOF": number; "DR
           <XAxis type="number" tick={AXIS} tickFormatter={(v) => `${Math.round(v * 100)}%`} tickLine={false} />
           <YAxis type="category" dataKey="name" tick={AXIS} width={130} tickLine={false} />
           <Tooltip {...TIP} formatter={(v: number) => `${Math.round(v * 100)}%`} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v: string) => <span style={{ color: "var(--ink-2)" }}>{v}</span>} />
           <Bar dataKey="BF-BOF" stackId="r" fill="var(--neutral)" isAnimationActive={false} />
           <Bar dataKey="DRI-EAF" stackId="r" fill="var(--s1)" radius={[0, 4, 4, 0]} isAnimationActive={false} />
         </BarChart>
@@ -35,7 +35,7 @@ export function GapChart({ data }: { data: { name: string; covered2026: number; 
                 <XAxis type="number" tick={AXIS} domain={[0, 3]} tickLine={false} />
                 <YAxis type="category" dataKey="name" tick={AXIS} width={130} tickLine={false} />
                 <Tooltip {...TIP} formatter={(v: number) => `${v.toFixed(2)} t`} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v: string) => <span style={{ color: "var(--ink-2)" }}>{v}</span>} />
                 <Bar dataKey={`covered${y}`} name="Covered (free)" stackId="g" fill="var(--neutral)" isAnimationActive={false} />
                 <Bar dataKey={`gap${y}`} name="Charged" stackId="g" fill="var(--s2)" radius={[0, 4, 4, 0]} isAnimationActive={false}>
                   <LabelList dataKey={`gap${y}`} position="right" formatter={(v: number) => v.toFixed(2)} style={{ fill: "var(--ink-2)", fontSize: 11 }} />
@@ -71,7 +71,7 @@ export function Footprint({ data }: { data: { name: string; charged: number; unc
           <XAxis type="number" tick={AXIS} tickLine={false} />
           <YAxis type="category" dataKey="name" tick={AXIS} width={140} tickLine={false} />
           <Tooltip {...TIP} formatter={(v: number) => `${v.toFixed(2)} tCO₂/t`} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v: string) => <span style={{ color: "var(--ink-2)" }}>{v}</span>} />
           <Bar dataKey="charged" name="Charged by CBAM today" stackId="f" fill="var(--s2)" isAnimationActive={false} />
           <Bar dataKey="uncharged" name="Not charged (electricity)" stackId="f" fill="var(--neutral)" radius={[0, 4, 4, 0]} isAnimationActive={false} />
         </BarChart>
