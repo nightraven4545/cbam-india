@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { faq } from "./faq";
 import { facts } from "./storyline";
 import { bridge } from "./vintage";
-import { atRisk, deskPrice, holding, owed, valueAtRisk } from "./desk";
+import { atRisk, cashCalendar, deskPrice, holding, owed, valueAtRisk } from "./desk";
 
 // The README quotes engine outputs; this keeps it honest when data or rules change.
 describe("README", () => {
@@ -28,7 +28,7 @@ describe("README", () => {
   it("quotes the Carbon Desk numbers", () => {
     const n0 = (n: number) => Math.round(n).toLocaleString("en-GB"), em = (n: number) => `€${(n / 1e6).toFixed(1)}m`;
     const gap = holding("force") - holding("agreed");
-    for (const s of [`${n0(owed(2027))} certificates`, em(atRisk(0)), em(valueAtRisk(atRisk(0))), n0(gap), em(gap * deskPrice(2027))]) expect(readme, s).toContain(s);
+    for (const s of [`${n0(owed(2027))} certificates`, em(atRisk(0)), em(valueAtRisk(atRisk(0))), n0(gap), em(gap * deskPrice(2027)), `${em(cashCalendar("force").reduce((s, r) => s + r.cost26 + r.cost27, 0))} in cash`]) expect(readme, s).toContain(s);
   });
   it("links only to files that exist in the repository", () => {
     for (const [, f] of readme.matchAll(/(?:\]\(|src=")(docs\/[^)"#]+|CITATION\.cff)/g)) expect(existsSync(join(__dirname, "../..", f)), f).toBe(true);

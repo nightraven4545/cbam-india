@@ -90,13 +90,13 @@ From 1 July 2026 India's EU steel quota fell from 2.79 Mt to 1.94 Mt a year, wit
 - **[One tonne of coil](https://cbam-india.vercel.app/roadmap#exhibit-1).** Verified data, efficiency, scrap and biochar cut the 2026–34 average from €451 to €120.
 - **[Five mills compared](https://cbam-india.vercel.app/industry#exhibit-5).** Only Tata Steel keeps more than a quarter of its margin in 2030, even with verified data.
 - **[Three carbon-price designs](https://cbam-india.vercel.app/policy#exhibit-1).** What India would pay at home against what the EU would credit.
-- **[Carbon Desk](https://cbam-india.vercel.app/desk).** An example mill sells 100,000 t of coil a year to the EU. It leaves 89,850 certificates to buy for 2027. With no hedge, €27.0m is open to the carbon price over 2027 to 2029, with a 10-day value at risk of €2.7m. An agreed rule change would cut what the importer must hold at the end of 2027 by 104,000 certificates, about €9.0m of cash.
+- **[Carbon Desk](https://cbam-india.vercel.app/desk).** An example mill sells 100,000 t of coil a year to the EU. It leaves 89,850 certificates to buy for 2027. With no hedge, €27.0m is open to the carbon price over 2027 to 2029, with a 10-day value at risk of €2.7m. An agreed rule change would cut what the importer must hold at the end of 2027 by 104,000 certificates, about €9.0m of cash. In 2027 the EU buyer needs €19.8m in cash, because it pays for 2026 and must hold certificates for 2027 at the same time.
 - **[Six risks to the plan](https://cbam-india.vercel.app/roadmap#risks).** The first: the EU can restrict verified data for a product and origin.
 
 <table>
 <tr>
 <td width="50%"><a href="https://cbam-india.vercel.app/roadmap#exhibit-1"><img src="docs/screenshots/one-tonne.png" alt="Waterfall: CBAM on one tonne of coil falls with verified data, then efficiency, then scrap and biochar"></a></td>
-<td width="50%"><a href="https://cbam-india.vercel.app/desk#exhibit-1"><img src="docs/screenshots/desk-hedge.png" alt="Carbon Desk: certificates owed by year, split into price fixed, hedged and open, with a hedge-cover slider"></a></td>
+<td width="50%"><a href="https://cbam-india.vercel.app/desk#exhibit-4"><img src="docs/screenshots/desk-hedge.png" alt="Carbon Desk: certificates owed by year, split into price fixed, hedged and open, with a hedge-cover slider"></a></td>
 </tr>
 <tr>
 <td align="center"><sub>One tonne of coil, 2026–34 average</sub></td>
@@ -104,7 +104,7 @@ From 1 July 2026 India's EU steel quota fell from 2.79 Mt to 1.94 Mt a year, wit
 </tr>
 </table>
 
-<a href="https://cbam-india.vercel.app/desk#exhibit-3"><img src="docs/screenshots/desk-holding.png" alt="Carbon Desk: certificates an importer must hold at each 2027 quarter-end, with a switch between the law in force and the agreed amendment" width="100%"></a>
+<a href="https://cbam-india.vercel.app/desk#exhibit-1"><img src="docs/screenshots/desk-lifecycle.png" alt="Carbon Desk: the six steps in the life of a CBAM certificate, with dates for 2026 and 2027 imports" width="100%"></a>
 
 ## What's inside
 
@@ -112,11 +112,11 @@ From 1 July 2026 India's EU steel quota fell from 2.79 Mt to 1.94 Mt a year, wit
 |---|---|
 | [**Summary**](https://cbam-india.vercel.app) | What is the answer? The bill, its range, a scorecard, five recommendations and quick answers |
 | [**What changed**](https://cbam-india.vercel.app/changes) | How did the number move since October, what did we withdraw, and which rules are final? |
-| [**Approach**](https://cbam-india.vercel.app/approach) | How did we get there? Issue tree, eight beliefs tested, data confidence |
-| [**Industry**](https://cbam-india.vercel.app/industry) | What drives the bill, and which mills are exposed? Quota, products, default values for 12 origins, risk matrix |
+| [**Approach**](https://cbam-india.vercel.app/approach) | How do we take a mill from question to decision? Five steps, the issue tree, eight beliefs tested, data confidence |
+| [**Industry**](https://cbam-india.vercel.app/industry) | Which product ships first, how does India compare with Türkiye and South Korea, and which mill can absorb the cost? Ten exhibits under four questions |
 | [**Model**](https://cbam-india.vercel.app/model) | What if? Live calculator for 10 producers: driver tree, Monte Carlo risk, delivered cost against Türkiye, China and EU mills, abatement curve, hydrogen option |
-| [**Roadmap**](https://cbam-india.vercel.app/roadmap) | What do we do, when, and who owns it? Twelve moves, KPIs and six risks |
-| [**Carbon Desk**](https://cbam-india.vercel.app/desk) | How big is the price risk, and who can hedge it? Position by year, 10-day value at risk, the 2027 holding rule, instruments and a contract clause |
+| [**Roadmap**](https://cbam-india.vercel.app/roadmap) | What do we do, when, and who owns it? The plan on a page, a 90-day checklist, twelve moves, KPIs and six risks |
+| [**Carbon Desk**](https://cbam-india.vercel.app/desk) | How big is the price risk, and who can hedge it? Certificate lifecycle and 2027 cash calendar, position by year, a limit check, hedge value, rupee risk, instruments and a contract clause |
 | [**Policy & MSMEs**](https://cbam-india.vercel.app/policy) | What should government do? Carbon-price designs, downstream radar, MSME clusters, per-unit calculator |
 | [**ESG & carbon**](https://cbam-india.vercel.app/esg) | How does this look through an ESG lens? Carbon prices, frameworks, disclosures, net-zero paths, greenwashing tests |
 | [Deck](https://cbam-india.vercel.app/deck) · [Case study](https://cbam-india.vercel.app/case-study) · [Methodology](https://cbam-india.vercel.app/methodology) · [Sources](https://cbam-india.vercel.app/sources) | Presentation mode, a three-minute write-up, the method with a comparison to other estimates, and every graded source |

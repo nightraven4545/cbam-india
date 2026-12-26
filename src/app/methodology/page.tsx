@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import { PRODUCERS, LEVERS, PRODUCTS, COMPETITORS, PEER_DEFAULTS, TRADED_INDIA_DDP, benchmarkFor } from "@/lib/data";
 import { ANALYSTS_2027, PRICE_2026, PRICE_BASIS, YEARS, cbamCostPerTonne, cbamFactor, defaultMarkup } from "@/lib/cbam";
@@ -21,7 +22,6 @@ export default function Methodology() {
     <div>
     <div className="mb-10"><PageHeader title="Methodology: one formula, tested, with every input graded" lede="The legal formula, the inputs behind it, and what we are not sure about." /><FormulaFlow /><p className="text-sm text-ink-2 mt-4">The same formula in a spreadsheet you can audit: <a href="/cbam-india-model.xlsx" download className="text-s1i underline underline-offset-2">download the Excel model</a> (Inputs, Rules, Calc with live formulas, Outputs).</p></div>
     <article className="prose-cbam max-w-3xl">
-
       <h2>Core formula (definitive period)</h2>
       <p><code>certificates/t = max(0, E_applied − F_t × CSCF_t × B)</code></p>
       <p><code>E_applied = verified actual</code>, or <code>India default × (1 + mark-up_t)</code> when the data is unverified</p>
@@ -40,7 +40,9 @@ export default function Methodology() {
         <li>Price: {PRICE_BASIS}. The futures path is the one the ECB used in its December 2026 projections. It sits just below the {ANALYSTS_2027.low} to {ANALYSTS_2027.high} euro range analysts published for 2027.</li>
       </ul>
 
-      <h2>The headline: all Indian steel</h2>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">The headline: all Indian steel</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <p>The total is the sum over {LINES.length} product lines of tonnes × (default value × mark-up − free allocation) × price. Each line averages the official values of its 8-digit codes, weighted by what India shipped in 2025.</p>
       <ul>
         <li>Volumes are 2025 imports (Eurostat, {(f.quota.before / 1000).toFixed(2)} Mt), held flat. Starting from 2023 or 2024 changes the total by less than €0.3bn, because the quota binds in every case.</li>
@@ -49,8 +51,11 @@ export default function Methodology() {
         <li>The figure is undiscounted. At 10% a year it is {bn(f.india.discounted)}. {pct(f.india.unmeasured)} comes from stainless, alloy, tubes, pig iron, ferro-alloys and articles, for which no Indian mill has published measured emissions. That is why we give no verified total.</li>
         <li>The 50% pass-through is an assumption. No producer publishes its share, and both sides of the market say the other should pay.</li>
       </ul>
-
-      <h2>How our number compares</h2>
+        </div>
+      </details>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">How our number compares</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <p>Sandbag put the cost of CBAM on Indian steel at €734m. October&apos;s headline here was €14.7bn, 20 times as much. Both can be right, because they answer different questions:</p>
       <table tabIndex={0}>
         <thead><tr><th>Difference</th><th>Factor</th></tr></thead>
@@ -73,8 +78,11 @@ export default function Methodology() {
         </tbody>
       </table>
       <p>In 2034 at €80 our verified average is {eur(at80)} a tonne against Sandbag&apos;s €184. Free allocation is zero by then, so the match checks average emissions only. It does not prove the model.</p>
-
-      <h2>Rule tables</h2>
+        </div>
+      </details>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">Rule tables</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <table tabIndex={0}>
         <thead><tr><th>Year</th>{YEARS.map((y) => <th key={y}>{y}</th>)}</tr></thead>
         <tbody>
@@ -83,8 +91,11 @@ export default function Methodology() {
           <tr><td>Default mark-up</td>{YEARS.map((y) => <td key={y}>{pct1(defaultMarkup(y))}</td>)}</tr>
         </tbody>
       </table>
-
-      <h2>Confidence grades</h2>
+        </div>
+      </details>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">Confidence grades</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <table tabIndex={0}>
         <tbody>
           <tr><td><strong>A</strong></td><td>CBAM-verified installation data (none public yet)</td></tr>
@@ -94,8 +105,11 @@ export default function Methodology() {
           <tr><td><strong>E</strong></td><td>EU default value</td></tr>
         </tbody>
       </table>
-
-      <h2>Producer inputs</h2>
+        </div>
+      </details>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">Producer inputs</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <table tabIndex={0}>
         <thead><tr><th>Producer</th><th>Sector</th><th>Benchmark</th><th>Direct t/t</th><th>Indirect t/t</th><th>EU Mt</th><th>Output Mt</th><th>EBITDA €/t</th><th>Sources</th></tr></thead>
         <tbody>
@@ -112,8 +126,11 @@ export default function Methodology() {
           ))}
         </tbody>
       </table>
-
-      <h2>Lever economics</h2>
+        </div>
+      </details>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">Lever economics</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <p>
         Per tonne of capacity: capex in 2026, then benefits from 2027 over the lever&apos;s life at a 10% discount rate.
         Annual benefit = avoided certificates × price × pass-through × EU share of output (or 100% for a dedicated EU line) + CCTS credit price × (direct + indirect cut) + green premium × direct cut × EU share − OPEX delta.
@@ -124,33 +141,48 @@ export default function Methodology() {
         <tbody>{LEVERS.map((l) => <tr key={l.id}><td>{l.name}</td><td>{l.sector}</td><td>{l.abatement}</td><td>{l.scope2Cut}</td><td>{l.capex}</td><td>{l.opexDelta}</td><td>{l.life}</td><td>{l.trl}</td></tr>)}</tbody>
       </table>
       <p>Lever ranges are D-grade, drawn from the IEA Iron &amp; Steel Technology Roadmap, the Ministry of Steel&apos;s &quot;Greening the Steel Sector in India&quot; (2024) and TERI/CSTEP studies, adjusted for Indian LNG, scrap and H₂ costs.</p>
-
-      <h2>Carbon-price risk (Monte Carlo)</h2>
+        </div>
+      </details>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">Carbon-price risk (Monte Carlo)</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <p>
         Prices follow the scenario path with a mean-reverting log deviation: <code>ln P_t = ln(path_t) + y_t − var(y_t)/2</code>, <code>y_t+1 = (1 − κ) y_t + σ ε</code>, with y fixed at 0 in 2026 because that year&apos;s prices are known. A variance correction keeps the simulated average on the path.
         Defaults: κ 0.3, σ 30%/yr (ESMA&apos;s daily figures for EU allowances work out at about 30%, 35% and 24% a year for 2023, 2024 and 2025), 2,000 paths and a fixed seed, so results are reproducible. We report P5, P50, P95 and CVaR95 (the mean of the worst 5%) of the 2026–34 exporter exposure.
         With σ = 0 the model collapses exactly to the deterministic case (unit-tested).
       </p>
-
-      <h2>Sensitivity (tornado)</h2>
+        </div>
+      </details>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">Sensitivity (tornado)</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <p>Each driver moves independently around the current scenario: certificate price ±20%, growth after 2029 ±2 pp, direct intensity ±20%, EU volume ±20%, pass-through from 30% to 100% (nobody publishes it), and the free-allocation path law ↔ COM(2026) 616. Bars are sorted by swing.</p>
-
-      <h2>Delivered-cost crossover</h2>
+        </div>
+      </details>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">Delivered-cost crossover</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <p>Delivered cost = price at an EU port × (1 + trade-defence duty) + CBAM at each certificate price. Port prices are December 2026 trade reports (grade C); competitor emissions are estimates (grade D). The EU mill&apos;s price already includes its carbon cost, so its line is flat. In practice it would move with the carbon price, which would push India&apos;s crossover higher.</p>
       <p>A check from the market: Fastmarkets reported Indian coil in Spain at €{TRADED_INDIA_DDP} a tonne, duty paid, on 2–3 December 2026. Our verified case gives {eur(deliveredCost(COMPETITORS[0], PRICE_2026, 2026, "law"))} and the default case {eur(deliveredCost(COMPETITORS[1], PRICE_2026, 2026, "law"))}, so buyers already price Indian coil as if it were verified.</p>
       <table tabIndex={0}>
         <thead><tr><th>Origin</th><th>EU port price €/t</th><th>Trade duty</th><th>tCO₂/t</th><th>Benchmark</th><th>Note</th></tr></thead>
         <tbody>{COMPETITORS.map((c) => <tr key={c.origin}><td>{c.origin}</td><td>{c.cfr}</td><td>{c.duty ? `${(c.duty * 100).toFixed(1)}%` : "none"}</td><td>{c.intensity.toFixed(2)}</td><td>{c.benchmark}</td><td>{c.note}</td></tr>)}</tbody>
       </table>
-
-      <h2>Country default values</h2>
+        </div>
+      </details>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">Country default values</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <p>From Implementing Reg. (EU) 2026/1740, Annex I, before the mark-up. Steel is CN 7208, aluminium 7601, cement 2523 29.</p>
       <table tabIndex={0}>
         <thead><tr><th>Sector</th><th>Country</th><th>Default tCO₂/t</th></tr></thead>
         <tbody>{(["steel", "aluminium", "cement"] as const).flatMap((k) => PEER_DEFAULTS[k].map((x) => <tr key={k + x.country}><td>{k}</td><td>{x.country}</td><td>{x.value}</td></tr>))}</tbody>
       </table>
-
-      <h2>Other methods</h2>
+        </div>
+      </details>
+      <details className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">Other methods</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <ul>
         <li><strong>Carbon price designs:</strong> credit per tonne = min(CBAM cost, price × emissions × share covered). The share is zero for an export levy, 5.6% for CCTS (the average cut in the draft steel targets) and all of it for a price on all output. Tonnes are what India can ship inside the quota, at the five mills&apos; average verified emissions.</li>
         <li><strong>Downstream radar:</strong> 2025 EU imports by 4-digit heading (Eurostat). Cost = tonnes × max(0, E − F_t × B) × P with the official default and benchmark of each heading, or 2.2 t verified for steel. Headings that join in 2028 have no default yet, so they use hot-rolled steel&apos;s values on the whole heading: an upper bound.</li>
@@ -158,8 +190,11 @@ export default function Methodology() {
         <li><strong>H₂ real option:</strong> a CRR binomial lattice on the certificate price (u = e^σ, centred on the scenario path, 10% discount). It is an American option to invest 2026–34. Project value at exercise = 25 years of avoided CBAM on a dedicated EU line × pass-through + green premium − an H₂ OPEX premium that falls with the H₂ cost, minus capex. The new line earns the lower DRI benchmark (0.481). After exercise, prices follow scenario growth. The trigger we quote is the certificate price at which building in 2034, the last year modelled, breaks even.</li>
         <li><strong>Cement:</strong> indirect emissions are charged by law. Defaults (1.48 t) are taken as already covering them. Intensities are on an OPC basis (CN 2523 29); blended cements fall under other CN codes.</li>
       </ul>
-
-      <h2>Known limitations</h2>
+        </div>
+      </details>
+      <details open className="fold group border-t border-line">
+        <summary className="flex items-center justify-between gap-4 py-3"><h2 className="!m-0 !text-xl">Known limitations</h2><ChevronDown aria-hidden size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" /></summary>
+        <div className="pb-5">
       <ul>
         <li>Volumes are held flat to 2034. Lost trade, price changes in Europe and new Indian quota are not modelled.</li>
         <li>The five-mill figures use hot-rolled coil for every tonne. Coated and stainless products differ; the all-India total prices each product on its own.</li>
@@ -168,6 +203,8 @@ export default function Methodology() {
         <li>Company Scope 1+2 figures on the ESG page use wider boundaries than the direct emissions used here, so the two do not match.</li>
         <li>The headline numbers on this site are computed by the model and tested. Scores, plan dates and some context figures are typed.</li>
       </ul>
+        </div>
+      </details>
     </article>
     </div>
   );

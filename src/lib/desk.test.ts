@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { cbamCostPerTonne, PRICE_2026, priceIn } from "./cbam";
 import { DEFAULT_RISK } from "./risk";
-import { atRisk, BOOK, DESK_YEARS, explain, holding, owed, position, STRESS, valueAtRisk } from "./desk";
+import { FX } from "./data";
+import { atRisk, BOOK, cashCalendar, coverForLimit, crore, DESK_YEARS, deskPrice, explain, hedgeValue, holding, INR_HIGH_2026, LIFECYCLE, owed, position, STRESS, valueAtRisk } from "./desk";
 
 const row = (cover: number, year: number) => position(cover).find((r) => r.year === year)!;
 
@@ -78,5 +79,51 @@ describe("explain", () => {
     expect(x.volume).toBeGreaterThan(0);
     expect(x.intensity).toBeLessThan(0);
     expect(x.policy).toBeCloseTo(110_000 * 0.05 * 1.37 * 89.6, 4);
+  });
+});
+
+describe("limit check", () => {
+  it("finds the cover that puts value at risk exactly on the limit", () => {
+    const c = coverForLimit(1_000_000);
+    expect(valueAtRisk(atRisk(c))).toBeCloseTo(1_000_000, 2);
+  });
+  it("needs no hedge under a loose limit and a full hedge under a zero limit", () => {
+    expect(coverForLimit(1e9)).toBe(0); expect(coverForLimit(0)).toBe(1);
+  });
+});
+
+describe("hedge value", () => {
+  it("is zero with no hedge, and zero in a year locked at the model price", () => {
+    expect(hedgeValue(0, 80).every((r) => r.value === 0)).toBe(true);
+    expect(hedgeValue(1, deskPrice(2028)).find((r) => r.year === 2028)!.value).toBe(0);
+  });
+  it("gains when the market is above the locked price and never includes 2026", () => {
+    const h = hedgeValue(0.5, 80);
+    expect(h.map((r) => r.year)).toEqual([2027, 2028, 2029]);
+    expect(h[0].value).toBeCloseTo(0.5 * 89_850 * (deskPrice(2027) - 80), 4);
+  });
+});
+
+describe("rupees", () => {
+  it("converts €1m at ₹100 into ₹10 crore", () => expect(crore(1e6, 100)).toBe(10));
+  it("stresses against a rate above today's", () => expect(INR_HIGH_2026).toBeGreaterThan(FX.inr));
+});
+
+describe("2027 cash calendar", () => {
+  for (const rule of ["force", "agreed"] as const) it(`adds up to the 2026 bill plus the ${rule} holding`, () => {
+    const c = cashCalendar(rule), sum = (k: "for26" | "for27" | "cost26" | "cost27") => c.reduce((s, r) => s + r[k], 0);
+    expect(sum("for26")).toBeCloseTo(owed(2026), 6);
+    expect(sum("for27")).toBeCloseTo(holding(rule), 6);
+    expect(sum("cost26")).toBeCloseTo(owed(2026) * deskPrice(2026), 2);
+    expect(sum("cost27")).toBeCloseTo(holding(rule) * deskPrice(2027), 2);
+  });
+});
+
+describe("certificate lifecycle", () => {
+  const at = (id: string, y: 2026 | 2027) => LIFECYCLE.find((s) => s.id === id)!.d[y][0];
+  it("follows Arts. 22 to 24 of the regulation", () => {
+    expect([at("surrender", 2026), at("refund", 2026), at("cancel", 2026)]).toEqual(["30 September 2027", "By 31 October 2027", "1 November 2027"]);
+    expect([at("surrender", 2027), at("refund", 2027), at("cancel", 2027)]).toEqual(["30 September 2028", "By 31 October 2028", "1 November 2029"]);
+    expect(at("hold", 2026)).toBe("Not required");
   });
 });

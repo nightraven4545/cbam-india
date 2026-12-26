@@ -130,7 +130,9 @@ foreignObject > * { vertical-align: top; }
 /* Folded detail: "Source and method" and "More evidence". Paper shows everything. */
 details.fold > summary { cursor: pointer; list-style: none; }
 details.fold > summary::-webkit-details-marker { display: none; }
-@media print { details.fold::details-content { content-visibility: visible; display: block; } details.fold > summary { display: none; } }
+@media print { details.fold::details-content { content-visibility: visible; display: block; } details.fold > summary:not(:has(h2)) { display: none; } }
+
+p, li, dd { text-wrap: pretty; }
 
 /* Data tables */
 .dtable { width: 100%; border-collapse: collapse; font-size: .8125rem; }
