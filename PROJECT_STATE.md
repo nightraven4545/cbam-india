@@ -5,7 +5,7 @@ Last updated: 26 December 2026, January 2027 edition. Older history is in Git.
 ## Status
 - Live: https://cbam-india.vercel.app, January 2027 edition (`v2027.1`, released 26 December 2026). Vercel deploys `main` automatically.
 - The Q4 2026 certificate price, €85.49, is provisional. The Commission publishes the official one on 4 January 2027.
-- 103 tests. CI runs lint, tests and build on every pull request.
+- 112 tests. CI runs lint, tests and build on every pull request.
 
 ## Where things are
 - `src/lib/cbam.ts`: every rule and price. `india.ts`: the headline bill and the CSV. `desk.ts`: the Carbon Desk. `vintage.ts`: October's result, frozen. `xlsx.ts`: the workbook.
