@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, MessageCircleQuestion } from "lucide-react";
 import type { Hypothesis } from "@/lib/storyline";
-import { AnsweredIcon, RejectedIcon, RefinedIcon, DataIcon, EngineIcon, AnalysisIcon, SynthesisIcon, RoadmapIcon, TakeawayIcon } from "@/components/visual/icons";
+import { AnsweredIcon, RejectedIcon, RefinedIcon, DataIcon, EngineIcon, SynthesisIcon, RoadmapIcon, TakeawayIcon } from "@/components/visual/icons";
 
 const VERDICT = {
   confirmed: { I: AnsweredIcon, t: "Confirmed", c: "text-s3i" },
@@ -22,11 +21,11 @@ export function HypothesisScorecard({ items }: { items: Hypothesis[] }) {
         return (
           <li key={h.h}>
             <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}
-              className="w-full grid grid-cols-[28px_1fr_auto] sm:grid-cols-[28px_1fr_120px_200px_20px] items-center gap-3 px-3 py-3 text-left hover:bg-sunken">
+              className="w-full grid grid-cols-[28px_1fr] sm:grid-cols-[28px_1fr_120px_200px_20px] items-center gap-3 px-3 py-3 text-left hover:bg-sunken">
               <I aria-hidden size={20} className={c} />
               <span className="font-medium leading-snug">{h.h}</span>
               <span className={`hidden sm:inline text-sm font-medium ${c}`}>{t}</span>
-              <span className="text-right sm:text-left">
+              <span className="col-start-2 sm:col-start-auto">
                 <span className="block font-cond text-xl font-semibold leading-none">{h.figure}</span>
                 <span className="block text-[11px] text-ink-3 mt-1">{h.figureLabel}</span>
               </span>
@@ -40,24 +39,29 @@ export function HypothesisScorecard({ items }: { items: Hypothesis[] }) {
   );
 }
 
+// The engagement in five steps: what the mill brings, what we do, what the mill receives. Every deliverable links to the real one.
 const FLOW = [
-  { I: DataIcon, t: "Sources", d: "EUR-Lex, Commission prices, Eurostat, FY26 filings", href: "/sources" },
-  { I: EngineIcon, t: "Regulation engine", d: "CBAM formula as code, unit-tested", href: "/methodology" },
-  { I: AnalysisIcon, t: "Seven analyses", d: "Exposure, risk, competitiveness, levers, trade, timing, policy", href: "/model" },
-  { I: SynthesisIcon, t: "Synthesis", d: "Hypotheses tested, cost per tonne", href: "/" },
-  { I: RoadmapIcon, t: "Roadmap", d: "12 initiatives, owners, KPIs", href: "/roadmap" },
+  { I: MessageCircleQuestion, t: "Frame", give: "The question, and one person who decides", work: "Split it into four branches", get: "Issue tree", href: "#tree" },
+  { I: DataIcon, t: "Gather", give: "Plant emissions, EU shipments, contracts", work: "Grade every input from A to E", get: "Graded sources", href: "/sources" },
+  { I: EngineIcon, t: "Model", give: "An hour with finance to check the inputs", work: "Run the legal formula on every product", get: "Excel model", href: "/cbam-india-model.xlsx" },
+  { I: SynthesisIcon, t: "Test", give: "What your team believes today", work: "Test each belief against a number", get: "Eight verdicts", href: "#hypotheses" },
+  { I: RoadmapIcon, t: "Decide", give: "A steering committee", work: "Rank the moves by value and ease", get: "Roadmap with owners", href: "/roadmap" },
 ];
 export function Workflow() {
   return (
-    <ol className="grid gap-3 md:grid-cols-5">
+    <ol className="grid gap-y-6 lg:grid-cols-5">
       {FLOW.map((s, i) => (
-        <li key={s.t} className="relative">
-          <Link href={s.href} className="block h-full rounded-lg border border-line bg-surface p-3 hover:border-ink-3">
-            <s.I aria-hidden size={20} className="text-s1i" />
-            <p className="font-semibold mt-2">{s.t}</p>
-            <p className="text-xs text-ink-2 mt-1">{s.d}</p>
-          </Link>
-          {i < FLOW.length - 1 && <span aria-hidden className="hidden md:block absolute top-1/2 -right-3 w-3 h-0.5 bg-ink-3" />}
+        <li key={s.t} className="relative grid grid-cols-[3rem_1fr] gap-x-4 lg:block lg:pr-5">
+          {i < FLOW.length - 1 && <span aria-hidden className="absolute left-6 top-12 h-[calc(100%-1.5rem)] w-0.5 bg-line lg:left-12 lg:top-6 lg:h-0.5 lg:w-[calc(100%-3rem)]" />}
+          <span className="relative grid h-12 w-12 place-items-center rounded-full bg-masthead text-on-dark"><s.I aria-hidden size={22} /></span>
+          <div>
+            <h3 className="font-cond text-xl font-semibold lg:mt-3">{i + 1}. {s.t}</h3>
+            <dl className="mt-2 grid gap-2 text-sm">
+              <div><dt className="text-xs text-ink-3">You bring</dt><dd>{s.give}</dd></div>
+              <div><dt className="text-xs text-ink-3">We do</dt><dd>{s.work}</dd></div>
+              <div><dt className="text-xs text-ink-3">You get</dt><dd><a href={s.href} className="inline-flex items-center gap-1 font-semibold text-s1i underline underline-offset-2">{s.get}<ArrowRight aria-hidden size={14} /></a></dd></div>
+            </dl>
+          </div>
         </li>
       ))}
     </ol>
