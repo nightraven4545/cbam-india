@@ -7,7 +7,7 @@ import {
   BookOpen, Briefcase, ChevronDown, Compass, Factory, FileSpreadsheet, FileText, FlaskConical, Gauge, History, Home, Landmark, Leaf, Menu, Moon,
   Presentation, Route, SlidersHorizontal, Sun, X, type LucideIcon,
 } from "lucide-react";
-import { Flag } from "./visual/indicators";
+import { Mark } from "./visual/Mark";
 
 type Item = { href: string; label: string; I: LucideIcon; download?: boolean };
 const PRIMARY: Item[] = [
@@ -38,12 +38,11 @@ function ItemLink({ n, className, children, current }: { n: Item; className: str
     : <Link href={n.href} aria-current={current ? "page" : undefined} className={className}>{children}</Link>;
 }
 
+// The site mark and name.
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 mr-3 shrink-0 text-on-dark" aria-label="CBAM India, summary">
-      <span className="flex items-center gap-1 rounded-md bg-white/10 px-1.5 py-1" aria-hidden>
-        <Flag code="IN" size={11} /><span className="text-[10px] text-on-dark-2">→</span><Flag code="EU" size={11} />
-      </span>
+    <Link href="/" className="mr-2 flex shrink-0 items-center gap-2.5" aria-label="CBAM India, home">
+      <Mark size={30} />
       <span className="font-cond text-lg font-semibold tracking-tight whitespace-nowrap">CBAM India</span>
     </Link>
   );

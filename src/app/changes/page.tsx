@@ -33,12 +33,12 @@ export default function Changes() {
   const order: Status[] = ["force", "adopted", "agreed", "proposed"];
   return (
     <div className="update-sheet">
-      <PageHeader title={`What changed: from €14.7bn in October to about ${bn0(f.india.base)} now`}
+      <PageHeader title={`What changed: €14.7bn in October, about ${bn0(f.india.base)} now`}
         lede={<>The first edition came out on 31 October 2026. Since then the EU published new rules, India&apos;s quota began to bite, and we found errors of our own. This page shows each step.</>}>
         <a href="/CBAM-India-what-changed.pdf" download className="btn btn-on-dark print:hidden"><Download aria-hidden size={15} />Two-page PDF (A4)</a>
       </PageHeader>
       <div className="grid gap-6">
-        <Exhibit n={1} title={`New data added €${bnV(b[2].value)}bn, the EU quota removed €${bnV(-quota.value)}bn, and fixing our own error took off €${bnV(-b[1].value)}bn`}
+        <Exhibit n={1} title="New data added to the bill; the EU quota took off more" so={`New data added €${bnV(b[2].value)}bn. The EU quota removed €${bnV(-quota.value)}bn, and fixing our own error took off €${bnV(-b[1].value)}bn.`}
           subtitle="CBAM bill on default values, 2026–34, € billion. The two totals do not cover the same steel: October counted five mills, this edition counts every Indian tonne"
           source={`Computed by the model: October's result is frozen in the code and a test checks that the steps add up. Price: ${PRICE_BASIS}.`}
           table={{ columns: ["Step", "€ bn", "Type", "Why"], rows: b.map((s) => [s.label, bnV(s.value), s.cause ?? "Total", s.why ?? ""]) }}>
@@ -63,7 +63,7 @@ export default function Changes() {
           <p className="text-sm text-ink-2 mt-4 max-w-[85ch]">{`We also took NALCO out of the model: it sold only about 13,000 tonnes of metal outside India in FY26, and we had it sending 60,000 to the EU. The dollar conversion for downstream goods ran the wrong way and understated their cost by about 14%. Producer margins now use the FY26 average exchange rate, and we no longer quote a euro total for verified data, because ${pct(f.india.unmeasured)} of the bill comes from products with no published measured emissions.`}</p>
         </Exhibit>
 
-        <Exhibit n={3} title={`${RULES.filter((r) => r.status === "force").length} rules bind today; ${RULES.filter((r) => r.status === "agreed").length} are agreed but not adopted, and one of those could undo "verify first"`}
+        <Exhibit n={3} title={`${RULES.filter((r) => r.status === "force").length} rules bind today; ${RULES.filter((r) => r.status === "agreed").length} more are agreed but not adopted`} so="One of the agreed rules, on resource shuffling, could undo our first move, verify. Watch the vote in Parliament."
           subtitle="Every rule that affects Indian steel in the EU, by how final it is"
           source="Official Journal and Council register texts, read in December 2026; each act links to its source. Sorted by status."
           table={{ columns: ["Status", "Rule", "Act", "What it means"], rows: order.flatMap((st) => RULES.filter((r) => r.status === st).map((r) => [STATUS[st], r.rule, r.act, r.means])) }}>

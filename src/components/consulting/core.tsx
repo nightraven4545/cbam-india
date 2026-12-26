@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PHOTOS, type PhotoId } from "@/lib/photos";
 
 const STEPS = [
   { key: "situation", label: "Situation", href: "/" },
@@ -18,8 +20,8 @@ export function StoryTracker({ current }: { current: Step }) {
       {STEPS.map((s, i) => (
         <li key={s.key} className="flex items-center gap-1.5">
           <Link href={s.href} aria-current={i === idx ? "step" : undefined}
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ${i === idx ? "bg-on-dark-accent text-masthead" : i < idx ? "bg-white/10 text-on-dark hover:bg-white/16" : "border border-white/20 text-on-dark-2 hover:text-on-dark"}`}>
-            <span className={`grid h-4 w-4 place-items-center rounded-full text-[10px] ${i === idx ? "bg-masthead text-on-dark" : "bg-white/12"}`}>{i + 1}</span>{s.label}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ${i === idx ? "bg-on-dark-accent text-masthead" : "bg-masthead-3 text-on-dark hover:bg-brand"}`}>
+            <span className={`grid h-4 w-4 place-items-center rounded-full text-[10px] ${i === idx ? "bg-masthead text-on-dark" : "bg-white/15"}`}>{i + 1}</span>{s.label}
           </Link>
           {i < STEPS.length - 1 && <ChevronRight aria-hidden size={14} className="text-on-dark-2" />}
         </li>
@@ -28,15 +30,23 @@ export function StoryTracker({ current }: { current: Step }) {
   );
 }
 
-// Page header on a full-bleed navy band. Children (summary grids, KPI strips) render as light cards on the band.
-export function PageHeader({ step, title, lede, children }: { step?: Step; title: string; lede?: React.ReactNode; children?: React.ReactNode }) {
+// Page header on a full-bleed navy band, with an optional photo under a navy scrim that keeps the text readable.
+// Children (summary grids, KPI strips) render as light cards on the band.
+export function PageHeader({ step, title, lede, photo, children }: { step?: Step; title: string; lede?: React.ReactNode; photo?: PhotoId; children?: React.ReactNode }) {
+  const p = photo && PHOTOS[photo];
   return (
-    <header className="on-dark relative isolate -mt-8 sm:-mt-10 mb-8 pt-8 pb-9 sm:pt-10 sm:pb-11 space-y-4 text-on-dark">
-      <div aria-hidden className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 bg-masthead-2 border-b border-white/10" />
+    <header className={`on-dark relative isolate -mt-8 sm:-mt-10 mb-10 space-y-5 text-on-dark ${p ? "pt-8 pb-10 sm:pt-12 sm:pb-12 lg:pt-16" : "pt-8 pb-9 sm:pt-10 sm:pb-11"}`}>
+      <div aria-hidden className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden bg-masthead-2 border-b border-white/10">
+        {p && <>
+          <Image src={p.src} alt="" fill priority sizes="100vw" quality={70} placeholder="blur" className="object-cover print:hidden" style={{ objectPosition: p.position }} />
+          <div className="photo-scrim absolute inset-0 print:hidden" />
+        </>}
+      </div>
       {step && <StoryTracker current={step} />}
-      <h1 className="font-cond text-[2rem] sm:text-[2.6rem] leading-[1.08] font-semibold tracking-tight max-w-[22ch] sm:max-w-[28ch]">{title}</h1>
+      <h1 className="font-cond text-[2rem] sm:text-[2.6rem] leading-[1.05] font-semibold tracking-tight lg:text-[3.1rem] text-balance max-w-[20ch] sm:max-w-[24ch]">{title}</h1>
       {lede && <div className="text-on-dark-2 text-base max-w-[68ch]">{lede}</div>}
       {children && <div className="text-ink pt-2">{children}</div>}
+      {p && <p className="absolute right-0 top-3 hidden rounded bg-masthead/80 px-2 py-0.5 text-[11px] text-on-dark-2 lg:block print:hidden">{p.caption}</p>}
     </header>
   );
 }

@@ -26,8 +26,8 @@ export default function Policy() {
 
   return (
     <div>
-      <PageHeader title="An export levy would earn India no CBAM credit; its carbon market could earn a little, once steel is in it"
-        lede="Since 16 November 2026 the EU has rules for crediting carbon prices paid abroad. This page compares three Indian designs under those rules, then shows which engineering exports and clusters CBAM touches and what it costs a small exporter per unit." >
+      <PageHeader photo="furnace" title="An export levy would earn India no CBAM credit"
+        lede="India's carbon market could earn a little, once steel is in it. This page compares three designs under the EU's November 2026 rules, then shows what CBAM costs engineering clusters and small exporters." >
       <KpiStrip items={[
           { icon: Ban, value: "€0", label: "EU credit for a levy charged only on exports", tone: "s2" },
           { icon: Landmark, value: `${m(f.ccts[0])}–${m(f.ccts[1]).slice(1)}`, label: "most CCTS could earn over 2027–34, at a reported US$5–10 a credit", tone: "s1" },

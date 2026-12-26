@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/consulting/core";
 import { Exhibit } from "@/components/consulting/Exhibit";
 import { EtsHistory, CbamTimeline } from "@/components/pages/MarketsCharts";
-import { Takeaway, Toc } from "@/components/consulting/ApproachParts";
+import { Toc } from "@/components/consulting/ApproachParts";
 import { CarbonStack, CostFlow, EsgScorecard, FrameworksMatrix, GreenwashGrid, PriceLadder } from "@/components/esg/EsgParts";
 import PathwayChart from "@/components/esg/PathwayChart";
 import { ESG, FRAMEWORKS, GW_TESTS, PRICE_LADDER, REQUIREMENTS, TAXONOMY, borderGap, greenwashTests, historicRate, pathway, requiredRate, reuse } from "@/lib/esg";
@@ -55,13 +55,12 @@ export default function Esg() {
   ];
   return (
     <div>
-      <PageHeader title={`One of India's five big steelmakers sells certified green steel; the company averages of the other ${above.length} sit above India's ${TAXONOMY.green} t line`}
-        lede="An ESG view of the same problem: what carbon costs where, how that cost reaches an Indian plant, which disclosures buyers and regulators require, how credible each producer's targets are, and where greenwashing risk sits." />
+      <PageHeader photo="melt" title="Only one of India's five big steelmakers sells certified green steel"
+        lede={`The company averages of the other ${above.length} sit above India's ${TAXONOMY.green} t line. This page compares carbon prices, disclosure rules, targets and greenwashing risk.`} />
       <div className="xl:grid xl:grid-cols-[1fr_200px] xl:gap-10">
         <div className="grid gap-6 min-w-0">
           <section id="prices" className="grid gap-4 scroll-mt-20">
-            <Takeaway>Carbon is far cheaper outside Europe. China and Korea price it at under €10 a tonne and hand out most allowances free, and the EU nets free allowances out, so their exporters can deduct less than that. An Indian steel exporter can deduct nothing yet, because no steel plant has a carbon price to pay.</Takeaway>
-            <Exhibit n={1} title={`Europe prices carbon at about ${eur(ladder[0].eur!)}/t; China and Korea sit below €10, and no Indian credit has traded`}
+            <Exhibit n={1} title={`Carbon costs about ${eur(ladder[0].eur!)} a tonne in Europe and under €10 in China and Korea`} so="An Indian steel exporter can deduct nothing yet, because no steel plant in India has a carbon price to pay and no Indian credit has traded. Chinese and Korean exporters can deduct less than their headline price, because the EU nets out free allowances."
               subtitle={`Carbon price per tCO₂, latest available, € (dollar prices at the 2026 average rate, $${FX.y2026.usd}/€); right column = gap to the CBAM price`}
               source={<>{ladder.map((p) => `${p.name}: ${p.source} (grade ${p.grade})`).join("; ")}.</>}
               table={{ columns: ["Scheme", "Native price", "€/t", "Gap to CBAM €/t"], rows: ladder.map((p) => [p.name, p.native, p.eur === null ? "n/a" : +p.eur.toFixed(2), +borderGap(p).toFixed(2)]) }}>
@@ -70,8 +69,7 @@ export default function Esg() {
           </section>
 
           <section id="flow" className="grid gap-4 scroll-mt-20">
-            <Takeaway>{`At the base 50% pass-through, CBAM takes ${Math.round(flowShare * 100)}% of ${tata.name}'s EBITDA on each EU tonne in 2030, so contract terms matter as much as emissions.`}</Takeaway>
-            <Exhibit n={2} title={`How a carbon price reaches an Indian plant: ${eur(price2030)}/t in Europe becomes ${eur(flowHit)}/t off the margin of a verified ${tata.name} tonne in 2030`}
+            <Exhibit n={2} title={`${eur(price2030)} of carbon price in Europe takes ${eur(flowHit)} off a verified ${tata.name} tonne`} so={`At a 50% share, CBAM takes ${Math.round(flowShare * 100)}% of ${tata.name}'s EBITDA on each EU tonne in 2030. Contract terms matter as much as emissions.`}
               subtitle="One tonne of hot-rolled coil, verified data, 2030, base scenario. Article 9 shown as a side branch at an explicit €20/t Indian price"
               source={`Price: ${PRICE_BASIS}. CBAM factor 51.5% (2030); 50% pass-through is an assumption; EBITDA FY26 per tonne sold (grade C).`}>
               <CostFlow steps={flow} credit={{ value: `−${eur(credit.originCredit)}/t`, sub: `on the importer's bill if India charged €20/t on all steel output and the EU accepted it; today it is zero` }} />
@@ -79,8 +77,7 @@ export default function Esg() {
           </section>
 
           <section id="frameworks" className="grid gap-4 scroll-mt-20">
-            <Takeaway>{`Build installation-level, product-level emissions data once: it feeds ${reuse(4)} of the ${FRAMEWORKS.length} frameworks here, including CBAM, the Green Steel Taxonomy and ResponsibleSteel. Corporate BRSR numbers do not.`}</Takeaway>
-            <Exhibit n={3} title={`Every framework asks for Scope 1 and 2, but only ${listAnd(instFw)} need installation-level product footprints`}
+            <Exhibit n={3} title={`Only ${listAnd(instFw)} need plant-level data`} so={`Build plant-level, product-level data once. It feeds ${reuse(4)} of these ${FRAMEWORKS.length} frameworks. Corporate BRSR numbers do not.`}
               subtitle="What each disclosure or target framework requires of a steel producer"
               source="Analyst mapping of the GHG Protocol Corporate Standard, SEBI BRSR Core, IFRS S2, ESRS E1, Regulation (EU) 2023/956, India Green Steel Taxonomy (Dec 2024), SBTi steel guidance and the ResponsibleSteel Standard (grade C)."
               table={{ columns: ["Framework", ...REQUIREMENTS], rows: FRAMEWORKS.map((f) => [f.name, ...f.marks.map((m) => (m === "yes" ? "Required" : m === "part" ? "Partial" : "–"))]) }}>
@@ -89,8 +86,7 @@ export default function Esg() {
           </section>
 
           <section id="scorecard" className="grid gap-4 scroll-mt-20">
-            <Takeaway>{`Company averages run from ${Math.min(...disclosed.map((p) => p.intensity!)).toFixed(2)} to ${Math.max(...disclosed.map((p) => p.intensity!)).toFixed(2)} t, but on different boundaries, so compare each company with its own past. The stated targets need cuts of ${pctAbs(Math.max(...rates))} to ${pctAbs(Math.min(...rates))} a year.`}</Takeaway>
-            <Exhibit n={4} title={`AM/NS India has 37% of a year's output certified green; ${rising.length ? `${rising.map((p) => p.name).join(" and ")} has a higher intensity than when its series began` : "all five are moving toward their targets"}`}
+            <Exhibit n={4} title="AM/NS India has 37% of a year's output certified green" so={`Compare each company with its own past, not with the others: they draw the boundary differently. Stated targets need cuts of ${pctAbs(Math.max(...rates))} to ${pctAbs(Math.min(...rates))} a year.${rising.length ? ` ${listAnd(rising.map((p) => p.name))} ${rising.length > 1 ? "have" : "has"} a higher intensity than when the series began.` : ""}`}
               subtitle="Producer climate disclosures: latest Scope 1+2 intensity, taxonomy rating, 2030 target and the annual cut it implies, recent trend, net-zero year, renewable share"
               source={<>{ESG.map((p) => `${p.name}: ${p.source}`).join("; ")}. The taxonomy is measured per tonne of finished steel, so a company average per tonne of crude steel does not show what would pass. SAIL counts mines and townships; the others do not. &quot;Not disclosed&quot; means not found in these sources.</>}
               table={{ columns: ["Producer", "Intensity", "Year", "2030 target", "Cut needed/yr", "Trend/yr", "Net zero", "Grade"], rows: ESG.map((p) => [p.name, p.intensity ?? "n/d", p.intensityYear ?? "n/d", p.target2030 ?? "n/d", requiredRate(p) === null ? "n/d" : pctAbs(requiredRate(p)!), historicRate(p) === null ? "n/d" : (historicRate(p)! * 100).toFixed(1) + "%", p.netZero ?? "n/d", p.grade]) }}>
@@ -99,7 +95,7 @@ export default function Esg() {
           </section>
 
           <section id="pathway" className="grid gap-4 scroll-mt-20">
-            <Exhibit n={5} title={`For ${steeper.length} of ${disclosed.length} disclosing producers the 2030 path is steeper than their own track record; 2026–30 is where credibility will be tested`}
+            <Exhibit n={5} title={`${steeper.length} of ${disclosed.length} producers must now cut faster than they ever have`} so="Buyers will test these targets between 2026 and 2030. A target steeper than your own record needs a funded plan behind it."
               subtitle="Scope 1+2 intensity, tCO₂ per tonne of crude steel: reported (solid) and the straight line to each 2030 target and net-zero year (dashed)"
               source="Company disclosures as in Exhibit 4; JSW's 2005 base is derived from its stated −42% target; Tata Steel's target year is FY31. SAIL has no comparable 2030 target. Straight lines are an analytical device, not company guidance.">
               <PathwayChart green={TAXONOMY.green} series={disclosed.map((p, i) => ({ id: p.id, name: p.name, color: COLORS[i], points: pathway(p) }))} />
@@ -107,8 +103,7 @@ export default function Esg() {
           </section>
 
           <section id="greenwashing" className="grid gap-4 scroll-mt-20">
-            <Takeaway>Greenwashing risk for steel is less about slogans than about numbers: intensity-only targets, trends that contradict targets, and quoting corporate BRSR figures where buyers need CBAM-boundary values.</Takeaway>
-            <Exhibit n={6} title={`${passAll === 0 ? "No producer passes every test" : `${passAll} producer(s) pass every test`}${passNone ? `, and ${passNone} pass none` : ""}: the common gaps are intensity-only targets and undisclosed renewable shares`}
+            <Exhibit n={6} title={passAll === 0 ? "No producer passes every greenwashing test" : `${passAll} of ${ESG.length} producers pass every greenwashing test`} so={`The common gaps are intensity-only targets and undisclosed renewable shares.${passNone ? ` ${passNone} producer${passNone > 1 ? "s" : ""} pass none of the tests.` : ""} Do not quote corporate BRSR figures where a buyer needs CBAM values.`}
               subtitle="Greenwashing-risk tests applied to each producer's disclosures, with three enforcement cases that set the standard"
               source={<>Tests follow the CCPA Guidelines for Prevention and Regulation of Greenwashing (India, 2024) and Directive (EU) 2024/825 on empowering consumers for the green transition: {GW_TESTS.map((t) => `${t.label} (${t.basis})`).join("; ")}.</>}
               table={{ columns: ["Producer", ...GW_TESTS.map((t) => t.label)], rows: ESG.map((p) => [p.name, ...GW_TESTS.map((t) => greenwashTests(p)[t.id])]) }}>
@@ -117,7 +112,7 @@ export default function Esg() {
           </section>
 
           <section id="india" className="grid gap-4 scroll-mt-20">
-            <Exhibit n={7} title="India's carbon stack is built bottom-up from energy efficiency; the EU now lists its carbon market, but steel has no price to credit yet"
+            <Exhibit n={7} title="India's carbon market is on the EU list, but steel is not priced yet"
               subtitle="India's carbon-pricing instruments, from the oldest layer to the CBAM link"
               source="BEE PAT scheme; Carbon Credit Trading Scheme 2023 and its amendments; target notifications for FY2025-26 and FY2026-27; draft steel notification G.S.R. 517(E); Implementing Reg. (EU) 2026/2498, Annex II.">
               <CarbonStack />
@@ -125,13 +120,13 @@ export default function Esg() {
           </section>
 
           <div id="history" className="grid gap-6 lg:grid-cols-2 scroll-mt-20">
-            <Exhibit n={8} title={`The EU price has averaged €65 to €85 a year since 2022; CBAM certificates follow it`}
+            <Exhibit n={8} title="CBAM certificates follow an EU price of €65 to €85"
               subtitle="EU allowance (EUA) annual average price, €/tCO₂"
               source="ICE front-December annual averages (LSEG Carbon Research for 2025); 2026 = average of the four CBAM quarterly prices, the fourth provisional."
               table={{ columns: ["Year", "€/t"], rows: ETS_PRICES.map((x) => [x.year, x.price]) }}>
               <EtsHistory data={ETS_PRICES} />
             </Exhibit>
-            <Exhibit n={9} title="The law in force runs to 2034; a wider scope is agreed and a slower phase-out is only proposed"
+            <Exhibit n={9} title="The law runs to 2034; two changes are still open"
               subtitle="CBAM milestones by how final they are">
               <CbamTimeline />
             </Exhibit>
@@ -145,7 +140,7 @@ export default function Esg() {
           <summary className="cursor-pointer list-none py-3 font-cond text-lg font-semibold flex items-center justify-between gap-4">Carbon tax vs emissions trading<span className="text-ink-3 text-sm font-sans font-normal group-open:hidden">Expand</span><span className="text-ink-3 text-sm font-sans font-normal hidden group-open:inline">Collapse</span></summary>
           <div className="prose-cbam">
       <table tabIndex={0}>
-        <thead><tr><th /><th>Carbon tax</th><th>Emissions trading (cap-and-trade / baseline-and-credit)</th></tr></thead>
+        <thead><tr><th><span className="sr-only">Topic</span></th><th>Carbon tax</th><th>Emissions trading (cap-and-trade / baseline-and-credit)</th></tr></thead>
         <tbody>
           <tr><td>What is fixed</td><td>Price per tCO₂</td><td>Quantity (cap) or intensity (baseline); the price floats</td></tr>
           <tr><td>Certainty</td><td>Price certainty, emissions uncertain</td><td>Emissions certainty, price volatile</td></tr>
@@ -198,7 +193,7 @@ export default function Esg() {
           <summary className="cursor-pointer list-none py-3 font-cond text-lg font-semibold flex items-center justify-between gap-4">India vs EU at a glance<span className="text-ink-3 text-sm font-sans font-normal group-open:hidden">Expand</span><span className="text-ink-3 text-sm font-sans font-normal hidden group-open:inline">Collapse</span></summary>
           <div className="prose-cbam">
       <table tabIndex={0}>
-        <thead><tr><th /><th>EU ETS + CBAM</th><th>India CCTS</th></tr></thead>
+        <thead><tr><th><span className="sr-only">Topic</span></th><th>EU ETS + CBAM</th><th>India CCTS</th></tr></thead>
         <tbody>
           <tr><td>Design</td><td>Absolute cap-and-trade</td><td>Intensity baseline-and-credit</td></tr>
           <tr><td>Price signal</td><td>€75–85/t (2026, by quarter)</td><td>No trade yet; industry body CII expects US$5–10</td></tr>

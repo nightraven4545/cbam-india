@@ -9,6 +9,7 @@ import "./globals.css";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import PageExtras from "@/components/PageExtras";
+import { Mark } from "@/components/visual/Mark";
 
 const DESC = "An engagement-style analysis of the EU Carbon Border Adjustment Mechanism for Indian steel, aluminium and cement: exposure, levers, policy and a roadmap.";
 const AUTHORS = [{ name: "Shreshtha", url: "https://github.com/nightraven4545" }, { name: "DogInfantry", url: "https://github.com/DogInfantry" }];
@@ -61,7 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="on-dark bg-masthead text-on-dark-2 print:hidden">
           <div className="mx-auto max-w-[1240px] px-4 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] text-sm">
             <div>
-              <p className="font-cond text-lg font-semibold text-on-dark">CBAM India</p>
+              <p className="flex items-center gap-2.5 font-cond text-lg font-semibold text-on-dark"><Mark size={28} />CBAM India</p>
               <p className="mt-2 max-w-[42ch]">What Europe&apos;s carbon border costs Indian steel, aluminium and cement, and what to do about it. Prepared by Shreshtha and DogInfantry. First published 31 Oct 2026; January 2027 edition.</p>
               <a href="https://github.com/nightraven4545/cbam-india" className="inline-block mt-3 text-on-dark underline underline-offset-2">Source code on GitHub</a>
             </div>

@@ -1,3 +1,4 @@
+import { PHOTOS } from "@/lib/photos";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/consulting/core";
 import { LawBadge } from "@/components/visual/indicators";
@@ -12,11 +13,11 @@ export default function Sources() {
   const grades = ["B", "C", "D"] as const;
   return (
     <div>
-      <PageHeader title="Where every number comes from" lede="All sources behind the model, graded for confidence, with what each one is used for. Legal acts carry a badge that says how final they are." />
+      <PageHeader title="Where every number comes from" lede="Graded for confidence. Legal acts carry a badge that says how final they are." />
       {grades.map((g) => (
         <section key={g} className="mb-10" aria-labelledby={`g${g}`}>
           <h2 id={`g${g}`} className="font-cond text-xl font-semibold mb-3">Grade {g}: {GRADE[g]}</h2>
-          <div className="overflow-x-auto rounded-[10px] border border-line bg-surface">
+          <div tabIndex={0} role="region" aria-label={`Grade ${g} sources`} className="overflow-x-auto rounded-[10px] border border-line bg-surface">
             <table className="dtable min-w-[720px]">
               <thead><tr><th className="pl-4">Source</th><th>Publisher</th><th>Used for</th><th>Status</th><th>Accessed</th></tr></thead>
               <tbody>
@@ -36,7 +37,7 @@ export default function Sources() {
       ))}
       <section aria-labelledby="inputs">
         <h2 id="inputs" className="font-cond text-xl font-semibold mb-3">Producer inputs and their grades</h2>
-        <div className="overflow-x-auto rounded-[10px] border border-line bg-surface">
+        <div tabIndex={0} role="region" aria-label="Producer inputs" className="overflow-x-auto rounded-[10px] border border-line bg-surface">
           <table className="dtable min-w-[900px]">
             <thead><tr><th className="pl-4">Producer</th><th>Output</th><th>EU volume</th><th>Direct intensity</th><th>EBITDA €/t</th></tr></thead>
             <tbody>
@@ -51,6 +52,12 @@ export default function Sources() {
             </tbody>
           </table>
         </div>
+      </section>
+      <section aria-labelledby="photos" className="mt-10">
+        <h2 id="photos" className="font-cond text-xl font-semibold mb-3">Photos and logos</h2>
+        <p className="text-sm text-ink-2 max-w-[80ch]">The header photos set the scene and do not show any mill named on this site. Free Unsplash licence:{" "}
+          {Object.values(PHOTOS).map((p, i, a) => <span key={p.url}><a href={p.url} className="text-s1i underline underline-offset-2">{p.caption.replace("Illustrative photo: ", "")}</a> by {p.by}{i < a.length - 1 ? "; " : ". "}</span>)}
+          Company logos are trademarks of their owners and are used for identification only.</p>
       </section>
     </div>
   );

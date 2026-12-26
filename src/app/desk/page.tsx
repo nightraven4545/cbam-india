@@ -36,7 +36,7 @@ export default function Desk() {
   ];
   return (
     <div>
-      <PageHeader title="Carbon Desk: what a mill's CBAM price risk looks like, and who can hedge it"
+      <PageHeader photo="port" title="Carbon Desk: who carries the price risk, and how to hedge it"
         lede={<>An example mill sends {n0(BOOK.tonnes)} tonnes of hot-rolled coil a year to the EU at {BOOK.intensity} tonnes of verified CO₂ a tonne. It is not a real company. The EU importer owes the bill by law, and the contract decides how much comes back to the mill. This page teaches the method. It is not financial or legal advice.</>}>
         <KpiStrip items={[
           { icon: Stamp, value: n0(owed(2027)), label: `certificates owed for 2027, ${em(owed(2027) * p27)} at €${p27.toFixed(2)}`, tone: "ink" },

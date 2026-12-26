@@ -47,7 +47,8 @@ export default function Deck() {
 
   return (
     <div>
-      <p className="text-sm text-ink-3 mb-6 print:hidden">Ten slides generated from the live model. Print or save as PDF (Ctrl/Cmd + P, landscape) for one slide per page.</p>
+      <h1 className="font-cond text-3xl font-semibold print:hidden">Executive deck</h1>
+      <p className="text-sm text-ink-3 mt-1 mb-6 print:hidden">Ten slides generated from the live model. Print or save as PDF (Ctrl/Cmd + P, landscape) for one slide per page.</p>
 
       <Presenter>
       <Slide n={1} section="Situation" title={`CBAM could cost about ${bn0(f.india.base)} on Indian steel by 2034 if every tonne stays on default values; verified data removes ${pct(f.verifyShare)} of the cost per tonne`}>

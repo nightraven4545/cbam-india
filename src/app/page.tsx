@@ -65,9 +65,9 @@ export default function Summary() {
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) };
   return (
     <div>
-      <PageHeader step="situation"
-        title={`Europe's carbon border could cost about ${bn0(f.india.base)} on Indian steel by 2034 if every tonne stays on default values`}
-        lede={<>Tests run from {bn0(f.india.low)} to {bn0(f.india.high)}. It is a ceiling, not a forecast: at over €400 a tonne from 2029, much of this trade would stop. <Link href="/changes" className="underline underline-offset-2 text-on-dark">In October we said €14.7bn. See what changed.</Link></>}>
+      <PageHeader step="situation" photo="coils"
+        title={`Europe's carbon border could cost Indian steel about ${bn0(f.india.base)} by 2034`}
+        lede={<>That is the ceiling, if every tonne stays on the EU&apos;s default values. Our tests run from {bn0(f.india.low)} to {bn0(f.india.high)}. <Link href="/changes" className="underline underline-offset-2 text-on-dark">In October we said €14.7bn. See what changed.</Link></>}>
         <div className="grid gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-3 text-sm">
           {[
             ["Who pays", `EU importers owe the bill by law. If half comes back through lower prices, Indian exporters carry about ${bn(f.india.exporters)}. The half is our assumption; nobody publishes the real share.`],

@@ -5,7 +5,7 @@ import { facts } from "@/lib/storyline";
 import { billByYear, quotaRows } from "@/lib/india";
 import { PRICE_BASIS } from "@/lib/cbam";
 import { scorecard, SCORECARD_RULES, type Level } from "@/lib/exhibits";
-import { Flag } from "@/components/visual/indicators";
+import { Mark } from "@/components/visual/Mark";
 import { Logo } from "@/components/visual/Logo";
 
 export const metadata: Metadata = { title: "One-page summary", description: "A one-page A4 summary of the CBAM India analysis: the bill, who is exposed and what to do." };
@@ -98,7 +98,7 @@ export default async function OnePager() {
           {/* Header band */}
           <header className="bg-masthead text-on-dark px-[12mm] pt-[9mm] pb-[7mm]">
             <div className="flex items-center justify-between text-[8.5px] text-on-dark-2">
-              <span className="inline-flex items-center gap-1.5"><Flag code="IN" size={9} /><span>→</span><Flag code="EU" size={9} /><span className="ml-1 font-semibold tracking-[0.08em] uppercase text-on-dark">CBAM India · Executive summary</span></span>
+              <span className="inline-flex items-center gap-1.5"><Mark size={18} /><span className="ml-1 font-semibold tracking-[0.08em] uppercase text-on-dark">CBAM India · Executive summary</span></span>
               <span>January 2027 edition · cbam-india.vercel.app</span>
             </div>
             <h1 className="font-cond text-[24px] font-semibold leading-[1.12] mt-3 max-w-[165mm]">

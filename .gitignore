@@ -39,4 +39,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-public/logos/*.png
+public/logos/*
+!public/logos/sail.png

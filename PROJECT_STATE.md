@@ -50,9 +50,10 @@ chrome --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-
 - Producer intensities are D-grade (CCTS plant baselines × 0.85 direct share); see Methodology.
 - Mekko origins: only Türkiye, Korea and India flat-steel volumes are published (EUROFER 2025, ~23.1 Mt); the rest is one "Other origins" block. Türkiye uses its bars/rods default as a proxy.
 - Absolutely positioned children (sr-only) inside scroll boxes need a `relative` wrapper or they widen the page on mobile.
+- Text on a header photo sits on `.photo-scrim` (globals.css). Keep the left 58% near-solid; photos live in `src/photos`, credits in `src/lib/photos.ts` and on the Sources page.
 - Logo img errors can fire before hydration; Logo checks `naturalWidth` after mount.
 - ESG figures: corporate Scope 1+2 per tonne of crude steel (BRSR/factsheet) is not the CBAM boundary (direct, per product). The two are kept apart, and the taxonomy rating uses the corporate figure only as a proxy.
 - Never nest block lists inside `<p>` (e.g. OwnerLegend renders a `<ul>`). React hydration fails and axe flags it. KpiStrip uses `<ul>/<li>`, not `<dl>`.
 - Text on the navy band must use the on-dark tokens. A sidebar (Toc) placed in the same grid row as PageHeader lands on navy: keep PageHeader outside two-column grids.
 - Do not `pkill -f` with a pattern that also matches your own shell command.
-- Commits: author `Shreshtha <77679539+nightraven4545@users.noreply.github.com>`, no AI co-author trailers.
+- Commits: author `Shreshtha <77679539+nightraven4545@users.noreply.github.com>`, and end every commit message with `Co-authored-by: DogInfantry <ankleshrawat5@gmail.com>` (equal contributor). Never add Claude or any other AI as an author.

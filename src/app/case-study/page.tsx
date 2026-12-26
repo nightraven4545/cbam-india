@@ -17,7 +17,7 @@ export default function CaseStudy() {
   const wrong = hs.filter((h) => h.verdict !== "confirmed").length;
   return (
     <div className="max-w-[880px]">
-      <PageHeader title="Case study: pricing Europe's carbon border for Indian industry"
+      <PageHeader photo="port" title="Case study: pricing Europe's carbon border"
         lede="A three-minute read on how I framed the problem, what the numbers showed, and what I would do with another month." />
 
       <div className="prose-cbam">
