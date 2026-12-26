@@ -1,5 +1,5 @@
 // Roadmap visuals: owner/horizon semantics, a 2026–34 Gantt with regulatory milestones, and KPI cards. Server-safe.
-import { CalendarRange, Factory, Landmark, Scale, Telescope, Users, Zap, type LucideIcon } from "lucide-react";
+import { CalendarRange, Factory, Landmark, Scale, Square, Telescope, Users, Zap, type LucideIcon } from "lucide-react";
 import { BasisBadge, LawBadge } from "@/components/visual/indicators";
 import type { Initiative } from "@/lib/storyline";
 import { CBAM_EVENTS, STATUS, type Status } from "@/lib/timeline";
@@ -119,6 +119,41 @@ export function KpiCards({ items }: { items: KpiDef[] }) {
           </ol>
         </li>
       ))}
+    </ul>
+  );
+}
+
+// The whole plan at a glance: three moves in order, each with its value, owner and deadline.
+export interface PlanMove { I: LucideIcon; verb: string; what: string; value: string; unit: string; owner: string; by: string; moves: string }
+export function PlanOnAPage({ items }: { items: PlanMove[] }) {
+  return (
+    <ol className="grid gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-3">
+      {items.map((m, i) => (
+        <li key={m.verb} className={`flex flex-col p-5 sm:p-6 ${i === 0 ? "on-dark bg-masthead text-on-dark" : "bg-surface"}`}>
+          <p className="flex items-center gap-3 font-cond text-2xl font-semibold"><m.I aria-hidden size={28} className={i === 0 ? "text-on-dark-accent" : "text-s1i"} />{i + 1}. {m.verb}</p>
+          <p className={`mt-2 ${i === 0 ? "text-on-dark-2" : "text-ink-2"}`}>{m.what}</p>
+          <p className="mt-5"><span className="block font-cond text-4xl font-semibold leading-none">{m.value}</span><span className={`mt-1.5 block text-sm ${i === 0 ? "text-on-dark-2" : "text-ink-2"}`}>{m.unit}</span></p>
+          <dl className={`mt-5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t pt-4 text-sm ${i === 0 ? "border-white/15" : "border-line"}`}>
+            {[["Owner", m.owner], ["By", m.by], ["Moves", m.moves]].map(([k, v]) => <div key={k} className="contents"><dt className={i === 0 ? "text-on-dark-2" : "text-ink-3"}>{k}</dt><dd className="font-medium">{v}</dd></div>)}
+          </dl>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// What to do in the first 90 days, for the moves worth starting now. The steps are the `first90` text of each move, one per line.
+export function First90({ items, num }: { items: Initiative[]; num: Map<string, number> }) {
+  return (
+    <ul className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+      {items.map((x) => { const { I, tone } = OWNER[x.owner]; return (
+        <li key={x.id}>
+          <h3 className="flex items-start gap-2 font-semibold leading-snug"><I aria-hidden size={18} className="mt-0.5 shrink-0" style={{ color: `var(--${tone}i)` }} /><span>{num.get(x.id)}. {x.name}</span></h3>
+          <ul className="mt-2 space-y-1.5 pl-[26px] text-sm text-ink-2">
+            {x.first90.split("; ").map((s) => <li key={s} className="flex items-start gap-2"><Square aria-hidden size={14} className="mt-[3px] shrink-0 text-ink-3" />{s[0].toUpperCase() + s.slice(1)}</li>)}
+          </ul>
+        </li>
+      ); })}
     </ul>
   );
 }

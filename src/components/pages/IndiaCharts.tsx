@@ -1,4 +1,5 @@
 // All-India exhibits as plain HTML bars. No hooks, so they render on server pages.
+import { ProductIcon } from "@/components/visual/products";
 import { Flag, type FlagCode } from "@/components/visual/indicators";
 
 const eur = (n: number) => `€${Math.round(n).toLocaleString("en-IN")}`;
@@ -64,8 +65,30 @@ export function QuotaChart({ rows }: { rows: QuotaRow[] }) {
   );
 }
 
+// Which product to ship first: the share of its price CBAM takes, and whether last year's shipments still fit the quota.
+export function ProductRank({ rows }: { rows: QuotaRow[] }) {
+  const max = Math.max(...rows.map((r) => r.share));
+  return (
+    <ol className="divide-y divide-line">
+      {rows.map((r) => {
+        const over = r.kt[2] - r.quota[0] - r.quota[1];
+        return (
+          <li key={r.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-2 text-sm sm:grid-cols-[220px_1fr_170px]">
+            <span className="flex items-center gap-2.5 font-medium"><ProductIcon id={r.id} className="text-ink-2" />{r.name}</span>
+            <span className="text-right text-xs text-ink-2 sm:order-3 sm:text-left">{over > 0 ? `${kt(over)} over the quota` : <span className="font-medium text-s3i">Fits the quota</span>}</span>
+            <span className="col-span-2 flex items-center gap-2 sm:col-span-1">
+              <span aria-hidden className={`block h-5 rounded-sm ${r.share < 0.3 ? "bg-s3" : r.share < 0.45 ? "bg-neutral" : "bg-s2"}`} style={{ width: `${(r.share / max) * 82}%` }} />
+              <strong className="font-cond text-base tabular-nums">{Math.round(r.share * 100)}%</strong>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 // One row per item: label, bar, value. Used for the default-value ladder and the cost by product.
-export interface BarRow { key: string; label: string; flag?: FlagCode; value: number; text: string; sub?: string; strong?: boolean }
+export interface BarRow { key: string; label: string; flag?: FlagCode; product?: string; value: number; text: string; sub?: string; strong?: boolean }
 export function BarRows({ rows, mark, markLabel }: { rows: BarRow[]; mark?: number; markLabel?: string }) {
   const max = Math.max(...rows.map((r) => r.value)) * 1.02;
   return (
@@ -73,7 +96,7 @@ export function BarRows({ rows, mark, markLabel }: { rows: BarRow[]; mark?: numb
       <ul className="space-y-2">
         {rows.map((r) => (
           <li key={r.key} className="grid grid-cols-[1fr_auto] sm:grid-cols-[210px_1fr_170px] items-center gap-x-3 gap-y-1 text-sm">
-            <span className={`inline-flex items-center gap-2 ${r.strong ? "font-semibold" : ""}`}>{r.flag ? <Flag code={r.flag} size={12} /> : null}{r.label}</span>
+            <span className={`inline-flex items-center gap-2 ${r.strong ? "font-semibold" : ""}`}>{r.flag ? <Flag code={r.flag} size={12} /> : null}{r.product ? <ProductIcon id={r.product} size={20} className="text-ink-2" /> : null}{r.label}</span>
             <span className="text-right sm:order-3 sm:text-left tabular-nums"><span className="font-semibold">{r.text}</span>{r.sub && <span className="text-xs text-ink-3"> {r.sub}</span>}</span>
             <span className="relative col-span-2 sm:col-span-1 block h-4 rounded bg-sunken" aria-hidden>
               <span className="absolute inset-y-0 left-0 rounded" style={{ width: `${(r.value / max) * 100}%`, background: r.strong ? "var(--s2)" : "var(--neutral)" }} />

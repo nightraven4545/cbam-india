@@ -1,7 +1,7 @@
+import PathOfTonne from "@/components/pages/PathOfTonne";
 import Link from "next/link";
 import { PageHeader, Panel } from "@/components/consulting/core";
-import { Exhibit } from "@/components/consulting/Exhibit";
-import { Ticker } from "@/components/consulting/Ticker";
+import { Exhibit, MoreEvidence } from "@/components/consulting/Exhibit";
 import CliffChart from "@/components/pages/CliffChart";
 import MiniWaterfall from "@/components/pages/MiniWaterfall";
 import { GROUPS, billByYear, quotaRows } from "@/lib/india";
@@ -9,8 +9,7 @@ import { PRICE_BASIS } from "@/lib/cbam";
 import { RangeTests } from "@/components/pages/IndiaCharts";
 import { facts } from "@/lib/storyline";
 import { faq } from "@/lib/faq";
-import { DirectIcon, VerifiedIcon, EuroIcon } from "@/components/visual/icons";
-import { ArrowRight, ChevronDown, Clock, Compass, Factory, FileText, Flame, Handshake, Landmark, Ship, ShieldCheck, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { ArrowRight, ChevronDown, Clock, Compass, Factory, FileText, FileWarning, Flame, Gauge, Handshake, Landmark, Scale, Ship, ShieldCheck, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { Scorecard } from "@/components/consulting/exhibits";
 import { SCORECARD_RULES, scorecard } from "@/lib/exhibits";
 
@@ -25,8 +24,7 @@ function RecCard({ r, i, hero }: { r: Rec; i: number; hero: boolean }) {
       <div className="flex items-start gap-4">
         <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${hero ? "bg-white/10 text-on-dark-accent" : "bg-sunken text-s1i"}`}><r.I aria-hidden size={22} /></span>
         <div className="min-w-0 flex-1">
-          <p className={`text-xs font-semibold uppercase tracking-wide ${hero ? "text-on-dark-accent" : "text-ink-3"}`}>Priority {i + 1}</p>
-          <h3 className={`font-cond font-semibold leading-snug mt-0.5 ${hero ? "text-2xl" : "text-xl"}`}>{r.title}</h3>
+          <h3 className={`font-cond font-semibold leading-snug ${hero ? "text-2xl" : "text-xl"}`}>{i + 1}. {r.title}</h3>
           <p className={`mt-1.5 max-w-[70ch] ${hero ? "text-on-dark-2" : "text-ink-2"}`}>{r.body}</p>
         </div>
         <div className="hidden sm:block text-right shrink-0">
@@ -55,11 +53,11 @@ export default function Summary() {
   const reds = sc.map((r) => ({ name: r.p.name, n: Object.values(r.cells).filter((c) => c.level === "red").length })).sort((a, b) => b.n - a.n)[0];
   const q = quotaRows(), first = q[0], last = q[q.length - 1];
   const recs: Rec[] = [
-    { I: ShieldCheck, title: "Verify every EU-bound tonne", body: `Verified plant data replaces India's 4.28 t default value. It is the largest saving and it starts with the first tonne. Few verifiers are accredited and the first declarations are due on 30 September 2027, so book one now.`, value: `${eur(f.vas.onDefaults - f.vas.verified)}/t`, unit: "saved, 2026–34 average", when: "By Sep 2027", owner: "Producers", href: "/roadmap" },
-    { I: Flame, title: "Cut real emissions", body: `Efficiency pays for itself. Add scrap and biochar and the verified cost falls from ${eur(y(2030).verified)} to ${eur(y(2030).after)} a tonne in 2030. Hydrogen steel does not pay yet: it needs ${eur(f.h2last.price)} a tonne of CO₂ in ${f.h2last.year}, against ${eur(f.path2034)} on our path.`, value: `${eur(f.vas.verified - f.vas.residual)}/t`, unit: "saved, 2026–34 average", when: "2026–29", owner: "Producers", href: "/roadmap#levers" },
-    { I: Handshake, title: "Hedge the price and index the contract", body: "From 2027 the certificate price moves every week. Certificates cannot be transferred, so a mill hedges through its contract: index the CBAM share to the certificate price, name the import year, and settle who carries rupee–euro risk.", value: "−29%", unit: "carbon price, January to March 2026", when: "Next contract round", owner: "Producers", href: "/desk" },
-    { I: Ship, title: "Fill the quotas where CBAM takes least", body: `Quota is fixed by product. On default values in 2027 CBAM takes ${pct(first.share)} of the price of ${first.name.toLowerCase()} and ${pct(last.share)} of the price of ${last.name.toLowerCase()}. Rank products by that share before each quarterly opening.`, value: `${pct(first.share)}–${pct(last.share)}`, unit: "of the price, by product", when: "Every quarter", owner: "Producers", href: "/industry#exhibit-1" },
-    { I: Landmark, title: "Finish the carbon market; drop the export levy", body: `The EU gives no credit for a carbon price charged only on exports. India's own market (CCTS) is on the EU's list, but its steel targets are still a draft. Finish them, and use the trade agreement to put better data behind the default value.`, value: `≤ ${m(f.ccts[1])}`, unit: "EU credit under CCTS, 2027–34", when: "2027", owner: "Government", href: "/policy" },
+    { I: ShieldCheck, title: "Verify every EU-bound tonne", body: "Your own plant data replaces the EU's 4.28 t default value. Few verifiers are accredited, and the first declarations are due on 30 September 2027. Book one now.", value: `${eur(f.vas.onDefaults - f.vas.verified)}/t`, unit: "saved, 2026–34 average", when: "By Sep 2027", owner: "Producers", href: "/roadmap" },
+    { I: Flame, title: "Cut real emissions", body: `Efficiency pays for itself. With scrap and biochar, the 2030 cost falls from ${eur(y(2030).verified)} to ${eur(y(2030).after)} a tonne. Hydrogen does not pay yet.`, value: `${eur(f.vas.verified - f.vas.residual)}/t`, unit: "saved, 2026–34 average", when: "2026–29", owner: "Producers", href: "/roadmap#levers" },
+    { I: Handshake, title: "Hedge the price and index the contract", body: "From 2027 the certificate price moves every week. Tie the CBAM share in your contract to it, and name the import year.", value: "−29%", unit: "carbon price, January to March 2026", when: "Next contract round", owner: "Producers", href: "/desk" },
+    { I: Ship, title: "Fill the quotas where CBAM takes least", body: `On default values CBAM takes ${pct(first.share)} of the price of ${first.name.toLowerCase()} and ${pct(last.share)} of ${last.name.toLowerCase()}. Rank products by that share before each quarterly opening.`, value: `${pct(first.share)}–${pct(last.share)}`, unit: "of the price, by product", when: "Every quarter", owner: "Producers", href: "/industry#exhibit-1" },
+    { I: Landmark, title: "Finish the carbon market; drop the export levy", body: "The EU gives no credit for a carbon price charged only on exports. India's own market is on the EU list, but its steel targets are still a draft.", value: `≤ ${m(f.ccts[1])}`, unit: "EU credit under CCTS, 2027–34", when: "2027", owner: "Government", href: "/policy" },
   ];
   const qa = faq();
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) };
@@ -68,64 +66,52 @@ export default function Summary() {
       <PageHeader step="situation" photo="coils"
         title={`Europe's carbon border could cost Indian steel about ${bn0(f.india.base)} by 2034`}
         lede={<>That is the ceiling, if every tonne stays on the EU&apos;s default values. Our tests run from {bn0(f.india.low)} to {bn0(f.india.high)}. <Link href="/changes" className="underline underline-offset-2 text-on-dark">In October we said €14.7bn. See what changed.</Link></>}>
-        <div className="grid gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-3 text-sm">
-          {[
-            ["Who pays", `EU importers owe the bill by law. If half comes back through lower prices, Indian exporters carry about ${bn(f.india.exporters)}. The half is our assumption; nobody publishes the real share.`],
-            ["Why it is so high", `Without verified data the EU charges Indian coil on 4.28 t of CO₂ a tonne, plus up to 30%. We put the five largest mills at 1.9 to 2.7 t.`],
-            ["What limits it", "Since July 2026 a 50% duty applies above India's 1.94 million tonne quota. We assume the tonnes above it do not ship."],
-          ].map(([k, v]) => (
-            <div key={k} className="bg-surface p-4"><p className="font-semibold mb-1">{k}</p><p className="text-ink-2">{v}</p></div>
+        <dl className="grid gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-3">
+          {([
+            [Scale, "Who pays", `EU importers, by law. Indian exporters carry about ${bn(f.india.exporters)} if half comes back in lower prices.`],
+            [FileWarning, "Why it is so high", "Without verified data the EU charges coil on 4.28 t of CO₂. We put the big mills at 1.9 to 2.7 t."],
+            [Gauge, "What limits it", "A 50% duty above India's 1.94 million tonne quota. We assume those extra tonnes do not ship."],
+          ] as [LucideIcon, string, string][]).map(([I, k, v]) => (
+            <div key={k} className="bg-surface p-4"><dt className="flex items-center gap-2 font-semibold"><I aria-hidden size={18} className="shrink-0 text-s1i" />{k}</dt><dd className="mt-1.5 text-sm text-ink-2">{v}</dd></div>
           ))}
-        </div>
+        </dl>
       </PageHeader>
 
-      <div className="grid gap-6">
-        <Exhibit n={1} title={`The bill climbs from ${bn(bill[0].total)} in 2026 to ${bn(bill[8].total)} in 2034, and ${pct(late)} of it falls after the last market price`}
-          subtitle="Yearly CBAM bill on all Indian steel sold to the EU, on default values and inside the quota, by product. Switch to one tonne to see what verified data does"
+      <div className="grid gap-8">
+        <PathOfTonne onDefaults={eur(f.defaultPerT)} verified={eur(f.verifiedPerT)} />
+
+        <Exhibit n={1} title={`The bill nearly doubles, from ${bn(bill[0].total)} in 2026 to ${bn(bill[8].total)} in 2034`} so={`${pct(late)} of the bill falls after 2029, the last year with a market price. Treat the later years as a direction, not a forecast.`}
+          subtitle="Yearly CBAM bill on all Indian steel sold to the EU, on default values"
           source={<>Eurostat Comext DS-045409 (2025 trade, held flat); defaults from Implementing Reg. (EU) 2026/1740; benchmarks from 2025/2620; quota from 2026/2819. Price: {PRICE_BASIS}. Undiscounted; at a 10% rate the total is {bn(f.india.discounted)}. Benchmarks after 2026 are provisional, because the EU has not yet published the 2027 update.</>}
           table={{ columns: ["Year", ...GROUPS, "Total € m", "Coil on defaults €/t", "Coil verified €/t"], rows: bill.map((r, i) => [String(r.year), ...GROUPS.map((g) => Math.round(r.groups[g] / 1e6)), Math.round(r.total / 1e6), Math.round(f.flat[i].defaults), Math.round(f.flat[i].verified)]) }}>
           <CliffChart bill={bill} flat={f.flat} />
         </Exhibit>
 
-        <Panel className="p-5 sm:p-6 grid gap-6 sm:grid-cols-3">
-          <div>
-            <p className="font-cond text-4xl font-semibold text-s2i leading-none"><Ticker value={f.defaultPerT} prefix="€" suffix="/t" /></p>
-            <p className="text-sm text-ink-2 mt-2 flex gap-1.5"><DirectIcon aria-hidden size={16} className="mt-0.5 shrink-0 text-s2i" />CBAM on a tonne of Indian hot-rolled coil in 2026, charged on default values</p>
-          </div>
-          <div>
-            <p className="font-cond text-4xl font-semibold text-s1i leading-none"><Ticker value={f.verifiedPerT} prefix="€" suffix="/t" /></p>
-            <p className="text-sm text-ink-2 mt-2 flex gap-1.5"><VerifiedIcon aria-hidden size={16} className="mt-0.5 shrink-0 text-s1i" />The same tonne with verified data, averaged over the five largest mills</p>
-          </div>
-          <div>
-            <p className="font-cond text-4xl font-semibold text-s3i leading-none">{pct(f.verifyShare)}</p>
-            <p className="text-sm text-ink-2 mt-2 flex gap-1.5"><EuroIcon aria-hidden size={16} className="mt-0.5 shrink-0 text-s3i" />Share of the 2026–34 cost per tonne that verified data removes</p>
-          </div>
-        </Panel>
-
-        <Exhibit n={2} title={`${reds.name} flags red on ${reds.n} of ${SCORECARD_RULES.length} risks; staying on default values costs every one of the five mills more than ${eur(Math.floor(Math.min(...sc.map((r) => r.cells.penalty.v)) / 10) * 10)} a tonne`}
+        <Exhibit n={2} title={`${reds.name} is red on ${reds.n} of ${SCORECARD_RULES.length} risks`} so={`Staying on default values costs every one of these mills more than ${eur(Math.floor(Math.min(...sc.map((r) => r.cells.penalty.v)) / 10) * 10)} a tonne in 2026.`}
           subtitle="The five largest steel exporters on cost, margin, data, route and the 2030 step, per tonne"
           source={<>Model outputs at {PRICE_BASIS}, law in force. Plant intensities are grade D; margins are FY26 company averages per tonne sold (AM/NS India per tonne of crude steel). Thresholds: {SCORECARD_RULES.map((r) => `${r.label}: ${r.rule}`).join("; ")}.</>}
           table={{ columns: ["Producer", ...SCORECARD_RULES.map((r) => r.label)], rows: sc.map((r) => [r.p.name, ...SCORECARD_RULES.map((k) => `${r.cells[k.k].level} (${(+r.cells[k.k].v.toFixed(2))})`)]) }}>
           <Scorecard rows={sc} />
         </Exhibit>
 
-        <Exhibit n={3} title={`Seven tests keep the bill between ${bn0(f.india.low)} and ${bn0(f.india.high)}; which year's trade we start from hardly matters`}
+        <Exhibit n={3} title={`Verified data takes ${eur(f.vas.onDefaults - f.vas.verified)} off every tonne`} so={`Get verified first. Efficiency, scrap and biochar then take the average cost from ${eur(f.vas.verified)} to ${eur(f.vas.residual)}, before the cost of those projects.`}
+          subtitle="CBAM on one tonne of hot-rolled coil, 2026–34 average, five largest mills"
+          source={`Model outputs; efficiency −0.2 t CO₂ from 2027, scrap and biochar −0.25 t from 2028, before the cost of those projects. We give this per tonne only, because ${pct(f.india.unmeasured)} of the headline comes from products with no published measured emissions.`}
+          table={{ columns: ["Step", "€ per tonne"], rows: f.vas.steps.map((s) => [s.label, Math.round(s.value)]) }}>
+          <MiniWaterfall steps={f.vas.steps} />
+        </Exhibit>
+
+        <MoreEvidence label={`More evidence: how sure are we of ${bn0(f.india.base)}?`}>
+        <Exhibit n={4} title={`Seven tests keep the bill between ${bn0(f.india.low)} and ${bn0(f.india.high)}`} so="The EU quota and the carbon price move the answer most. Which year of trade we start from hardly matters."
           subtitle="The 2026–34 bill when one assumption changes at a time"
           source="Quota limits from Reg. (EU) 2026/1384 Art. 8. Price cases: ABN AMRO (August 2026) and Materia (July 2026). Trade years from Eurostat Comext."
           table={{ columns: ["Test", "€ bn"], rows: [["Base case", +(f.india.base / 1e9).toFixed(1)], ...f.india.tests.map((t) => [t.label, +(t.value / 1e9).toFixed(1)])] }}>
           <RangeTests base={f.india.base} tests={f.india.tests} />
         </Exhibit>
-
-        <Exhibit n={4} title={`On one tonne, verified data cuts the average cost from ${eur(f.vas.onDefaults)} to ${eur(f.vas.verified)}; efficiency, scrap and biochar take it to ${eur(f.vas.residual)}`}
-          subtitle="CBAM on one tonne of hot-rolled coil, 2026–34 average, € per tonne, five largest mills, moves applied in order"
-          source={`Model outputs; efficiency −0.2 t CO₂ from 2027, scrap and biochar −0.25 t from 2028, before the cost of those projects. We give this per tonne only, because ${pct(f.india.unmeasured)} of the headline comes from products with no published measured emissions.`}
-          table={{ columns: ["Step", "€ per tonne"], rows: f.vas.steps.map((s) => [s.label, Math.round(s.value)]) }}>
-          <MiniWaterfall steps={f.vas.steps} />
-        </Exhibit>
+        </MoreEvidence>
       </div>
 
       <section className="mt-14" aria-labelledby="recs">
-        <p className="text-xs font-semibold uppercase tracking-wide text-s1i">Verify first, cut second, hedge third</p>
         <h2 id="recs" className="font-cond text-[1.7rem] font-semibold leading-tight max-w-[40ch] mt-1">What we recommend, in order</h2>
         <ol className="mt-6 grid gap-4 md:grid-cols-2">
           {recs.map((r, i) => <RecCard key={r.title} r={r} i={i} hero={i === 0} />)}
@@ -145,7 +131,6 @@ export default function Summary() {
         </div>
       </Panel>
       <section className="mt-14" aria-labelledby="faq">
-        <p className="text-xs font-semibold uppercase tracking-wide text-s1i">Quick answers</p>
         <h2 id="faq" className="font-cond text-[1.7rem] font-semibold leading-tight mt-1">Questions people ask about CBAM and India</h2>
         <div className="mt-5 grid gap-2 md:grid-cols-2">
           {qa.map((x) => (
